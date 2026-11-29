@@ -175,12 +175,13 @@
 
     <div class="flex items-center gap-4 text-sm text-slate-300">
       <span id="connection-status" aria-live="polite" class="bg-slate-900 text-slate-300 px-3 py-1.5 rounded-full border border-slate-700 text-xs whitespace-nowrap">● Conectando pedidos…</span>
-      <button id="velox-install-button" type="button" hidden class="rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white whitespace-nowrap">Instalar Velox Bot</button>
+      
       <button onclick="cerrarSesion()" class="rounded-lg border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-300 hover:border-red-500 hover:text-white whitespace-nowrap">Salir</button>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto p-4 md:p-5 space-y-4 flex flex-col">
+    <button id="velox-install-button" type="button" hidden class="self-end rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white whitespace-nowrap">Instalar Velox Bot</button>
 
     <!-- SECCIÓN 1: PEDIDOS -->
     <section id="sec-pedidos" class="hidden space-y-4">
