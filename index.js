@@ -64,6 +64,14 @@ const archivosPublicos = new Set([
     '/app.login.js', '/app.registro.js', '/app.invitacion-domiciliario.js', '/velox-theme.css', '/app.menu-import.js', '/app.menu-categorias.js',
     '/domiciliario.html', '/app.domiciliario.js', '/domiciliario-sw.js', '/domiciliario-manifest.webmanifest', '/domiciliario-icon.svg', '/velox-manifest.webmanifest', '/velox-icon.svg', '/velox-install.js'
 ]);
+// Public installation icons only; no user data or private files.
+app.get(['/velox-icon-192.png', '/velox-icon-512.png'], async (req, res) => {
+    try {
+        const size = req.path === '/velox-icon-192.png' ? 192 : 512;
+        const png = await require('sharp')(path.join(__dirname, 'velox-icon.svg')).resize(size, size).flatten({background:'#a83d24'}).png().toBuffer();
+        res.set('Cache-Control', 'public, max-age=86400').type('png').send(png);
+    } catch (err) { res.status(500).end(); }
+});
 app.get([...archivosPublicos], (req, res) => {
     res.sendFile(path.join(__dirname, req.path.slice(1)));
 });
