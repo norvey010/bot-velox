@@ -25,7 +25,13 @@ async function cargar() {
     const active = !!(datosActuales.push_configurada && supported && Notification.permission === 'granted' && subscription);
     $('activar-push').hidden = !datosActuales.push_configurada || !supported || active || Notification.permission === 'denied';
     $('push-help').textContent = active ? 'Notificaciones activadas. Recibirás nuevas ofertas aunque no tengas esta pantalla abierta.' : !datosActuales.push_configurada ? 'Las notificaciones del dispositivo se están configurando.' : !supported ? 'Este navegador no admite notificaciones.' : Notification.permission === 'denied' ? 'Las notificaciones están bloqueadas. Habilítalas en los ajustes del dispositivo.' : 'Activa notificaciones para recibir nuevas ofertas aunque no tengas esta pantalla abierta.';
-    $('push-help').style.color = active ? '#216347' : '';
+    $('push-help').style.color = '';
+    if (active) {
+      const status = document.createElement('strong');
+      status.style.color = '#216347';
+      status.textContent = 'Notificaciones activadas.';
+      $('push-help').replaceChildren(status, document.createTextNode(' Recibirás nuevas ofertas aunque no tengas esta pantalla abierta.'));
+    }
   } catch (e) { mensaje(e.message, true); }
 }
 $('form-login').addEventListener('submit', async e => { e.preventDefault(); $('login-msg').textContent=''; const { data, error } = await auth.auth.signInWithPassword({ email:$('email').value.trim(), password:$('password').value }); if (error) { $('login-msg').textContent=error.message; return; } session=data.session; await cargar(); timer=setInterval(cargar,12000); });
