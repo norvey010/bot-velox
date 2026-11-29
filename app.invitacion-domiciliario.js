@@ -67,9 +67,19 @@ function cambiarModoCuenta(nuevoModoCrear) {
   mensajeInvitacion('');
 }
 
+function mostrarSalidaInvitacion(texto) {
+  invitacionActual = null;
+  selectorCuenta.hidden = true;
+  formAuth.hidden = true;
+  confirmacionVinculo.hidden = true;
+  detalleInvitacion.textContent = texto;
+  document.getElementById('ir-panel-domiciliario').hidden = false;
+  mensajeInvitacion('Si ya tienes cuenta, abre tu panel. Si aún no estás vinculado, solicita una nueva invitación al restaurante.');
+}
+
 async function cargarInvitacion() {
   if (!/^[a-f0-9]{64}$/i.test(tokenInvitacion)) {
-    detalleInvitacion.textContent = 'El enlace no es válido o está incompleto.';
+    mostrarSalidaInvitacion('El enlace no es válido o está incompleto.');
     return;
   }
   try {
@@ -82,7 +92,7 @@ async function cargarInvitacion() {
     if (sesion.session) mostrarConfirmacion(sesion.session);
     else mostrarFormularioCuenta();
   } catch (error) {
-    detalleInvitacion.textContent = error.message;
+    mostrarSalidaInvitacion(error.message);
   }
 }
 
@@ -91,6 +101,7 @@ document.getElementById('modo-crear').addEventListener('click', () => cambiarMod
 
 formAuth.addEventListener('submit', async event => {
   event.preventDefault();
+  if (!invitacionActual) return;
   botonEnviar.disabled = true;
   try {
     const correo = campoCorreo.value.trim();
