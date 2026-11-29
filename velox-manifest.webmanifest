@@ -3,14 +3,14 @@
   "name": "Velox Bot",
   "short_name": "Velox Bot",
   "start_url": "/dashboard.html",
-  "scope": "/",
+  "scope": "/dashboard.html",
   "display": "standalone",
   "background_color": "#F6EFE5",
   "theme_color": "#a83d24",
   "icons": [
     {
       "src": "/velox-icon.svg",
-      "sizes": "any",
+      "sizes": "192x192 512x512 any",
       "type": "image/svg+xml",
       "purpose": "any"
     }
