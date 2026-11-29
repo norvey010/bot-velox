@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f7eee2"><link rel="manifest" href="/domiciliario-manifest.webmanifest"><link rel="apple-touch-icon" href="/domiciliario-icon.svg">
+  <title>Repartos | Velox Bot</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{font-family:Inter,system-ui,-apple-system,sans-serif;color:#32231d;background:#f7eee2}*{box-sizing:border-box}body{margin:0;padding:20px 14px 40px}.wrap{width:min(100%,600px);margin:auto}.brand{font-size:.8rem;letter-spacing:.16em;font-weight:850;color:#a83d24}.panel{margin-top:14px;border:1px solid #ddc9b4;border-radius:20px;background:#fffaf2;padding:20px;box-shadow:0 12px 36px #52352110}h1{font-size:1.45rem;margin:8px 0}p{line-height:1.5;color:#705f55}label{display:block;font-weight:650;margin:12px 0 6px}input{width:100%;height:48px;padding:10px 12px;border-radius:12px;border:1px solid #d9c6b2;background:#fffaf2;font:inherit}button{font:inherit;font-weight:750;border:0;border-radius:12px;padding:13px 16px;cursor:pointer;background:#a83d24;color:#fff}button.secondary{color:#913b25;background:transparent;border:1px solid #b9826d}button:disabled{opacity:.55;cursor:wait}.full{width:100%;margin-top:14px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.stack{display:grid;gap:12px}.shop{padding:15px;border:1px solid #ddc9b4;border-radius:15px;background:#fffaf2}.badge{font-size:.86rem;color:#6c5c51}.offer{border:1px solid #d8ad97;background:#fff5eb;border-radius:15px;padding:15px}.offer h3{margin:0 0 8px}.actions{display:flex;gap:10px}.actions button{flex:1}.small{font-size:.85rem}.error{color:#9b3024!important} [hidden]{display:none!important}
+  </style>
+</head>
+<body><main class="wrap">
+  <div class="brand">VELOX BOT</div>
+  <section id="login" class="panel"><h1>Panel de domiciliario</h1><p>Inicia sesión con la cuenta que vinculaste al restaurante.</p><form id="form-login"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="email" required><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required><button class="full">Entrar</button></form><p id="login-msg" role="status"></p></section>
+  <section id="app" hidden><div class="panel"><div class="row"><div><div class="brand">MIS REPARTOS</div><h1 id="saludo">Hola</h1></div><button id="salir" class="secondary">Salir</button></div><p id="push-help">Activa notificaciones para recibir nuevas ofertas aunque no tengas esta pantalla abierta.</p><button id="activar-push" class="full">Activar notificaciones</button></div>
+    <div class="panel"><h2>Restaurantes</h2><div id="vinculos" class="stack"></div></div>
+    <div class="panel"><div class="row"><h2>Pedidos</h2><button id="actualizar" class="secondary small">Actualizar</button></div><div id="ofertas" class="stack"></div></div>
+    <p id="mensaje" role="status" aria-live="polite"></p>
+  </section>
+</main><script src="/app.domiciliario.js"></script></body></html>

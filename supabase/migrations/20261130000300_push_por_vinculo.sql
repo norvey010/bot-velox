@@ -1,0 +1,4 @@
+begin;
+alter table public.domiciliario_push_subscriptions drop constraint if exists domiciliario_push_subscriptions_endpoint_key;
+alter table public.domiciliario_push_subscriptions add constraint domiciliario_push_subscriptions_domiciliario_endpoint_key unique (domiciliario_id, endpoint);
+commit;

@@ -4,6 +4,7 @@ require('dotenv').config();
 const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
+const webpush = require('web-push');
 const { prepararFuentesMenu, validarProductosMenu, TIPOS_MENU, errorMenu } = require('./menu-import');
 const { createClient } = require('@supabase/supabase-js');
 const OpenAI = require('openai'); // 👈 Migrado a OpenAI
@@ -60,7 +61,8 @@ app.use(express.json({
 // migraciones, node_modules ni otros archivos del servidor.
 const archivosPublicos = new Set([
     '/index.html', '/login.html', '/dashboard.html', '/menu.html', '/ticket.html', '/admin-costos.html', '/admin-costos.js', '/invitacion-domiciliario.html',
-    '/app.login.js', '/app.registro.js', '/app.invitacion-domiciliario.js', '/velox-theme.css', '/app.menu-import.js', '/app.menu-categorias.js'
+    '/app.login.js', '/app.registro.js', '/app.invitacion-domiciliario.js', '/velox-theme.css', '/app.menu-import.js', '/app.menu-categorias.js',
+    '/domiciliario.html', '/app.domiciliario.js', '/domiciliario-sw.js', '/domiciliario-manifest.webmanifest', '/domiciliario-icon.svg'
 ]);
 app.get([...archivosPublicos], (req, res) => {
     res.sendFile(path.join(__dirname, req.path.slice(1)));
@@ -266,6 +268,182 @@ function hashInvitacionDomiciliario(token) {
     return crypto.createHash('sha256').update(String(token)).digest('hex');
 }
 
+const vapidPublicKey = String(process.env.VAPID_PUBLIC_KEY || '').trim();
+if (vapidPublicKey && process.env.VAPID_PRIVATE_KEY) {
+    webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:soporte@velox.bot', vapidPublicKey, process.env.VAPID_PRIVATE_KEY);
+}
+
+async function notificarDomiciliario(oferta) {
+    if (!vapidPublicKey || !process.env.VAPID_PRIVATE_KEY) return;
+    const { data: subs, error } = await supabaseAdmin.from('domiciliario_push_subscriptions')
+        .select('id,endpoint,p256dh,auth').eq('domiciliario_id', oferta.domiciliario_id);
+    if (error) throw error;
+    await Promise.all((subs || []).map(async sub => {
+        try {
+            await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, JSON.stringify({
+                title: `Nuevo domicilio · ${oferta.restaurante || 'Velox Bot'}`,
+                body: `Pedido ${String(oferta.detalle || '').slice(0, 120)} · ${oferta.direccion || 'Ver dirección'}`,
+                oferta_id: oferta.oferta_id, url: '/domiciliario.html'
+            }), { TTL: 45, urgency: 'high' });
+        } catch (err) {
+            if ([404, 410].includes(err.statusCode)) await supabaseAdmin.from('domiciliario_push_subscriptions').delete().eq('id', sub.id);
+            else console.error('No se pudo enviar alerta al domiciliario:', err.message);
+        }
+    }));
+}
+
+async function ofrecerPedidoADomiciliario(pedidoId) {
+    try {
+        const { data, error } = await supabaseAdmin.rpc('velox_ofrecer_siguiente_domicilio', { p_pedido_id: pedidoId });
+        if (error) throw error;
+        if (!data) return null;
+        const { data: restaurante } = await supabaseAdmin.from('restaurantes').select('nombre_restaurante').eq('id', data.restaurante_id).maybeSingle();
+        const oferta = { ...data, restaurante: restaurante?.nombre_restaurante || 'Restaurante' };
+        await notificarDomiciliario(oferta);
+        return oferta;
+    } catch (error) {
+        console.error('No se pudo asignar domicilio automáticamente:', error.message);
+        return null;
+    }
+}
+
+async function ofrecerColaRestaurante(restauranteId) {
+    const { data, error } = await supabaseAdmin.from('pedidos').select('id')
+        .eq('restaurante_id', restauranteId).is('domiciliario_id', null).in('estado', ['Pendiente', 'pendiente'])
+        .order('created_at', { ascending: true }).limit(25);
+    if (error) throw error;
+    for (const pedido of data || []) await ofrecerPedidoADomiciliario(pedido.id);
+}
+
+async function procesarOfertasVencidas() {
+    if (!supabaseAdmin) return;
+    const { data: vencidas, error } = await supabaseAdmin.from('pedido_domiciliario_ofertas')
+        .select('id,pedido_id').eq('estado', 'pendiente').lte('vence_en', new Date().toISOString()).limit(50);
+    if (error) { console.error('No se pudieron consultar ofertas vencidas:', error.message); return; }
+    for (const oferta of vencidas || []) {
+        const { data, error: errorActualizar } = await supabaseAdmin.from('pedido_domiciliario_ofertas')
+            .update({ estado: 'vencida', respondida_en: new Date().toISOString() }).eq('id', oferta.id).eq('estado', 'pendiente').select('pedido_id').maybeSingle();
+        if (!errorActualizar && data) await ofrecerPedidoADomiciliario(data.pedido_id);
+    }
+}
+
+app.get('/api/domiciliarios/configuracion-push', (req, res) => res.json({ publicKey: vapidPublicKey || null }));
+
+app.get('/api/domiciliarios/yo', autenticarUsuarioVelox, async (req, res) => {
+    try {
+        const { data: vinculos, error } = await supabaseAdmin.from('restaurante_domiciliarios')
+            .select('id,restaurante_id,nombre,estado,disponible_para_pedidos,restaurantes(nombre_restaurante)')
+            .eq('usuario_id', req.usuarioVelox.id).eq('estado', 'activo');
+        if (error) throw error;
+        const ids = (vinculos || []).map(v => v.id);
+        let ofertas = [];
+        if (ids.length) {
+            const { data, error: errorOfertas } = await supabaseAdmin.from('pedido_domiciliario_ofertas')
+                .select('id,pedido_id,domiciliario_id,estado,vence_en,creada_en,pedidos(cliente_nombre,cliente_telefono,direccion,detalle,items,total,metodo_pago,notas,created_at,estado)')
+                .in('domiciliario_id', ids).in('estado', ['pendiente','aceptada']).order('creada_en', { ascending: false });
+            if (errorOfertas) throw errorOfertas;
+            ofertas = data || [];
+        }
+        return res.json({ vinculos: vinculos || [], ofertas, push_configurada: Boolean(vapidPublicKey && process.env.VAPID_PRIVATE_KEY) });
+    } catch (error) {
+        console.error('No se pudo cargar el panel del domiciliario:', error.message);
+        return res.status(503).json({ error: 'No se pudo cargar el panel del domiciliario.' });
+    }
+});
+
+app.patch('/api/domiciliarios/yo/:id/disponibilidad', autenticarUsuarioVelox, async (req, res) => {
+    const disponible = req.body?.disponible === true;
+    try {
+        const { data: vinculo, error: errorVinculo } = await supabaseAdmin.from('restaurante_domiciliarios')
+            .select('id,restaurante_id,estado').eq('id', req.params.id).eq('usuario_id', req.usuarioVelox.id).maybeSingle();
+        if (errorVinculo) throw errorVinculo;
+        if (!vinculo || vinculo.estado !== 'activo') return res.sendStatus(404);
+        if (!disponible) {
+            const { data: ocupados, error: errorOcupados } = await supabaseAdmin.from('pedidos').select('id')
+                .eq('domiciliario_id', vinculo.id).not('estado', 'in', '(Entregado,entregado,Cancelado,cancelado,Completado,completado)').limit(1);
+            if (errorOcupados) throw errorOcupados;
+            if (ocupados?.length) return res.status(409).json({ error: 'Termina primero el domicilio que tienes asignado.' });
+        }
+        const { error } = await supabaseAdmin.from('restaurante_domiciliarios')
+            .update({ disponible_para_pedidos: disponible }).eq('id', vinculo.id);
+        if (error) throw error;
+        if (disponible) await ofrecerColaRestaurante(vinculo.restaurante_id);
+        else {
+            const { data: ofertasPendientes, error: errorPendientes } = await supabaseAdmin.from('pedido_domiciliario_ofertas')
+                .select('id,pedido_id').eq('domiciliario_id', vinculo.id).eq('estado', 'pendiente');
+            if (errorPendientes) throw errorPendientes;
+            for (const oferta of ofertasPendientes || []) {
+                const { data: actualizada, error: errorActualizar } = await supabaseAdmin.from('pedido_domiciliario_ofertas')
+                    .update({ estado: 'vencida', respondida_en: new Date().toISOString() }).eq('id', oferta.id).eq('estado', 'pendiente').select('pedido_id').maybeSingle();
+                if (!errorActualizar && actualizada) await ofrecerPedidoADomiciliario(actualizada.pedido_id);
+            }
+        }
+        return res.json({ ok: true, disponible });
+    } catch (error) {
+        console.error('No se pudo cambiar disponibilidad del domiciliario:', error.message);
+        return res.status(503).json({ error: 'No se pudo actualizar tu disponibilidad.' });
+    }
+});
+
+app.post('/api/domiciliarios/yo/push', autenticarUsuarioVelox, async (req, res) => {
+    if (!vapidPublicKey || !process.env.VAPID_PRIVATE_KEY) return res.status(503).json({ error: 'Las notificaciones todavía no están configuradas.' });
+    const endpoint = String(req.body?.endpoint || '');
+    const p256dh = String(req.body?.keys?.p256dh || '');
+    const auth = String(req.body?.keys?.auth || '');
+    if (endpoint.length > 2048 || !endpoint.startsWith('https://') || !p256dh || !auth) return res.status(400).json({ error: 'La suscripción no es válida.' });
+    try {
+        const { data: vinculos, error } = await supabaseAdmin.from('restaurante_domiciliarios').select('id')
+            .eq('usuario_id', req.usuarioVelox.id).eq('estado', 'activo');
+        if (error) throw error;
+        if (!vinculos?.length) return res.status(403).json({ error: 'Tu cuenta no está vinculada a un restaurante.' });
+        for (const vinculo of vinculos) {
+            const { error: errorGuardar } = await supabaseAdmin.from('domiciliario_push_subscriptions').upsert({
+                domiciliario_id: vinculo.id, endpoint, p256dh, auth
+            }, { onConflict: 'domiciliario_id,endpoint' });
+            if (errorGuardar) throw errorGuardar;
+        }
+        return res.json({ ok: true });
+    } catch (error) {
+        console.error('No se pudo guardar suscripción de notificaciones:', error.message);
+        return res.status(503).json({ error: 'No se pudieron activar las notificaciones.' });
+    }
+});
+
+app.post('/api/domiciliarios/yo/ofertas/:id/responder', autenticarUsuarioVelox, async (req, res) => {
+    const aceptar = req.body?.aceptar === true;
+    try {
+        const { data, error } = await supabaseAdmin.rpc('velox_responder_oferta_domicilio', {
+            p_oferta_id: req.params.id, p_usuario_id: req.usuarioVelox.id, p_aceptar: aceptar
+        });
+        if (error) throw error;
+        if (data?.error === 'sin_permiso') return res.sendStatus(403);
+        if (data?.error) return res.status(409).json({ error: data.error === 'oferta_vencida' ? 'Esta oferta ya venció o fue tomada.' : 'No pudimos procesar la respuesta.' });
+        if (!aceptar) await ofrecerPedidoADomiciliario(data.pedido_id);
+        return res.json({ ok: true, estado: data.estado });
+    } catch (error) {
+        console.error('No se pudo responder oferta de domicilio:', error.message);
+        return res.status(503).json({ error: 'No se pudo responder la oferta.' });
+    }
+});
+
+app.post('/api/domiciliarios/yo/:id/pedidos/:pedidoId/entregado', autenticarUsuarioVelox, async (req, res) => {
+    try {
+        const { data, error } = await supabaseAdmin.rpc('velox_marcar_entrega_domicilio', {
+            p_domiciliario_id: req.params.id, p_usuario_id: req.usuarioVelox.id, p_pedido_id: req.params.pedidoId
+        });
+        if (error) throw error;
+        if (data?.error === 'sin_permiso') return res.sendStatus(403);
+        if (data?.error) return res.sendStatus(404);
+        await ofrecerColaRestaurante(data.restaurante_id);
+        return res.json({ ok: true });
+    } catch (error) {
+        console.error('No se pudo registrar la entrega:', error.message);
+        return res.status(503).json({ error: 'No se pudo registrar la entrega.' });
+    }
+});
+
+setInterval(procesarOfertasVencidas, 8000).unref();
+
 app.get('/api/domiciliarios/invitaciones/:token', async (req, res) => {
     const token = String(req.params.token || '');
     if (!/^[a-f0-9]{64}$/i.test(token)) return res.status(404).json({ error: 'El enlace no es válido o venció.' });
@@ -311,11 +489,20 @@ app.get('/api/domiciliarios', autenticarUsuarioVelox, async (req, res) => {
             supabaseAdmin.from('restaurante_domiciliario_invitaciones')
                 .select('id,nombre,telefono,expira_en,aceptada_en,revocada_en,created_at').eq('restaurante_id', restaurante.id).order('created_at', { ascending: false }),
             supabaseAdmin.from('restaurante_domiciliarios')
-                .select('id,nombre,telefono,estado,created_at').eq('restaurante_id', restaurante.id).order('created_at', { ascending: false })
+                .select('id,nombre,telefono,estado,disponible_para_pedidos,created_at').eq('restaurante_id', restaurante.id).order('created_at', { ascending: false })
         ]);
         if (invitaciones.error) throw invitaciones.error;
         if (domiciliarios.error) throw domiciliarios.error;
-        return res.json({ invitaciones: invitaciones.data || [], domiciliarios: domiciliarios.data || [] });
+        const idsDomiciliarios = (domiciliarios.data || []).map(d => d.id);
+        let pedidosAsignados = [];
+        if (idsDomiciliarios.length) {
+            const { data, error: errorPedidos } = await supabaseAdmin.from('pedidos')
+                .select('id,domiciliario_id,direccion,created_at').in('domiciliario_id', idsDomiciliarios)
+                .not('estado', 'in', '(Entregado,entregado,Cancelado,cancelado,Completado,completado)');
+            if (errorPedidos) throw errorPedidos;
+            pedidosAsignados = data || [];
+        }
+        return res.json({ invitaciones: invitaciones.data || [], domiciliarios: domiciliarios.data || [], pedidos_asignados: pedidosAsignados });
     } catch (error) {
         console.error('No se pudo cargar domiciliarios:', error.message);
         return res.status(503).json({ error: 'No se pudo cargar la lista de domiciliarios.' });
@@ -1770,7 +1957,7 @@ app.post('/webhook', async (req, res) => {
                         estado: 'Pendiente',
                         whatsapp_message_id: idMensajeWhatsApp
                     };
-                    const { error: errorGuardar } = await supabaseAdmin.from('pedidos').insert([pedidoNuevo]);
+                    const { data: pedidoGuardado, error: errorGuardar } = await supabaseAdmin.from('pedidos').insert([pedidoNuevo]).select('id').maybeSingle();
                     let respuestaConfirmacion;
                     if (errorGuardar?.code === '23505') {
                         const { data: pedidoDuplicado, error } = await supabaseAdmin.from('pedidos')
@@ -1782,6 +1969,7 @@ app.post('/webhook', async (req, res) => {
                         console.error('No se pudo registrar la comanda confirmada:', errorGuardar.message);
                         respuestaConfirmacion = 'No pude registrar el pedido por un problema temporal. No se envió al restaurante; inténtalo de nuevo en un momento.';
                     } else {
+                        if (pedidoGuardado?.id) ofrecerPedidoADomiciliario(pedidoGuardado.id);
                         respuestaConfirmacion = `¡Listo! Recibimos tu pedido y ya fue enviado al restaurante. Total: $${pedidoPendiente.total.toLocaleString('es-CO')}.`;
                         pedidosPendientesWhatsApp.delete(historialKey);
                     }
@@ -1881,7 +2069,7 @@ app.post('/webhook', async (req, res) => {
                             estado: 'Pendiente',
                             whatsapp_message_id: idMensajeWhatsApp
                         };
-                        const { error: errorGuardar } = await supabaseAdmin.from('pedidos').insert([pedidoNuevo]);
+                        const { data: pedidoGuardado, error: errorGuardar } = await supabaseAdmin.from('pedidos').insert([pedidoNuevo]).select('id').maybeSingle();
                         if (errorGuardar?.code === '23505') {
                             console.info('Comanda duplicada bloqueada por el índice único de WhatsApp:', idMensajeWhatsApp);
                             const { data: pedidoDuplicado } = await supabaseAdmin.from('pedidos')
@@ -1891,6 +2079,7 @@ app.post('/webhook', async (req, res) => {
                             console.error('No se pudo guardar la comanda antes de confirmar:', errorGuardar.message);
                             respuestaWhatsApp = 'No pude registrar el pedido por un problema temporal. No se envió a cocina; inténtalo de nuevo en un momento.';
                         } else {
+                            if (pedidoGuardado?.id) ofrecerPedidoADomiciliario(pedidoGuardado.id);
                             respuestaWhatsApp = `¡Listo! Recibimos tu pedido y ya fue enviado al restaurante. Total: $${itemsValidados.total.toLocaleString('es-CO')}.`;
                             console.info('Pedido WhatsApp guardado:', JSON.stringify({ restaurante_id: restauranteIdActual, total: pedidoNuevo.total }));
                         }
@@ -2105,6 +2294,8 @@ app.post('/api/pedidos', async (req, res) => {
         }
         if (errorGuardar) throw errorGuardar;
         if (!pedidoGuardado?.id) throw new Error('El pedido se guardó sin devolver un identificador para vincular WhatsApp.');
+
+        ofrecerPedidoADomiciliario(pedidoGuardado.id);
 
         return responderPedido({ ...pedido, id: pedidoGuardado.id }, 201);
     } catch (error) {
