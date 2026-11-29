@@ -1,5 +1,5 @@
 const SUPABASE_URL = 'https://ozailviyimrjmebrilbp.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im96YWlsdml5bWlyam1lYnJpbGJwIiwiaWF0IjoxNzg1MTEwOTExLCJleHAiOjIxMDA2ODY5MTF9.rkWEtTGV4uFB_w62sC-vygZoLbfEgx_KKTSd9oS-5CM';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im96YWlsdml5aW1yam1lYnJpbGJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUxMTA5MTEsImV4cCI6MjEwMDY4NjkxMX0.rkWEtTGV4uFB_w62sC-vygZoLbfEgx_KKTSd9oS-5CM';
 const auth = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
 let session = null, datosActuales = null, timer = null;
