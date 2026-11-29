@@ -15,6 +15,7 @@
     input { display:block; width:100%; box-sizing:border-box; min-height:48px; margin-top:6px; padding:10px 12px; border:1px solid #d8c5b2; border-radius:12px; background:#fffaf2; color:#32231d; }
     button { min-height:48px; border:0; border-radius:12px; background:#a83d24; color:#fff; font-size:1rem; font-weight:700; cursor:pointer; }
     button:disabled { opacity:.6; cursor:wait; }
+    [hidden] { display:none !important; }
     .modo-cuenta { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:20px; padding:4px; border:1px solid #d8c5b2; border-radius:14px; background:#f3e8dc; }
     .modo-cuenta button { background:transparent; color:#705f55; font-size:.9rem; }
     .modo-cuenta button[aria-pressed="true"] { background:#fffaf2; color:#913b25; box-shadow:0 1px 4px #3b211e20; }
@@ -55,6 +56,6 @@
     <a id="ir-panel-domiciliario" href="/domiciliario.html" hidden>Abrir mi panel de domicilios</a>
     <p id="estado" role="status" aria-live="polite"></p>
   </main>
-  <script src="/app.invitacion-domiciliario.js"></script>
+  <script src="/app.invitacion-domiciliario.js?v=2"></script>
 </body>
 </html>
