@@ -22,6 +22,7 @@ async function aceptarInvitacion(session) {
   if (!response.ok) throw new Error(data.error || 'No se pudo aceptar la invitación.');
   formCuenta.hidden = true;
   formAcceso.hidden = true;
+  document.getElementById('ir-panel-domiciliario').hidden = false;
   detalleInvitacion.textContent = `Ya estás vinculado con ${data.restaurante}. El restaurante recibirá tu confirmación.`;
   mensajeInvitacion('Vinculación completada.');
   history.replaceState({}, '', location.pathname);

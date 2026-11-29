@@ -1,0 +1,33 @@
+const SUPABASE_URL = 'https://ozailviyimrjmebrilbp.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im96YWlsdml5bWlyam1lYnJpbGJwIiwiaWF0IjoxNzg1MTEwOTExLCJleHAiOjIxMDA2ODY5MTF9.rkWEtTGV4uFB_w62sC-vygZoLbfEgx_KKTSd9oS-5CM';
+const auth = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+let session = null, datosActuales = null, timer = null;
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function mensaje(texto, error = false) { $('mensaje').textContent = texto; $('mensaje').className = error ? 'error' : ''; }
+async function api(url, opts = {}) {
+  const response = await fetch(url, { ...opts, headers: { 'Content-Type':'application/json', Authorization:`Bearer ${session.access_token}`, ...(opts.headers || {}) } });
+  const body = await response.json().catch(() => ({})); if (!response.ok) throw new Error(body.error || 'No se pudo completar la acción.'); return body;
+}
+async function cargar() {
+  if (!session) return;
+  try {
+    datosActuales = await api('/api/domiciliarios/yo');
+    $('login').hidden = true; $('app').hidden = false;
+    $('saludo').textContent = `Hola${datosActuales.vinculos?.[0]?.nombre ? `, ${datosActuales.vinculos[0].nombre}` : ''}`;
+    const v = datosActuales.vinculos || [];
+    $('vinculos').innerHTML = v.length ? v.map(x => `<article class="shop"><div class="row"><div><strong>${escapeHtml(x.restaurantes?.nombre_restaurante || 'Restaurante')}</strong><div class="badge">${x.disponible_para_pedidos ? 'Disponible para recibir ofertas' : 'En pausa'}</div></div><button data-presencia="${x.id}" data-next="${!x.disponible_para_pedidos}" class="${x.disponible_para_pedidos ? 'secondary' : ''}">${x.disponible_para_pedidos ? 'Pausar' : 'Estoy disponible'}</button></div></article>`).join('') : '<p>No tienes restaurantes vinculados todavía. Abre el enlace de invitación que te compartieron.</p>';
+    const offers = datosActuales.ofertas || [];
+    $('ofertas').innerHTML = offers.length ? offers.map(o => { const p=o.pedidos||{}, pending=o.estado==='pendiente'; return `<article class="offer"><h3>${pending ? 'Nueva oferta de domicilio' : 'Pedido asignado'}</h3><p><strong>Dirección:</strong> ${escapeHtml(p.direccion || 'Sin dirección')}</p><p><strong>Pedido:</strong> ${escapeHtml(p.detalle || p.items || 'Sin detalle')}</p><p><strong>Total:</strong> $${Number(p.total||0).toLocaleString('es-CO')} · ${escapeHtml(p.metodo_pago || '')}</p>${p.cliente_telefono && p.cliente_telefono!=='Sin teléfono' ? `<p><strong>Cliente:</strong> <a href="tel:${escapeHtml(p.cliente_telefono)}">${escapeHtml(p.cliente_telefono)}</a></p>`:''}${p.notas ? `<p><strong>Notas:</strong> ${escapeHtml(p.notas)}</p>`:''}${pending ? `<div class="actions"><button data-responder="${o.id}" data-aceptar="true">Aceptar</button><button class="secondary" data-responder="${o.id}" data-aceptar="false">Rechazar</button></div><p class="small">Tienes unos segundos para responder.</p>` : `<button class="full" data-entregado="${o.domiciliario_id}" data-pedido="${o.pedido_id}">Marcar como entregado</button>`}</article>`; }).join('') : '<p>No tienes ofertas ni pedidos asignados ahora.</p>';
+    $('activar-push').hidden = !datosActuales.push_configurada || (typeof Notification !== 'undefined' && Notification.permission === 'granted');
+    if (!datosActuales.push_configurada) $('push-help').textContent = 'Las notificaciones del dispositivo se están configurando. Mientras tanto, revisa esta pantalla para ver nuevas ofertas.';
+  } catch (e) { mensaje(e.message, true); }
+}
+$('form-login').addEventListener('submit', async e => { e.preventDefault(); $('login-msg').textContent=''; const { data, error } = await auth.auth.signInWithPassword({ email:$('email').value.trim(), password:$('password').value }); if (error) { $('login-msg').textContent=error.message; return; } session=data.session; await cargar(); timer=setInterval(cargar,12000); });
+$('salir').addEventListener('click', async () => { clearInterval(timer); await auth.auth.signOut(); session=null; $('app').hidden=true; $('login').hidden=false; });
+$('actualizar').addEventListener('click', cargar);
+$('vinculos').addEventListener('click', async e => { const b=e.target.closest('[data-presencia]'); if(!b)return; b.disabled=true; try { await api(`/api/domiciliarios/yo/${b.dataset.presencia}/disponibilidad`,{method:'PATCH',body:JSON.stringify({disponible:b.dataset.next==='true'})}); mensaje(b.dataset.next==='true'?'Ya estás disponible para recibir ofertas.':'Quedaste en pausa.'); await cargar(); } catch(err){mensaje(err.message,true);} finally{b.disabled=false;} });
+$('ofertas').addEventListener('click', async e => { const b=e.target.closest('[data-responder],[data-entregado]'); if(!b)return; b.disabled=true; try { if(b.dataset.responder) await api(`/api/domiciliarios/yo/ofertas/${b.dataset.responder}/responder`,{method:'POST',body:JSON.stringify({aceptar:b.dataset.aceptar==='true'})}); else await api(`/api/domiciliarios/yo/${b.dataset.entregado}/pedidos/${b.dataset.pedido}/entregado`,{method:'POST',body:'{}'}); mensaje('Listo, actualizamos el pedido.'); await cargar(); } catch(err){mensaje(err.message,true);await cargar();} });
+$('activar-push').addEventListener('click', async e => { const b=e.currentTarget; b.disabled=true; try { if(!('serviceWorker' in navigator)||!('PushManager' in window)) throw new Error('Este navegador no admite notificaciones push.'); const config=await fetch('/api/domiciliarios/configuracion-push').then(r=>r.json()); if(!config.publicKey) throw new Error('Las notificaciones aún no están listas.'); const permission=await Notification.requestPermission(); if(permission!=='granted') throw new Error('Permite las notificaciones en el navegador para recibir ofertas.'); const registration=await navigator.serviceWorker.register('/domiciliario-sw.js'); const key=Uint8Array.from(atob(config.publicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)); const subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key}); await api('/api/domiciliarios/yo/push',{method:'POST',body:JSON.stringify(subscription)}); mensaje('Notificaciones activadas.'); await cargar(); } catch(err){mensaje(err.message,true);} finally{b.disabled=false;} });
+auth.auth.getSession().then(async ({data})=>{ if(data.session){session=data.session;await cargar();timer=setInterval(cargar,12000);} });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/domiciliario-sw.js').catch(()=>{});
