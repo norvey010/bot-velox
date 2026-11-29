@@ -1,1 +1,18 @@
-{"name":"Velox Bot · Domiciliario","short_name":"Velox Repartos","start_url":"/domiciliario.html","display":"standalone","background_color":"#f7eee2","theme_color":"#a83d24","icons":[{"src":"/domiciliario-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "Velox Bot · Domiciliario",
+  "short_name": "Velox Repartos",
+  "start_url": "/domiciliario.html",
+  "display": "standalone",
+  "background_color": "#f7eee2",
+  "theme_color": "#a83d24",
+  "icons": [
+    {
+      "src": "/domiciliario-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "/domiciliario.html",
+  "scope": "/domiciliario.html"
+}
