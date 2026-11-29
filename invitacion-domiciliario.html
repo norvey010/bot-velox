@@ -19,6 +19,10 @@
     .modo-cuenta button { background:transparent; color:#705f55; font-size:.9rem; }
     .modo-cuenta button[aria-pressed="true"] { background:#fffaf2; color:#913b25; box-shadow:0 1px 4px #3b211e20; }
     .accion { width:100%; margin-top:18px; }
+    .confirmacion { margin-top:20px; padding:18px; border:1px solid #d8c5b2; border-radius:16px; background:#f8eee3; }
+    .confirmacion h2 { margin:0; font-size:1.15rem; }
+    .confirmacion button + button { margin-top:10px; }
+    .secundario { width:100%; background:transparent; color:#913b25; border:1px solid #caa997; }
     #estado { min-height:24px; }
     #ir-panel-domiciliario[hidden] { display:none; }
     #ir-panel-domiciliario { display:block; margin-top:18px; text-align:center; color:#a83d24; font-weight:750; }
@@ -39,8 +43,15 @@
       <input id="correo" type="email" autocomplete="email" required>
       <label for="clave">Contraseña</label>
       <input id="clave" type="password" autocomplete="current-password" required>
-      <button id="enviar-auth" class="accion" type="submit">Entrar y aceptar invitación</button>
+      <button id="enviar-auth" class="accion" type="submit">Iniciar sesión</button>
     </form>
+    <section id="confirmacion-vinculo" class="confirmacion" hidden aria-labelledby="titulo-confirmacion">
+      <h2 id="titulo-confirmacion">Confirma la invitación</h2>
+      <p id="detalle-confirmacion"></p>
+      <p id="cuenta-confirmacion" class="marca"></p>
+      <button id="aceptar-vinculo" class="accion" type="button">Aceptar invitación</button>
+      <button id="salir-sin-aceptar" class="secundario" type="button">Salir sin aceptar</button>
+    </section>
     <a id="ir-panel-domiciliario" href="/domiciliario.html" hidden>Abrir mi panel de domicilios</a>
     <p id="estado" role="status" aria-live="polite"></p>
   </main>

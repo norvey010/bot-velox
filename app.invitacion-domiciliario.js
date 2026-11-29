@@ -9,27 +9,52 @@ const selectorCuenta = document.getElementById('selector-cuenta');
 const campoCorreo = document.getElementById('correo');
 const campoClave = document.getElementById('clave');
 const botonEnviar = document.getElementById('enviar-auth');
+const confirmacionVinculo = document.getElementById('confirmacion-vinculo');
 let crearCuenta = false;
+let invitacionActual = null;
+let sesionAutenticada = null;
 
 function mensajeInvitacion(texto, error = false) {
   estadoInvitacion.textContent = texto;
   estadoInvitacion.style.color = error ? '#9b2f20' : '#6b5b51';
 }
 
-async function aceptarInvitacion(session) {
-  const response = await fetch('/api/domiciliarios/aceptar-invitacion', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
-    body: JSON.stringify({ token: tokenInvitacion })
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || 'No se pudo aceptar la invitación.');
-  formAuth.hidden = true;
+function mostrarFormularioCuenta() {
+  selectorCuenta.hidden = false;
+  formAuth.hidden = false;
+  confirmacionVinculo.hidden = true;
+}
+
+function mostrarConfirmacion(session) {
+  sesionAutenticada = session;
   selectorCuenta.hidden = true;
-  document.getElementById('ir-panel-domiciliario').hidden = false;
-  detalleInvitacion.textContent = `Ya estás vinculado con ${data.restaurante}. El restaurante recibirá tu confirmación.`;
-  mensajeInvitacion('Vinculación completada.');
-  history.replaceState({}, '', location.pathname);
+  formAuth.hidden = true;
+  confirmacionVinculo.hidden = false;
+  document.getElementById('detalle-confirmacion').textContent = `${invitacionActual.nombre_restaurante} te invita a vincularte como domiciliario. Tu cuenta todavía no está vinculada; pulsa «Aceptar invitación» si quieres unirte.`;
+  document.getElementById('cuenta-confirmacion').textContent = session.user?.email || '';
+  mensajeInvitacion('Revisa la invitación antes de aceptarla.');
+}
+
+async function aceptarInvitacion() {
+  if (!sesionAutenticada) return;
+  const boton = document.getElementById('aceptar-vinculo');
+  boton.disabled = true;
+  try {
+    const response = await fetch('/api/domiciliarios/aceptar-invitacion', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sesionAutenticada.access_token}` },
+      body: JSON.stringify({ token: tokenInvitacion })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'No se pudo aceptar la invitación.');
+    confirmacionVinculo.hidden = true;
+    document.getElementById('ir-panel-domiciliario').hidden = false;
+    detalleInvitacion.textContent = `Ya aceptaste la invitación de ${data.restaurante}.`;
+    mensajeInvitacion('Vinculación completada.');
+    history.replaceState({}, '', location.pathname);
+  } catch (error) {
+    mensajeInvitacion(error.message || 'No se pudo aceptar la invitación. Inténtalo de nuevo.', true);
+  } finally { boton.disabled = false; }
 }
 
 function cambiarModoCuenta(nuevoModoCrear) {
@@ -38,7 +63,7 @@ function cambiarModoCuenta(nuevoModoCrear) {
   document.getElementById('modo-crear').setAttribute('aria-pressed', String(crearCuenta));
   campoClave.autocomplete = crearCuenta ? 'new-password' : 'current-password';
   campoClave.minLength = crearCuenta ? 8 : 0;
-  botonEnviar.textContent = crearCuenta ? 'Crear cuenta y aceptar invitación' : 'Entrar y aceptar invitación';
+  botonEnviar.textContent = crearCuenta ? 'Crear cuenta' : 'Iniciar sesión';
   mensajeInvitacion('');
 }
 
@@ -51,9 +76,11 @@ async function cargarInvitacion() {
     const response = await fetch(`/api/domiciliarios/invitaciones/${encodeURIComponent(tokenInvitacion)}`, { cache: 'no-store' });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'El enlace venció o ya fue utilizado.');
-    detalleInvitacion.textContent = `${data.nombre}, ${data.restaurante} te invita a trabajar como domiciliario. Inicia sesión con tu cuenta de Velox o crea una para aceptar la invitación.`;
-    selectorCuenta.hidden = false;
-    formAuth.hidden = false;
+    invitacionActual = { nombre: data.nombre, nombre_restaurante: data.restaurante };
+    detalleInvitacion.textContent = `${data.nombre}, ${data.restaurante} te invita a trabajar como domiciliario. Inicia sesión o crea una cuenta para revisar la invitación.`;
+    const { data: sesion } = await supabaseInvitacion.auth.getSession();
+    if (sesion.session) mostrarConfirmacion(sesion.session);
+    else mostrarFormularioCuenta();
   } catch (error) {
     detalleInvitacion.textContent = error.message;
   }
@@ -79,19 +106,27 @@ formAuth.addEventListener('submit', async event => {
         throw error;
       }
       if (data.session) {
-        await aceptarInvitacion(data.session);
+        mostrarConfirmacion(data.session);
       } else {
         cambiarModoCuenta(false);
-        mensajeInvitacion('Revisa tu correo para confirmar la cuenta. Después vuelve a esta invitación e inicia sesión para aceptarla.');
+        mensajeInvitacion('Te enviaremos un correo para verificar la cuenta. Después regresa, inicia sesión y acepta la invitación.');
       }
     } else {
       const { data, error } = await supabaseInvitacion.auth.signInWithPassword({ email: correo, password });
       if (error) throw error;
-      await aceptarInvitacion(data.session);
+      mostrarConfirmacion(data.session);
     }
   } catch (error) {
     mensajeInvitacion(crearCuenta ? 'No se pudo crear la cuenta. Revisa los datos e inténtalo de nuevo.' : 'No se pudo iniciar sesión. Verifica el correo y la contraseña.', true);
   } finally { botonEnviar.disabled = false; }
+});
+
+document.getElementById('aceptar-vinculo').addEventListener('click', aceptarInvitacion);
+document.getElementById('salir-sin-aceptar').addEventListener('click', async () => {
+  await supabaseInvitacion.auth.signOut();
+  sesionAutenticada = null;
+  mostrarFormularioCuenta();
+  mensajeInvitacion('No aceptaste la invitación. Puedes iniciar sesión con otra cuenta o cerrar esta página.');
 });
 
 cargarInvitacion();
