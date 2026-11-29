@@ -13,9 +13,15 @@
     h1 { margin:0; font-size:1.55rem; } p { line-height:1.5; color:#6b5b51; }
     label { display:block; margin-top:14px; font-weight:650; font-size:.92rem; }
     input { display:block; width:100%; box-sizing:border-box; min-height:48px; margin-top:6px; padding:10px 12px; border:1px solid #d8c5b2; border-radius:12px; background:#fffaf2; color:#32231d; }
-    button { width:100%; min-height:48px; margin-top:18px; border:0; border-radius:12px; background:#a83d24; color:#fff; font-size:1rem; font-weight:700; cursor:pointer; }
+    button { min-height:48px; border:0; border-radius:12px; background:#a83d24; color:#fff; font-size:1rem; font-weight:700; cursor:pointer; }
     button:disabled { opacity:.6; cursor:wait; }
+    .modo-cuenta { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:20px; padding:4px; border:1px solid #d8c5b2; border-radius:14px; background:#f3e8dc; }
+    .modo-cuenta button { background:transparent; color:#705f55; font-size:.9rem; }
+    .modo-cuenta button[aria-pressed="true"] { background:#fffaf2; color:#913b25; box-shadow:0 1px 4px #3b211e20; }
+    .accion { width:100%; margin-top:18px; }
     #estado { min-height:24px; }
+    #ir-panel-domiciliario[hidden] { display:none; }
+    #ir-panel-domiciliario { display:block; margin-top:18px; text-align:center; color:#a83d24; font-weight:750; }
     .marca { color:#a83d24; font-size:.78rem; font-weight:800; letter-spacing:.12em; margin-bottom:12px; }
   </style>
 </head>
@@ -24,17 +30,18 @@
     <div class="marca">VELOX BOT</div>
     <h1>Invitación para domiciliario</h1>
     <p id="detalle-invitacion">Consultando invitación…</p>
-    <form id="form-cuenta" hidden>
-      <label>Correo electrónico<input id="correo" type="email" autocomplete="email" required></label>
-      <label>Contraseña<input id="clave" type="password" autocomplete="new-password" minlength="8" required></label>
-      <button id="crear-cuenta" type="submit">Crear cuenta y aceptar</button>
+    <div id="selector-cuenta" class="modo-cuenta" role="group" aria-label="Tipo de cuenta" hidden>
+      <button id="modo-acceso" type="button" aria-pressed="true">Ya tengo cuenta</button>
+      <button id="modo-crear" type="button" aria-pressed="false">Crear cuenta</button>
+    </div>
+    <form id="form-auth" hidden>
+      <label for="correo">Correo electrónico</label>
+      <input id="correo" type="email" autocomplete="email" required>
+      <label for="clave">Contraseña</label>
+      <input id="clave" type="password" autocomplete="current-password" required>
+      <button id="enviar-auth" class="accion" type="submit">Entrar y aceptar invitación</button>
     </form>
-    <form id="form-acceso" hidden>
-      <label>Correo electrónico<input id="correo-acceso" type="email" autocomplete="email" required></label>
-      <label>Contraseña<input id="clave-acceso" type="password" autocomplete="current-password" required></label>
-      <button id="aceptar-acceso" type="submit">Entrar y aceptar invitación</button>
-    </form>
-    <a id="ir-panel-domiciliario" href="/domiciliario.html" hidden style="display:block;margin-top:16px;text-align:center;color:#a83d24;font-weight:750">Abrir mi panel de domicilios</a>
+    <a id="ir-panel-domiciliario" href="/domiciliario.html" hidden>Abrir mi panel de domicilios</a>
     <p id="estado" role="status" aria-live="polite"></p>
   </main>
   <script src="/app.invitacion-domiciliario.js"></script>
