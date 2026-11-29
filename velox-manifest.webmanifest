@@ -1,0 +1,18 @@
+{
+  "id": "/dashboard.html",
+  "name": "Velox Bot",
+  "short_name": "Velox Bot",
+  "start_url": "/dashboard.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F6EFE5",
+  "theme_color": "#a83d24",
+  "icons": [
+    {
+      "src": "/velox-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

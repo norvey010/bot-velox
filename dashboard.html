@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Velox Bot - Panel de Control</title>
+  <link rel="manifest" href="/velox-manifest.webmanifest">
+  <meta name="theme-color" content="#a83d24">
+  <link rel="apple-touch-icon" href="/velox-icon.svg">
+  <script src="/velox-install.js" defer></script>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Supabase JS Client -->
@@ -171,6 +175,7 @@
 
     <div class="flex items-center gap-4 text-sm text-slate-300">
       <span id="connection-status" aria-live="polite" class="bg-slate-900 text-slate-300 px-3 py-1.5 rounded-full border border-slate-700 text-xs whitespace-nowrap">● Conectando pedidos…</span>
+      <button id="velox-install-button" type="button" hidden class="rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white whitespace-nowrap">Instalar Velox Bot</button>
       <button onclick="cerrarSesion()" class="rounded-lg border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-300 hover:border-red-500 hover:text-white whitespace-nowrap">Salir</button>
     </div>
   </header>
