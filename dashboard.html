@@ -165,6 +165,7 @@
     <nav aria-label="Secciones de Velox" class="max-w-full flex gap-1 overflow-x-auto bg-[#F6EFE5] p-1 rounded-xl border border-slate-800">
       <button onclick="cambiarSeccion('menu')" id="tab-menu" class="px-3 py-2 rounded-lg text-sm font-bold bg-red-600 text-white whitespace-nowrap">🍽️ Mi carta</button>
       <button onclick="cambiarSeccion('pedidos')" id="tab-pedidos" class="px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap">📦 Pedidos</button>
+      <button onclick="cambiarSeccion('domiciliarios')" id="tab-domiciliarios" class="px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap">🛵 Domiciliarios</button>
       <button onclick="cambiarSeccion('configuracion')" id="tab-configuracion" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white whitespace-nowrap">⚙️ Ajustes</button>
     </nav>
 
@@ -260,6 +261,32 @@
         </div>
       </div>
       </section>
+    </section>
+
+    <section id="sec-domiciliarios" class="hidden space-y-4">
+      <div class="rounded-xl border border-slate-700 bg-slate-800 p-4 sm:p-5">
+        <h2 class="text-lg font-bold text-white">Domiciliarios</h2>
+        <p class="mt-1 text-sm text-slate-300">Vincula a las personas que trabajan con este restaurante. Cada una acepta su invitación desde su propia cuenta de Velox.</p>
+        <form id="form-invitar-domiciliario" class="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+          <label class="text-sm font-semibold text-slate-200">Nombre
+            <input id="domiciliario-nombre" required maxlength="100" autocomplete="name" class="mt-1 min-h-11 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 text-white" placeholder="Nombre del domiciliario">
+          </label>
+          <label class="text-sm font-semibold text-slate-200">Celular
+            <input id="domiciliario-telefono" required maxlength="32" inputmode="tel" autocomplete="tel" class="mt-1 min-h-11 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 text-white" placeholder="300 000 0000">
+          </label>
+          <button id="btn-invitar-domiciliario" type="submit" class="min-h-11 self-end rounded-lg bg-red-600 px-4 py-2 font-bold text-white">Crear invitación</button>
+        </form>
+        <div id="invitacion-domiciliario-creada" class="mt-3 hidden rounded-lg border border-slate-600 bg-slate-900 p-3">
+          <p class="text-sm font-semibold text-white">Invitación lista. Envíale este enlace al domiciliario:</p>
+          <div class="mt-2 flex gap-2"><input id="enlace-invitacion-domiciliario" readonly class="min-w-0 flex-1 rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-sm text-white"><button type="button" onclick="copiarEnlaceDomiciliario()" class="rounded-lg border border-slate-500 px-3 py-2 text-sm font-semibold text-white">Copiar</button></div>
+          <p class="mt-2 text-xs text-slate-400">El enlace vence en 48 horas y solo se puede aceptar una vez.</p>
+        </div>
+        <p id="domiciliarios-aviso" class="mt-3 hidden rounded-lg border px-3 py-2 text-sm" role="status" aria-live="polite"></p>
+      </div>
+      <div class="rounded-xl border border-slate-700 bg-slate-800 p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-3"><h3 class="font-bold text-white">Personas vinculadas e invitaciones</h3><button type="button" onclick="cargarDomiciliarios()" class="rounded-lg border border-slate-600 px-3 py-2 text-sm text-white">Actualizar</button></div>
+        <div id="lista-domiciliarios" class="mt-3 space-y-2"><p class="text-sm text-slate-400">Carga la lista para ver su estado.</p></div>
+      </div>
     </section>
 
     <section id="sec-menu-ia" class="order-1 space-y-4">
@@ -659,15 +686,102 @@
       iniciarConexionPedidos();
     }
 
+    async function solicitarApiDomiciliarios(ruta, opciones = {}) {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session?.access_token) throw new Error('Tu sesión venció. Vuelve a iniciar sesión.');
+      const respuesta = await fetch(ruta, {
+        ...opciones,
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}`, ...(opciones.headers || {}) }
+      });
+      const datos = await respuesta.json().catch(() => ({}));
+      if (!respuesta.ok) throw new Error(datos.error || 'No se pudo completar la acción.');
+      return datos;
+    }
+
+    function mostrarAvisoDomiciliarios(mensaje, error = false) {
+      const aviso = document.getElementById('domiciliarios-aviso');
+      aviso.textContent = mensaje;
+      aviso.classList.remove('hidden', 'border-emerald-800', 'bg-emerald-950/40', 'text-emerald-200', 'border-red-800', 'bg-red-950/40', 'text-red-200');
+      aviso.classList.add(...(error ? ['border-red-800', 'bg-red-950/40', 'text-red-200'] : ['border-emerald-800', 'bg-emerald-950/40', 'text-emerald-200']));
+    }
+
+    async function cargarDomiciliarios() {
+      if (!RESTAURANTE_ID) return;
+      const lista = document.getElementById('lista-domiciliarios');
+      lista.innerHTML = '<p class="text-sm text-slate-400">Cargando…</p>';
+      try {
+        const datos = await solicitarApiDomiciliarios(`/api/domiciliarios?restaurante_id=${encodeURIComponent(RESTAURANTE_ID)}`);
+        const filas = [];
+        for (const persona of datos.domiciliarios || []) {
+          const activo = persona.estado === 'activo';
+          filas.push(`<article class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3"><div class="min-w-0"><strong class="block truncate text-sm text-white">${escaparHtmlUI(persona.nombre)}</strong><span class="text-xs text-slate-400">${escaparHtmlUI(persona.telefono)} · ${activo ? 'Vinculado' : 'Desactivado'}</span></div><button type="button" onclick="cambiarEstadoVinculoDomiciliario('${persona.id}', ${activo ? 'false' : 'true'})" class="rounded-lg border border-slate-600 px-3 py-2 text-xs font-semibold text-white">${activo ? 'Desactivar' : 'Reactivar'}</button></article>`);
+        }
+        for (const invitacion of datos.invitaciones || []) {
+          if (invitacion.aceptada_en) continue;
+          const vencida = Date.parse(invitacion.expira_en) <= Date.now();
+          const revocada = Boolean(invitacion.revocada_en);
+          const estado = revocada ? 'Revocada' : vencida ? 'Vencida' : 'Pendiente de aceptar';
+          filas.push(`<article class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3"><div class="min-w-0"><strong class="block truncate text-sm text-white">${escaparHtmlUI(invitacion.nombre)}</strong><span class="text-xs text-slate-400">${escaparHtmlUI(invitacion.telefono)} · ${estado}</span></div>${!revocada && !vencida ? `<button type="button" onclick="revocarInvitacionDomiciliario('${invitacion.id}')" class="rounded-lg border border-slate-600 px-3 py-2 text-xs font-semibold text-white">Revocar</button>` : ''}</article>`);
+        }
+        lista.innerHTML = filas.length ? filas.join('') : '<p class="text-sm text-slate-400">Aún no hay domiciliarios ni invitaciones.</p>';
+      } catch (error) {
+        lista.innerHTML = '';
+        mostrarAvisoDomiciliarios(error.message, true);
+      }
+    }
+
+    document.getElementById('form-invitar-domiciliario').addEventListener('submit', async evento => {
+      evento.preventDefault();
+      const boton = document.getElementById('btn-invitar-domiciliario');
+      boton.disabled = true;
+      try {
+        const datos = await solicitarApiDomiciliarios('/api/domiciliarios/invitaciones', {
+          method: 'POST', body: JSON.stringify({ restaurante_id: RESTAURANTE_ID,
+            nombre: document.getElementById('domiciliario-nombre').value,
+            telefono: document.getElementById('domiciliario-telefono').value })
+        });
+        document.getElementById('enlace-invitacion-domiciliario').value = datos.enlace;
+        document.getElementById('invitacion-domiciliario-creada').classList.remove('hidden');
+        mostrarAvisoDomiciliarios('Invitación creada. Compártela con el domiciliario por el medio que prefieras.');
+        evento.target.reset();
+        await cargarDomiciliarios();
+      } catch (error) { mostrarAvisoDomiciliarios(error.message, true); }
+      finally { boton.disabled = false; }
+    });
+
+    async function copiarEnlaceDomiciliario() {
+      const campo = document.getElementById('enlace-invitacion-domiciliario');
+      try { await navigator.clipboard.writeText(campo.value); mostrarAvisoDomiciliarios('Enlace copiado.'); }
+      catch { campo.focus(); campo.select(); document.execCommand('copy'); mostrarAvisoDomiciliarios('Enlace copiado.'); }
+    }
+
+    async function cambiarEstadoVinculoDomiciliario(id, activar) {
+      try {
+        await solicitarApiDomiciliarios(`/api/domiciliarios/vinculo/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ restaurante_id: RESTAURANTE_ID, estado: activar ? 'activo' : 'inactivo' }) });
+        mostrarAvisoDomiciliarios(activar ? 'Domiciliario reactivado.' : 'Domiciliario desactivado.');
+        await cargarDomiciliarios();
+      } catch (error) { mostrarAvisoDomiciliarios(error.message, true); }
+    }
+
+    async function revocarInvitacionDomiciliario(id) {
+      try {
+        await solicitarApiDomiciliarios(`/api/domiciliarios/invitacion/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ restaurante_id: RESTAURANTE_ID }) });
+        mostrarAvisoDomiciliarios('Invitación revocada.');
+        await cargarDomiciliarios();
+      } catch (error) { mostrarAvisoDomiciliarios(error.message, true); }
+    }
+
     // --- NAVEGACIÓN ENTRE PESTAÑAS ---
     function cambiarSeccion(seccion) {
       document.getElementById('sec-pedidos').classList.add('hidden');
       document.getElementById('sec-menu-ia').classList.add('hidden');
+      document.getElementById('sec-domiciliarios').classList.add('hidden');
       document.getElementById('sec-configuracion').classList.add('hidden');
 
       document.getElementById('tab-pedidos').className = "px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap";
       document.getElementById('tab-menu').className = "px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap";
       document.getElementById('tab-configuracion').className = "px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap";
+      document.getElementById('tab-domiciliarios').className = "px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap";
 
       if (seccion === 'menu') {
         document.getElementById('sec-menu-ia').classList.remove('hidden');
@@ -675,6 +789,8 @@
         document.getElementById(`sec-${seccion}`).classList.remove('hidden');
       }
       document.getElementById(`tab-${seccion}`).className = "px-3 py-2 rounded-lg text-sm font-bold bg-red-600 text-white whitespace-nowrap";
+
+      if (seccion === 'domiciliarios') cargarDomiciliarios();
 
       if (seccion === 'menu') {
         mostrarPantallaMenu('menu-inicio', false);

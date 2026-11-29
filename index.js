@@ -59,8 +59,8 @@ app.use(express.json({
 // Publica solo las páginas y scripts del navegador; no expone index.js, package*.json,
 // migraciones, node_modules ni otros archivos del servidor.
 const archivosPublicos = new Set([
-    '/index.html', '/login.html', '/dashboard.html', '/menu.html', '/ticket.html', '/admin-costos.html', '/admin-costos.js',
-    '/app.login.js', '/app.registro.js', '/velox-theme.css', '/app.menu-import.js', '/app.menu-categorias.js'
+    '/index.html', '/login.html', '/dashboard.html', '/menu.html', '/ticket.html', '/admin-costos.html', '/admin-costos.js', '/invitacion-domiciliario.html',
+    '/app.login.js', '/app.registro.js', '/app.invitacion-domiciliario.js', '/velox-theme.css', '/app.menu-import.js', '/app.menu-categorias.js'
 ]);
 app.get([...archivosPublicos], (req, res) => {
     res.sendFile(path.join(__dirname, req.path.slice(1)));
@@ -234,6 +234,143 @@ app.get('/dashboard', (req, res) => {
 
 app.get('/admin-costos', (req, res) => {
     res.sendFile(path.join(__dirname, 'admin-costos.html'));
+});
+
+function tokenBearer(req) {
+    return String(req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+}
+
+async function autenticarUsuarioVelox(req, res, next) {
+    try {
+        const token = tokenBearer(req);
+        if (!token) return res.status(401).json({ error: 'Inicia sesión para continuar.' });
+        if (!supabaseAdmin) return res.status(503).json({ error: 'El servidor no tiene acceso seguro a la base de datos.' });
+        const { data, error } = await supabaseAdmin.auth.getUser(token);
+        if (error || !data?.user) return res.status(401).json({ error: 'Tu sesión venció. Inicia sesión de nuevo.' });
+        req.usuarioVelox = data.user;
+        next();
+    } catch (error) {
+        console.error('Error validando la sesión Velox:', error.message);
+        return res.status(401).json({ error: 'No se pudo validar tu sesión.' });
+    }
+}
+
+async function obtenerRestaurantePropietario(req, restauranteId) {
+    const { data, error } = await supabaseAdmin.from('restaurantes').select('id,nombre_restaurante,id_usuario')
+        .eq('id', restauranteId).eq('id_usuario', req.usuarioVelox.id).maybeSingle();
+    if (error) throw error;
+    return data;
+}
+
+function hashInvitacionDomiciliario(token) {
+    return crypto.createHash('sha256').update(String(token)).digest('hex');
+}
+
+app.get('/api/domiciliarios/invitaciones/:token', async (req, res) => {
+    const token = String(req.params.token || '');
+    if (!/^[a-f0-9]{64}$/i.test(token)) return res.status(404).json({ error: 'El enlace no es válido o venció.' });
+    try {
+        const { data, error } = await supabaseAdmin.from('restaurante_domiciliario_invitaciones')
+            .select('restaurante_id,nombre,telefono,expira_en,aceptada_en,revocada_en,restaurantes(nombre_restaurante)')
+            .eq('token_hash', hashInvitacionDomiciliario(token)).maybeSingle();
+        if (error) throw error;
+        if (!data || data.aceptada_en || data.revocada_en || Date.parse(data.expira_en) <= Date.now()) {
+            return res.status(410).json({ error: 'El enlace de invitación venció o ya fue utilizado.' });
+        }
+        res.set('Cache-Control', 'no-store');
+        return res.json({ nombre: data.nombre, telefono: data.telefono, restaurante: data.restaurantes?.nombre_restaurante || 'Restaurante' });
+    } catch (error) {
+        console.error('No se pudo consultar invitación de domiciliario:', error.message);
+        return res.status(503).json({ error: 'No se pudo consultar la invitación.' });
+    }
+});
+
+app.post('/api/domiciliarios/aceptar-invitacion', autenticarUsuarioVelox, async (req, res) => {
+    const token = String(req.body?.token || '');
+    if (!/^[a-f0-9]{64}$/i.test(token)) return res.status(400).json({ error: 'El enlace de invitación no es válido.' });
+    try {
+        const { data, error } = await supabaseAdmin.rpc('velox_aceptar_invitacion_domiciliario', {
+            p_token_hash: hashInvitacionDomiciliario(token), p_usuario_id: req.usuarioVelox.id
+        });
+        if (error) throw error;
+        if (!data?.length) return res.status(410).json({ error: 'El enlace venció, fue revocado o ya se utilizó.' });
+        return res.json({ ok: true, restaurante: data[0].nombre_restaurante });
+    } catch (error) {
+        console.error('No se pudo aceptar invitación de domiciliario:', error.message);
+        return res.status(503).json({ error: 'No se pudo completar la vinculación. Verifica que esté aplicada la migración de domiciliarios.' });
+    }
+});
+
+app.get('/api/domiciliarios', autenticarUsuarioVelox, async (req, res) => {
+    const restauranteId = String(req.query.restaurante_id || '');
+    if (!restauranteId) return res.status(400).json({ error: 'Falta el restaurante.' });
+    try {
+        const restaurante = await obtenerRestaurantePropietario(req, restauranteId);
+        if (!restaurante) return res.sendStatus(404);
+        const [invitaciones, domiciliarios] = await Promise.all([
+            supabaseAdmin.from('restaurante_domiciliario_invitaciones')
+                .select('id,nombre,telefono,expira_en,aceptada_en,revocada_en,created_at').eq('restaurante_id', restaurante.id).order('created_at', { ascending: false }),
+            supabaseAdmin.from('restaurante_domiciliarios')
+                .select('id,nombre,telefono,estado,created_at').eq('restaurante_id', restaurante.id).order('created_at', { ascending: false })
+        ]);
+        if (invitaciones.error) throw invitaciones.error;
+        if (domiciliarios.error) throw domiciliarios.error;
+        return res.json({ invitaciones: invitaciones.data || [], domiciliarios: domiciliarios.data || [] });
+    } catch (error) {
+        console.error('No se pudo cargar domiciliarios:', error.message);
+        return res.status(503).json({ error: 'No se pudo cargar la lista de domiciliarios.' });
+    }
+});
+
+app.post('/api/domiciliarios/invitaciones', autenticarUsuarioVelox, async (req, res) => {
+    const restauranteId = String(req.body?.restaurante_id || '');
+    const nombre = String(req.body?.nombre || '').trim().replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 100);
+    const telefonoEntrada = String(req.body?.telefono || '').trim().replace(/[^+\d\s().-]/g, '').slice(0, 32);
+    const digitosTelefono = telefonoEntrada.replace(/\D/g, '');
+    const telefono = `${telefonoEntrada.startsWith('+') ? '+' : ''}${digitosTelefono}`;
+    if (!restauranteId || nombre.length < 2 || digitosTelefono.length < 7) return res.status(400).json({ error: 'Escribe un nombre y un número de celular válidos.' });
+    try {
+        const restaurante = await obtenerRestaurantePropietario(req, restauranteId);
+        if (!restaurante) return res.sendStatus(404);
+        const { data: existentes, error: errorExistentes } = await supabaseAdmin.from('restaurante_domiciliarios')
+            .select('id').eq('restaurante_id', restaurante.id).eq('telefono', telefono).eq('estado', 'activo').limit(1);
+        if (errorExistentes) throw errorExistentes;
+        if (existentes?.length) return res.status(409).json({ error: 'Ese domiciliario ya está vinculado a este restaurante.' });
+        const token = crypto.randomBytes(32).toString('hex');
+        const expira = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
+        const { error } = await supabaseAdmin.from('restaurante_domiciliario_invitaciones').insert({
+            restaurante_id: restaurante.id, nombre, telefono, token_hash: hashInvitacionDomiciliario(token), expira_en: expira,
+            creada_por: req.usuarioVelox.id
+        });
+        if (error) throw error;
+        const enlace = new URL('/invitacion-domiciliario.html', process.env.PUBLIC_APP_URL || ORIGEN_CARTA);
+        enlace.searchParams.set('token', token);
+        return res.status(201).json({ enlace: enlace.toString(), expira_en: expira });
+    } catch (error) {
+        console.error('No se pudo crear invitación de domiciliario:', error.message);
+        return res.status(503).json({ error: 'No se pudo crear la invitación. Verifica que esté aplicada la migración de domiciliarios.' });
+    }
+});
+
+app.patch('/api/domiciliarios/:tipo/:id', autenticarUsuarioVelox, async (req, res) => {
+    const restauranteId = String(req.body?.restaurante_id || '');
+    const tipo = String(req.params.tipo || '');
+    const estado = String(req.body?.estado || '');
+    if (!restauranteId || !['invitacion', 'vinculo'].includes(tipo)) return res.status(400).json({ error: 'Solicitud no válida.' });
+    try {
+        const restaurante = await obtenerRestaurantePropietario(req, restauranteId);
+        if (!restaurante) return res.sendStatus(404);
+        const consulta = tipo === 'invitacion'
+            ? supabaseAdmin.from('restaurante_domiciliario_invitaciones').update({ revocada_en: new Date().toISOString() }).eq('id', req.params.id).eq('restaurante_id', restaurante.id).is('aceptada_en', null).is('revocada_en', null).select('id')
+            : supabaseAdmin.from('restaurante_domiciliarios').update({ estado: estado === 'activo' ? 'activo' : 'inactivo' }).eq('id', req.params.id).eq('restaurante_id', restaurante.id).select('id');
+        const { data, error } = await consulta.maybeSingle();
+        if (error) throw error;
+        if (!data) return res.sendStatus(404);
+        return res.json({ ok: true });
+    } catch (error) {
+        console.error('No se pudo actualizar vínculo de domiciliario:', error.message);
+        return res.status(503).json({ error: 'No se pudo actualizar el vínculo.' });
+    }
 });
 
 function idsAdministradoresPlataforma() {
