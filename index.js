@@ -62,7 +62,7 @@ app.use(express.json({
 const archivosPublicos = new Set([
     '/index.html', '/login.html', '/dashboard.html', '/menu.html', '/ticket.html', '/admin-costos.html', '/admin-costos.js', '/invitacion-domiciliario.html',
     '/app.login.js', '/app.registro.js', '/app.invitacion-domiciliario.js', '/velox-theme.css', '/app.menu-import.js', '/app.menu-categorias.js',
-    '/domiciliario.html', '/app.domiciliario.js', '/domiciliario-sw.js', '/domiciliario-manifest.webmanifest', '/domiciliario-icon.svg'
+    '/domiciliario.html', '/app.domiciliario.js', '/domiciliario-sw.js', '/domiciliario-manifest.webmanifest', '/domiciliario-icon.svg', '/velox-manifest.webmanifest', '/velox-icon.svg', '/velox-install.js'
 ]);
 app.get([...archivosPublicos], (req, res) => {
     res.sendFile(path.join(__dirname, req.path.slice(1)));
