@@ -12,7 +12,7 @@ self.addEventListener('notificationclick', event => {
   event.notification.close();
   event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(windows => {
     for (const client of windows) {
-      if ('focus' in client) { client.navigate('/domiciliario.html'); return client.focus(); }
+      if ('focus' in client && new URL(client.url).pathname === '/domiciliario.html') { return client.focus(); }
     }
     return clients.openWindow('/domiciliario.html');
   }));
