@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F6EFE5">
+  <title>Invitación de domiciliario | Velox Bot</title>
+  <link rel="stylesheet" href="/velox-theme.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:20px; background:#ead5c5; color:#32231d; font-family:Inter,system-ui,sans-serif; }
+    main { width:min(100%,520px); border:1px solid #d8c5b2; border-radius:22px; background:#fffaf2; padding:24px; box-shadow:0 18px 48px #3b211e25; }
+    h1 { margin:0; font-size:1.55rem; } p { line-height:1.5; color:#6b5b51; }
+    label { display:block; margin-top:14px; font-weight:650; font-size:.92rem; }
+    input { display:block; width:100%; box-sizing:border-box; min-height:48px; margin-top:6px; padding:10px 12px; border:1px solid #d8c5b2; border-radius:12px; background:#fffaf2; color:#32231d; }
+    button { width:100%; min-height:48px; margin-top:18px; border:0; border-radius:12px; background:#a83d24; color:#fff; font-size:1rem; font-weight:700; cursor:pointer; }
+    button:disabled { opacity:.6; cursor:wait; }
+    #estado { min-height:24px; }
+    .marca { color:#a83d24; font-size:.78rem; font-weight:800; letter-spacing:.12em; margin-bottom:12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="marca">VELOX BOT</div>
+    <h1>Invitación para domiciliario</h1>
+    <p id="detalle-invitacion">Consultando invitación…</p>
+    <form id="form-cuenta" hidden>
+      <label>Correo electrónico<input id="correo" type="email" autocomplete="email" required></label>
+      <label>Contraseña<input id="clave" type="password" autocomplete="new-password" minlength="8" required></label>
+      <button id="crear-cuenta" type="submit">Crear cuenta y aceptar</button>
+    </form>
+    <form id="form-acceso" hidden>
+      <label>Correo electrónico<input id="correo-acceso" type="email" autocomplete="email" required></label>
+      <label>Contraseña<input id="clave-acceso" type="password" autocomplete="current-password" required></label>
+      <button id="aceptar-acceso" type="submit">Entrar y aceptar invitación</button>
+    </form>
+    <p id="estado" role="status" aria-live="polite"></p>
+  </main>
+  <script src="/app.invitacion-domiciliario.js"></script>
+</body>
+</html>
