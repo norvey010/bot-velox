@@ -4,8 +4,12 @@ const supabaseInvitacion = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY
 const tokenInvitacion = new URLSearchParams(location.search).get('token') || '';
 const detalleInvitacion = document.getElementById('detalle-invitacion');
 const estadoInvitacion = document.getElementById('estado');
-const formCuenta = document.getElementById('form-cuenta');
-const formAcceso = document.getElementById('form-acceso');
+const formAuth = document.getElementById('form-auth');
+const selectorCuenta = document.getElementById('selector-cuenta');
+const campoCorreo = document.getElementById('correo');
+const campoClave = document.getElementById('clave');
+const botonEnviar = document.getElementById('enviar-auth');
+let crearCuenta = false;
 
 function mensajeInvitacion(texto, error = false) {
   estadoInvitacion.textContent = texto;
@@ -20,12 +24,22 @@ async function aceptarInvitacion(session) {
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || 'No se pudo aceptar la invitación.');
-  formCuenta.hidden = true;
-  formAcceso.hidden = true;
+  formAuth.hidden = true;
+  selectorCuenta.hidden = true;
   document.getElementById('ir-panel-domiciliario').hidden = false;
   detalleInvitacion.textContent = `Ya estás vinculado con ${data.restaurante}. El restaurante recibirá tu confirmación.`;
   mensajeInvitacion('Vinculación completada.');
   history.replaceState({}, '', location.pathname);
+}
+
+function cambiarModoCuenta(nuevoModoCrear) {
+  crearCuenta = nuevoModoCrear;
+  document.getElementById('modo-acceso').setAttribute('aria-pressed', String(!crearCuenta));
+  document.getElementById('modo-crear').setAttribute('aria-pressed', String(crearCuenta));
+  campoClave.autocomplete = crearCuenta ? 'new-password' : 'current-password';
+  campoClave.minLength = crearCuenta ? 8 : 0;
+  botonEnviar.textContent = crearCuenta ? 'Crear cuenta y aceptar invitación' : 'Entrar y aceptar invitación';
+  mensajeInvitacion('');
 }
 
 async function cargarInvitacion() {
@@ -37,48 +51,47 @@ async function cargarInvitacion() {
     const response = await fetch(`/api/domiciliarios/invitaciones/${encodeURIComponent(tokenInvitacion)}`, { cache: 'no-store' });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'El enlace venció o ya fue utilizado.');
-    detalleInvitacion.textContent = `${data.nombre}, ${data.restaurante} te invita a vincularte como domiciliario. Usa tu cuenta de Velox o crea una para aceptar. El celular ${data.telefono} quedará como dato de contacto; la invitación no verifica el número por SMS.`;
-    formCuenta.hidden = false;
-    formAcceso.hidden = false;
+    detalleInvitacion.textContent = `${data.nombre}, ${data.restaurante} te invita a trabajar como domiciliario. Inicia sesión con tu cuenta de Velox o crea una para aceptar la invitación.`;
+    selectorCuenta.hidden = false;
+    formAuth.hidden = false;
   } catch (error) {
     detalleInvitacion.textContent = error.message;
   }
 }
 
-formCuenta.addEventListener('submit', async event => {
+document.getElementById('modo-acceso').addEventListener('click', () => cambiarModoCuenta(false));
+document.getElementById('modo-crear').addEventListener('click', () => cambiarModoCuenta(true));
+
+formAuth.addEventListener('submit', async event => {
   event.preventDefault();
-  const boton = document.getElementById('crear-cuenta');
-  boton.disabled = true;
+  botonEnviar.disabled = true;
   try {
-    const correo = document.getElementById('correo').value.trim();
-    const password = document.getElementById('clave').value;
-    const { data, error } = await supabaseInvitacion.auth.signUp({ email: correo, password });
-    if (error) throw error;
-    if (data.session) {
-      await aceptarInvitacion(data.session);
+    const correo = campoCorreo.value.trim();
+    const password = campoClave.value;
+    if (crearCuenta) {
+      const { data, error } = await supabaseInvitacion.auth.signUp({ email: correo, password });
+      if (error) {
+        if (error.code === 'user_already_exists' || error.message === 'User already registered') {
+          cambiarModoCuenta(false);
+          mensajeInvitacion('Ese correo ya tiene cuenta. Inicia sesión para aceptar la invitación.');
+          return;
+        }
+        throw error;
+      }
+      if (data.session) {
+        await aceptarInvitacion(data.session);
+      } else {
+        cambiarModoCuenta(false);
+        mensajeInvitacion('Revisa tu correo para confirmar la cuenta. Después vuelve a esta invitación e inicia sesión para aceptarla.');
+      }
     } else {
-      document.getElementById('correo-acceso').value = correo;
-      mensajeInvitacion('Revisa tu correo y confirma la cuenta. Después vuelve a este enlace e inicia sesión para aceptar.');
+      const { data, error } = await supabaseInvitacion.auth.signInWithPassword({ email: correo, password });
+      if (error) throw error;
+      await aceptarInvitacion(data.session);
     }
   } catch (error) {
-    mensajeInvitacion(error.message === 'User already registered' ? 'Ese correo ya tiene cuenta. Inicia sesión para aceptar.' : error.message, true);
-  } finally { boton.disabled = false; }
-});
-
-formAcceso.addEventListener('submit', async event => {
-  event.preventDefault();
-  const boton = document.getElementById('aceptar-acceso');
-  boton.disabled = true;
-  try {
-    const { data, error } = await supabaseInvitacion.auth.signInWithPassword({
-      email: document.getElementById('correo-acceso').value.trim(),
-      password: document.getElementById('clave-acceso').value
-    });
-    if (error) throw error;
-    await aceptarInvitacion(data.session);
-  } catch (error) {
-    mensajeInvitacion(error.message || 'No se pudo aceptar la invitación.', true);
-  } finally { boton.disabled = false; }
+    mensajeInvitacion(crearCuenta ? 'No se pudo crear la cuenta. Revisa los datos e inténtalo de nuevo.' : 'No se pudo iniciar sesión. Verifica el correo y la contraseña.', true);
+  } finally { botonEnviar.disabled = false; }
 });
 
 cargarInvitacion();
