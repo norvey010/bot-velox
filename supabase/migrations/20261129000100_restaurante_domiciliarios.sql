@@ -35,11 +35,14 @@ alter table public.restaurante_domiciliario_invitaciones enable row level securi
 alter table public.restaurante_domiciliarios enable row level security;
 revoke all on table public.restaurante_domiciliario_invitaciones from public, anon, authenticated;
 revoke all on table public.restaurante_domiciliarios from public, anon, authenticated;
+grant select, insert, update on table public.restaurante_domiciliario_invitaciones to service_role;
+grant select, insert, update on table public.restaurante_domiciliarios to service_role;
+grant select on table public.restaurantes to service_role;
 
 create or replace function public.velox_aceptar_invitacion_domiciliario(p_token_hash text, p_usuario_id uuid)
 returns table (domiciliario_id uuid, restaurante_id uuid, nombre_restaurante text)
 language plpgsql
-security definer
+security invoker
 set search_path = public
 as $$
 declare
