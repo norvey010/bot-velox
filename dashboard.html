@@ -169,7 +169,6 @@
     <nav aria-label="Secciones de Velox" class="max-w-full flex gap-1 overflow-x-auto bg-[#F6EFE5] p-1 rounded-xl border border-slate-800">
       <button onclick="cambiarSeccion('menu')" id="tab-menu" class="px-3 py-2 rounded-lg text-sm font-bold bg-red-600 text-white whitespace-nowrap">🍽️ Mi carta</button>
       <button onclick="cambiarSeccion('pedidos')" id="tab-pedidos" class="px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap">📦 Pedidos</button>
-      <button onclick="cambiarSeccion('domiciliarios')" id="tab-domiciliarios" class="px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap">🛵 Domiciliarios</button>
       <button onclick="cambiarSeccion('configuracion')" id="tab-configuracion" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white whitespace-nowrap">⚙️ Ajustes</button>
     </nav>
 
@@ -270,6 +269,7 @@
     </section>
 
     <section id="sec-domiciliarios" class="hidden space-y-4">
+      <button type="button" onclick="cambiarSeccion('configuracion')" class="velox-volver mb-2">‹ Ajustes</button>
       <div class="rounded-xl border border-slate-700 bg-slate-800 p-4 sm:p-5">
         <h2 class="text-lg font-bold text-white">Domiciliarios</h2>
         <p class="mt-1 text-sm text-slate-300">Vincula a las personas que trabajan con este restaurante. Cada una acepta su invitación desde su propia cuenta de Velox.</p>
@@ -393,6 +393,9 @@
           <div class="space-y-2">
             <button type="button" onclick="abrirCategoriaAjustes('negocio')" class="flex min-h-16 w-full items-center gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-left hover:border-red-500">
               <span class="text-xl" aria-hidden="true">🏪</span><span class="min-w-0 flex-1"><strong class="block text-sm text-white">Datos del negocio</strong><small class="text-xs text-slate-400">Nombre, WhatsApp y horario</small></span><span class="text-lg text-slate-400" aria-hidden="true">›</span>
+            </button>
+            <button type="button" onclick="cambiarSeccion('domiciliarios')" aria-controls="sec-domiciliarios" class="flex min-h-16 w-full items-center gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-left hover:border-red-500">
+              <span class="text-xl" aria-hidden="true">🛵</span><span class="min-w-0 flex-1"><strong class="block text-sm text-white">Domiciliarios</strong><small class="text-xs text-slate-400">Invitaciones y personas vinculadas</small></span><span class="text-lg text-slate-400" aria-hidden="true">›</span>
             </button>
             <button type="button" onclick="abrirCategoriaAjustes('impresion')" class="flex min-h-16 w-full items-center gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-left hover:border-red-500">
               <span class="text-xl" aria-hidden="true">🧾</span><span class="min-w-0 flex-1"><strong class="block text-sm text-white">Pedidos e impresión</strong><small class="text-xs text-slate-400">Tamaño del papel de tus comandas</small></span><span class="text-lg text-slate-400" aria-hidden="true">›</span>
@@ -794,14 +797,13 @@
       document.getElementById('tab-pedidos').className = "px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap";
       document.getElementById('tab-menu').className = "px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap";
       document.getElementById('tab-configuracion').className = "px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap";
-      document.getElementById('tab-domiciliarios').className = "px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap";
 
       if (seccion === 'menu') {
         document.getElementById('sec-menu-ia').classList.remove('hidden');
       } else {
         document.getElementById(`sec-${seccion}`).classList.remove('hidden');
       }
-      document.getElementById(`tab-${seccion}`).className = "px-3 py-2 rounded-lg text-sm font-bold bg-red-600 text-white whitespace-nowrap";
+      document.getElementById(`tab-${seccion === 'domiciliarios' ? 'configuracion' : seccion}`).className = "px-3 py-2 rounded-lg text-sm font-bold bg-red-600 text-white whitespace-nowrap";
 
       if (seccion === 'domiciliarios') cargarDomiciliarios();
 
