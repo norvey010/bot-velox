@@ -235,7 +235,7 @@ Dirección: {dirección completa confirmada}
 Pago: {Efectivo | Transferencia (Nequi / Daviplata) | Datáfono}
 [/PEDIDO_PENDIENTE]
 
-En Items separa cada producto con punto y coma. Para cada opción usa el grupo y nombre exactos del catálogo. No escribas precios en el bloque; el servidor los calcula.`;
+En el texto visible nunca uses Grupo= ni sintaxis interna. En el bloque oculto usa el nombre real del grupo antes del signo igual, por ejemplo SABORES=CARNES, nunca Grupo=SABORES: CARNES. Usa una barra vertical por cada opción. En Items separa cada producto con punto y coma. Para cada opción usa el grupo y nombre exactos del catálogo. No escribas precios en el bloque; el servidor los calcula.`;
 
 // Ruta principal del servidor
 app.get('/dashboard', (req, res) => {
@@ -1694,14 +1694,15 @@ function validarYCalcularItemsPedido(textoItems, productosMenu) {
         const gruposRequeridos = [...new Set(opcionesDisponibles.map(opcion => normalizarTextoPedido(opcion.grupo)))];
         const selecciones = [];
         for (const segmento of segmentos) {
-            const seleccion = segmento.match(/^([^=]+?)\s*=\s*(.+)$/);
+            const segmentoLimpio = segmento.replace(/^Grupo\s*=\s*([^:]+):\s*/i, '$1=');
+            const seleccion = segmentoLimpio.match(/^([^=]+?)\s*[:=]\s*(.+)$/);
             if (!seleccion) return { error: `No pude verificar una opción de “${producto.nombre}”. Confírmame la opción como aparece en el menú.` };
             const grupoSolicitado = normalizarTextoPedido(seleccion[1]);
             const nombreSolicitado = normalizarTextoPedido(seleccion[2]);
             const opcion = opcionesDisponibles.find(item =>
                 normalizarTextoPedido(item.grupo) === grupoSolicitado && normalizarTextoPedido(item.nombre) === nombreSolicitado
             );
-            if (!opcion) return { error: `La opción indicada para “${producto.nombre}” no aparece en el menú. Elige una de las opciones disponibles.` };
+            if (!opcion) return { error: `La opción indicada para “${producto.nombre}” no aparece en el menú. Elige una de estas opciones: ${opcionesDisponibles.map(o => `${o.grupo}: ${o.nombre}`).join(', ')}.` };
             selecciones.push(opcion);
         }
         for (const grupo of gruposRequeridos) {
@@ -2044,55 +2045,12 @@ app.post('/webhook', async (req, res) => {
                             metodo_pago: metodoPagoPendiente,
                             expiraEn: Date.now() + 30 * 60 * 1000
                         });
+                        respuestaWhatsApp = `Tu pedido es el siguiente:\n\n${itemsValidadosPendientes.detalle}\n\nDirección: ${direccionPendiente}\nPago: ${metodoPagoPendiente}\n\nTotal: ${itemsValidadosPendientes.total.toLocaleString('es-CO')}\n\n¿Confirmas este pedido?`;
                     }
                 }
-                if (matchPedido) {
-                    if (!esperaConfirmacion || confirmacionCliente !== 'si') {
-                        respuestaWhatsApp = 'Antes de registrar el pedido, necesito que confirmes claramente: responde “Sí, confirmar” o dime qué deseas cambiar.';
-                    } else {
-                    const contenidoBloque = matchPedido[1];
-                    const itemsMatch = contenidoBloque.match(/Items:\s*([\s\S]*?)(?=\r?\n(?:Dirección|Pago):|$)/i);
-                    const direccionMatch = contenidoBloque.match(/Dirección:\s*(.+)/i);
-                    const pagoMatch = contenidoBloque.match(/Pago:\s*(.+)/i);
-                    const itemsValidados = validarYCalcularItemsPedido(itemsMatch?.[1], productosMenu);
-                    const direccionCliente = String(direccionMatch?.[1] || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
-                    const metodoPago = normalizarMetodoPagoPedido(pagoMatch?.[1]);
-
-                    if (itemsValidados.error) {
-                        respuestaWhatsApp = itemsValidados.error;
-                    } else if (!direccionCliente || direccionCliente.length > 250) {
-                        respuestaWhatsApp = 'Me falta confirmar la dirección completa de entrega. ¿A qué dirección enviamos tu pedido?';
-                    } else if (!metodoPago) {
-                        respuestaWhatsApp = '¿Qué método de pago prefieres: efectivo, transferencia por Nequi/Daviplata o datáfono?';
-                    } else {
-                        const pedidoNuevo = {
-                            restaurante_id: restauranteIdActual,
-                            cliente_telefono: numeroRemitente,
-                            cliente_nombre: 'Cliente WhatsApp',
-                            items: itemsValidados.detalle,
-                            detalle: itemsValidados.detalle,
-                            total: itemsValidados.total,
-                            direccion: direccionCliente,
-                            metodo_pago: metodoPago,
-                            estado: 'Pendiente',
-                            whatsapp_message_id: idMensajeWhatsApp
-                        };
-                        const { data: pedidoGuardado, error: errorGuardar } = await supabaseAdmin.from('pedidos').insert([pedidoNuevo]).select('id').maybeSingle();
-                        if (errorGuardar?.code === '23505') {
-                            console.info('Comanda duplicada bloqueada por el índice único de WhatsApp:', idMensajeWhatsApp);
-                            const { data: pedidoDuplicado } = await supabaseAdmin.from('pedidos')
-                                .select('total').eq('whatsapp_message_id', idMensajeWhatsApp).maybeSingle();
-                            respuestaWhatsApp = `Tu pedido ya fue recibido por el restaurante. Total: $${Number(pedidoDuplicado?.total || itemsValidados.total).toLocaleString('es-CO')}.`;
-                        } else if (errorGuardar) {
-                            console.error('No se pudo guardar la comanda antes de confirmar:', errorGuardar.message);
-                            respuestaWhatsApp = 'No pude registrar el pedido por un problema temporal. No se envió a cocina; inténtalo de nuevo en un momento.';
-                        } else {
-                            if (pedidoGuardado?.id) ofrecerPedidoADomiciliario(pedidoGuardado.id);
-                            respuestaWhatsApp = `¡Listo! Recibimos tu pedido y ya fue enviado al restaurante. Total: $${itemsValidados.total.toLocaleString('es-CO')}.`;
-                            console.info('Pedido WhatsApp guardado:', JSON.stringify({ restaurante_id: restauranteIdActual, total: pedidoNuevo.total }));
-                        }
-                    }
-                    }
+                if (matchPedido && !matchPedidoPendiente) {
+                    pedidosPendientesWhatsApp.delete(historialKey);
+                    respuestaWhatsApp = 'Necesito preparar un resumen verificado antes de registrar tu pedido. Dime qué deseas pedir y te lo preparo.';
                 }
                 historiales[historialKey].push({ role: 'assistant', content: respuestaWhatsApp });
                 historiales[historialKey] = historiales[historialKey].slice(-6);
