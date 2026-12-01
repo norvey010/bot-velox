@@ -221,12 +221,7 @@ REGLAS DE ATENCIÓN:
 - Al responder sobre el menú, comparte el enlace oficial exacto incluido en el contexto.
 - Si el cliente pide una aclaración después de un pedido confirmado, responde normalmente y añade al final [ACTUALIZAR_PEDIDO]Notas: {detalle}[/ACTUALIZAR_PEDIDO].
 
-Cuando el cliente confirme explícitamente un pedido completo, añade al final este bloque, una sola línea para cada campo y sin texto dentro del bloque que no siga el formato:
-[NUEVO_PEDIDO]
-Items: {cantidad x nombre exacto del catálogo | Grupo=opción exacta; ...}
-Dirección: {dirección completa confirmada}
-Pago: {Efectivo | Transferencia (Nequi / Daviplata) | Datáfono}
-[/NUEVO_PEDIDO]
+El servidor registra el pedido confirmado. Nunca emitas NUEVO_PEDIDO. Si faltan datos, pregunta solo por los datos faltantes.
 
 Cuando estés pidiendo la confirmación final, emite en vez de NUEVO_PEDIDO este bloque oculto con los datos completos:
 [PEDIDO_PENDIENTE]
@@ -2023,13 +2018,16 @@ app.post('/webhook', async (req, res) => {
                     .replace(/\[NUEVO_PEDIDO\][\s\S]*?\[\/NUEVO_PEDIDO\]/g, '')
                     .trim() || 'Cuéntame qué producto deseas pedir y te ayudo.';
 
-                if (matchPedidoPendiente) {
-                    const contenidoPendiente = matchPedidoPendiente[1];
+                const solicitaConfirmacion = /confirmas|confirmar|confirmación/i.test(respuestaWhatsApp);
+                const resumenVisible = respuestaWhatsApp.replace(/\*/g, '').replace(/^\s*[•-]\s*/gm, '');
+                const datosResumen = matchPedidoPendiente?.[1] || matchPedido?.[1] || (solicitaConfirmacion && /Items\s*:/i.test(resumenVisible) ? resumenVisible : null);
+                if (datosResumen) {
+                    const contenidoPendiente = datosResumen.replace(/\*/g, '').replace(/^\s*[•-]\s*/gm, '');
                     const itemsPendientes = contenidoPendiente.match(/Items:\s*([\s\S]*?)(?=\r?\n(?:Dirección|Pago):|$)/i);
                     const direccionPendiente = String(contenidoPendiente.match(/Dirección:\s*(.+)/i)?.[1] || '')
                         .replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
                     const metodoPagoPendiente = normalizarMetodoPagoPedido(contenidoPendiente.match(/Pago:\s*(.+)/i)?.[1]);
-                    const itemsValidadosPendientes = validarYCalcularItemsPedido(itemsPendientes?.[1], productosMenu);
+                    const itemsValidadosPendientes = validarYCalcularItemsPedido(itemsPendientes?.[1]?.replace(/\s*\r?\n\s*/g, ' '), productosMenu);
                     if (itemsValidadosPendientes.error || !direccionPendiente || direccionPendiente.length > 250 || !metodoPagoPendiente) {
                         pedidosPendientesWhatsApp.delete(historialKey);
                         respuestaWhatsApp = itemsValidadosPendientes.error
@@ -2048,9 +2046,9 @@ app.post('/webhook', async (req, res) => {
                         respuestaWhatsApp = `Tu pedido es el siguiente:\n\n${itemsValidadosPendientes.detalle}\n\nDirección: ${direccionPendiente}\nPago: ${metodoPagoPendiente}\n\nTotal: ${itemsValidadosPendientes.total.toLocaleString('es-CO')}\n\n¿Confirmas este pedido?`;
                     }
                 }
-                if (matchPedido && !matchPedidoPendiente) {
+                else if (solicitaConfirmacion) {
                     pedidosPendientesWhatsApp.delete(historialKey);
-                    respuestaWhatsApp = 'Necesito preparar un resumen verificado antes de registrar tu pedido. Dime qué deseas pedir y te lo preparo.';
+                    respuestaWhatsApp = 'Para preparar tu pedido, dime los productos y sabores que deseas, la dirección y el método de pago.';
                 }
                 historiales[historialKey].push({ role: 'assistant', content: respuestaWhatsApp });
                 historiales[historialKey] = historiales[historialKey].slice(-6);
