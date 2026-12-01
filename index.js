@@ -485,6 +485,24 @@ app.post('/api/domiciliarios/aceptar-invitacion', autenticarUsuarioVelox, async 
     }
 });
 
+function turnoResumenDomicilios(horario, ahora = new Date()) {
+    const local = new Date(ahora.getTime() - 5*3600000);
+    const base = Date.UTC(local.getUTCFullYear(),local.getUTCMonth(),local.getUTCDate()) + 5*3600000;
+    const dias = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+    const min = s => /^([01]\\d|2[0-3]):[0-5]\\d$/.test(s || '') ? Number(s.slice(0,2))*60+Number(s.slice(3)) : null;
+    if (horario?.usar_horario) {
+        for (let offset=0;offset>=-7;offset--) {
+            const d=horario.dias?.[dias[(local.getUTCDay()+offset+7)%7]];
+            const i=min(d?.desde), f=min(d?.hasta);
+            if (!d?.abierto || i===null || f===null || i===f) continue;
+            const inicio=base+offset*86400000+i*60000;
+            const fin=base+offset*86400000+(f+(f<i?1440:0))*60000;
+            if (inicio<=ahora.getTime()) return {inicio:new Date(inicio).toISOString(),fin:new Date(fin).toISOString(),tipo:'turno'};
+        }
+    }
+    return {inicio:new Date(base).toISOString(),fin:new Date(base+86400000).toISOString(),tipo:'dia'};
+}
+
 app.get('/api/domiciliarios', autenticarUsuarioVelox, async (req, res) => {
     const restauranteId = String(req.query.restaurante_id || '');
     if (!restauranteId) return res.status(400).json({ error: 'Falta el restaurante.' });
@@ -508,7 +526,23 @@ app.get('/api/domiciliarios', autenticarUsuarioVelox, async (req, res) => {
             if (errorPedidos) throw errorPedidos;
             pedidosAsignados = data || [];
         }
-        return res.json({ invitaciones: invitaciones.data || [], domiciliarios: domiciliarios.data || [], pedidos_asignados: pedidosAsignados });
+        const {data: config,error: errorConfig}=await supabaseAdmin.from('restaurantes').select('horario_atencion').eq('id',restaurante.id).single();
+        if(errorConfig) throw errorConfig;
+        const turno=turnoResumenDomicilios(config.horario_atencion);
+        let entregas=[];
+        if(idsDomiciliarios.length) {
+            for(let desde=0;;desde+=500) {
+                const {data,error}=await supabaseAdmin.from('pedido_domiciliario_ofertas')
+                    .select('id,pedido_id,domiciliario_id,respondida_en,pedidos!inner(restaurante_id,domiciliario_id,estado,direccion,total,metodo_pago,detalle)')
+                    .in('domiciliario_id',idsDomiciliarios).eq('estado','entregada').eq('pedidos.restaurante_id',restaurante.id)
+                    .gte('respondida_en',turno.inicio).lt('respondida_en',turno.fin).order('respondida_en',{ascending:false}).order('id').range(desde,desde+499);
+                if(error) throw error;
+                entregas.push(...(data||[]).filter(o=>o.pedidos?.domiciliario_id===o.domiciliario_id && String(o.pedidos.estado).toLowerCase()==='entregado').map(o=>({id:o.pedido_id,domiciliario_id:o.domiciliario_id,hora:o.respondida_en,direccion:o.pedidos.direccion,total:o.pedidos.total,metodo_pago:o.pedidos.metodo_pago,detalle:o.pedidos.detalle})));
+                if(!data || data.length<500) break;
+            }
+        }
+        entregas=[...new Map(entregas.map(e=>[e.id,e])).values()];
+        return res.json({ invitaciones: invitaciones.data || [], domiciliarios: domiciliarios.data || [], pedidos_asignados: pedidosAsignados, turno, entregas });
     } catch (error) {
         console.error('No se pudo cargar domiciliarios:', error.message);
         return res.status(503).json({ error: 'No se pudo cargar la lista de domiciliarios.' });
