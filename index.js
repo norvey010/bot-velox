@@ -489,7 +489,7 @@ function turnoResumenDomicilios(horario, ahora = new Date()) {
     const local = new Date(ahora.getTime() - 5*3600000);
     const base = Date.UTC(local.getUTCFullYear(),local.getUTCMonth(),local.getUTCDate()) + 5*3600000;
     const dias = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
-    const min = s => /^([01]\\d|2[0-3]):[0-5]\\d$/.test(s || '') ? Number(s.slice(0,2))*60+Number(s.slice(3)) : null;
+    const min = s => /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(s || '') ? Number(s.slice(0,2))*60+Number(s.slice(3)) : null;
     if (horario?.usar_horario) {
         for (let offset=0;offset>=-7;offset--) {
             const d=horario.dias?.[dias[(local.getUTCDay()+offset+7)%7]];
