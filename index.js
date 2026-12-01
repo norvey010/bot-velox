@@ -210,6 +210,9 @@ const upload = multer({
 });
 
 const SYSTEM_PROMPT_BASE = `Eres Velox, el asistente de pedidos del restaurante indicado en el contexto.
+- Conserva los productos, cantidades, sabores, dirección y pago ya indicados durante el pedido actual. No vuelvas a pedir datos conocidos. Si el cliente dice no a agregar algo, continúa con el pedido existente. No preguntes repetidamente si quiere agregar algo.
+- Si falta un dato, pregunta únicamente por ese dato. Una dirección como Cr 116 d sin número de inmueble es incompleta: pide la numeración o una referencia precisa, conservando el producto y el pago. No inventes ni recortes direcciones.
+- No uses la palabra confirmar para solicitar datos parciales; reserva la confirmación final para un pedido completo con el bloque oculto obligatorio.
 
 REGLAS DE ATENCIÓN:
 - Responde en español, con naturalidad, brevedad y amabilidad. No inventes productos, precios, ingredientes, disponibilidad ni opciones.
@@ -1915,8 +1918,7 @@ app.post('/webhook', async (req, res) => {
 
                 const historialActual = historiales[historialKey];
                 const ultimaRespuestaBot = [...historialActual].reverse().find(mensaje => mensaje.role === 'assistant')?.content || '';
-                const esperaConfirmacion = /confirmas|confirmar|confirmo|confirmación/i.test(ultimaRespuestaBot)
-                    || pedidosPendientesWhatsApp.has(historialKey);
+                const esperaConfirmacion = pedidosPendientesWhatsApp.has(historialKey);
                 const confirmacionCliente = esperaConfirmacion ? clasificarConfirmacionPedido(textoUsuario) : null;
 
                 // Una respuesta negativa o mezclada nunca debe convertirse en una comanda.
@@ -1928,7 +1930,7 @@ app.post('/webhook', async (req, res) => {
                         : 'Para evitar errores, responde “Sí, confirmar” para registrar el pedido o “No, quiero cambiarlo”.';
                     historiales[historialKey].push({ role: 'user', content: textoUsuario });
                     historiales[historialKey].push({ role: 'assistant', content: respuestaSegura });
-                    historiales[historialKey] = historiales[historialKey].slice(-6);
+                    historiales[historialKey] = historiales[historialKey].slice(-16);
                     await enviarTextoWhatsApp(phoneNumberId, numeroRemitente, respuestaSegura);
                     return res.sendStatus(200);
                 }
@@ -1944,7 +1946,7 @@ app.post('/webhook', async (req, res) => {
                     historiales[historialKey].push({ role: 'user', content: textoUsuario });
                     const respuestaExpirada = 'Ese resumen ya venció. Envíame de nuevo los productos y te preparo el pedido para confirmar.';
                     historiales[historialKey].push({ role: 'assistant', content: respuestaExpirada });
-                    historiales[historialKey] = historiales[historialKey].slice(-6);
+                    historiales[historialKey] = historiales[historialKey].slice(-16);
                     await enviarTextoWhatsApp(phoneNumberId, numeroRemitente, respuestaExpirada);
                     return res.sendStatus(200);
                 }
@@ -1979,7 +1981,7 @@ app.post('/webhook', async (req, res) => {
                     }
                     historiales[historialKey].push({ role: 'user', content: textoUsuario });
                     historiales[historialKey].push({ role: 'assistant', content: respuestaConfirmacion });
-                    historiales[historialKey] = historiales[historialKey].slice(-6);
+                    historiales[historialKey] = historiales[historialKey].slice(-16);
                     await enviarTextoWhatsApp(phoneNumberId, numeroRemitente, respuestaConfirmacion);
                     return res.sendStatus(200);
                 }
@@ -1989,7 +1991,7 @@ app.post('/webhook', async (req, res) => {
                 historiales[historialKey].push({ role: "user", content: textoUsuario });
 
                 // Control estricto de historial (.slice(-6)) para evitar el efecto bola de nieve en tokens
-                const historialRecortado = historiales[historialKey].slice(-6);
+                const historialRecortado = historiales[historialKey].slice(-16);
 
                 // Conversación inteligente con OpenAI (gpt-4o-mini)
                 const completion = await openai.chat.completions.create({
@@ -2018,7 +2020,7 @@ app.post('/webhook', async (req, res) => {
                     .replace(/\[NUEVO_PEDIDO\][\s\S]*?\[\/NUEVO_PEDIDO\]/g, '')
                     .trim() || 'Cuéntame qué producto deseas pedir y te ayudo.';
 
-                const solicitaConfirmacion = /confirmas|confirmar|confirmación/i.test(respuestaWhatsApp);
+                const solicitaConfirmacion = /¿\s*(?:me\s+)?confirmas\s+(?:este|el|tu)\s+pedido|¿[^?]*confirmas[^?]*realizar[^?]*pedido|¿\s*(?:deseas|quieres)\s+confirmar\s+(?:el|tu|este)\s+pedido/i.test(respuestaWhatsApp);
                 const resumenVisible = respuestaWhatsApp.replace(/\*/g, '').replace(/^\s*[•-]\s*/gm, '');
                 const datosResumen = matchPedidoPendiente?.[1] || matchPedido?.[1] || (solicitaConfirmacion && /Items\s*:/i.test(resumenVisible) ? resumenVisible : null);
                 if (datosResumen) {
@@ -2048,10 +2050,10 @@ app.post('/webhook', async (req, res) => {
                 }
                 else if (solicitaConfirmacion) {
                     pedidosPendientesWhatsApp.delete(historialKey);
-                    respuestaWhatsApp = 'Para preparar tu pedido, dime los productos y sabores que deseas, la dirección y el método de pago.';
+                    respuestaWhatsApp = 'Tengo en cuenta lo que ya me indicaste. Aún no he podido verificar el resumen del pedido. ¿Continuamos con esos mismos datos?';
                 }
                 historiales[historialKey].push({ role: 'assistant', content: respuestaWhatsApp });
-                historiales[historialKey] = historiales[historialKey].slice(-6);
+                historiales[historialKey] = historiales[historialKey].slice(-16);
 
                 const matchActualizar = aiResponse.match(/\[ACTUALIZAR_PEDIDO\]([\s\S]*?)\[\/ACTUALIZAR_PEDIDO\]/);
 
