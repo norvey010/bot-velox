@@ -354,8 +354,8 @@ app.get('/api/domiciliarios/yo', autenticarUsuarioVelox, async (req, res) => {
             const {data: config,error}=await supabaseAdmin.from('restaurantes').select('horario_atencion').eq('id',v.restaurante_id).single();
             if(error) throw error;
             const turno=turnoResumenDomicilios(config.horario_atencion);
-            const entregas=await entregasTurnoDomiciliarios(v.restaurante_id,[v.id],turno);
-            return { domiciliario_id:v.id, restaurante:v.restaurantes?.nombre_restaurante, turno, entregas };
+            const cuentas=await cuentasDomiciliario(v.restaurante_id,v.id,turno);
+            return { domiciliario_id:v.id, restaurante:v.restaurantes?.nombre_restaurante, turno, ...cuentas };
         }));
         return res.json({ vinculos: vinculos || [], ofertas, resumenes, push_configurada: Boolean(vapidPublicKey && process.env.VAPID_PRIVATE_KEY) });
     } catch (error) {
@@ -527,6 +527,28 @@ async function entregasTurnoDomiciliarios(restauranteId, idsDomiciliarios, turno
         return entregas;
 }
 
+async function cuentasDomiciliario(restauranteId,id,turno) {
+ const {data:historial,error}=await supabaseAdmin.from('domiciliario_liquidaciones').select('id,inicio,fin,entregas,total,efectivo,domiciliario_id').eq('restaurante_id',restauranteId).eq('domiciliario_id',id).order('fin',{ascending:false}).limit(100);
+ if(error) throw error;
+ const inicio=historial?.[0]?.fin||turno.inicio;
+ const entregas=await entregasTurnoDomiciliarios(restauranteId,[id],{inicio,fin:new Date().toISOString()});
+ return {entregas,historial:historial||[],inicio};
+}
+app.post('/api/domiciliarios/:id/liquidar', autenticarUsuarioVelox, async(req,res)=>{
+ try {
+ const restaurante=await obtenerRestaurantePropietario(req,String(req.body?.restaurante_id||''));
+ if(!restaurante)return res.sendStatus(404);
+ const {data:config,error:e}=await supabaseAdmin.from('restaurantes').select('horario_atencion').eq('id',restaurante.id).single();
+ if(e)throw e;
+ const ids=req.body?.ids;
+ if(!Array.isArray(ids)||!ids.length)return res.status(400).json({error:'No hay entregas pendientes.'});
+ const {data,error}=await supabaseAdmin.rpc('velox_liquidar_domiciliario',{p_id:req.params.id,p_restaurante:restaurante.id,p_usuario:req.usuarioVelox.id,p_inicio:turnoResumenDomicilios(config.horario_atencion).inicio,p_ids:ids});
+ if(error)throw error;
+ if(data?.error)return res.status(409).json({error:data.error});
+ return res.json(data);
+ }catch(e){console.error('Liquidacion:',e.message);return res.status(503).json({error:'No se pudo liquidar.'});}
+});
+
 app.get('/api/domiciliarios', autenticarUsuarioVelox, async (req, res) => {
     const restauranteId = String(req.query.restaurante_id || '');
     if (!restauranteId) return res.status(400).json({ error: 'Falta el restaurante.' });
@@ -553,8 +575,10 @@ app.get('/api/domiciliarios', autenticarUsuarioVelox, async (req, res) => {
         const {data: config,error: errorConfig}=await supabaseAdmin.from('restaurantes').select('horario_atencion').eq('id',restaurante.id).single();
         if(errorConfig) throw errorConfig;
         const turno=turnoResumenDomicilios(config.horario_atencion);
-        const entregas=await entregasTurnoDomiciliarios(restaurante.id,idsDomiciliarios,turno);
-        return res.json({ invitaciones: invitaciones.data || [], domiciliarios: domiciliarios.data || [], pedidos_asignados: pedidosAsignados, turno, entregas });
+        const cuentas=await Promise.all(idsDomiciliarios.map(id=>cuentasDomiciliario(restaurante.id,id,turno)));
+        const entregas=cuentas.flatMap(c=>c.entregas);
+        const liquidaciones=cuentas.flatMap(c=>c.historial);
+        return res.json({ invitaciones: invitaciones.data || [], domiciliarios: domiciliarios.data || [], pedidos_asignados: pedidosAsignados, turno, entregas, liquidaciones });
     } catch (error) {
         console.error('No se pudo cargar domiciliarios:', error.message);
         return res.status(503).json({ error: 'No se pudo cargar la lista de domiciliarios.' });
