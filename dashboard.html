@@ -315,7 +315,13 @@
           <div class="space-y-3 pt-3">
             <h3 class="text-sm font-semibold text-white">Carta publicada</h3>
             <button id="compartir-carta" type="button" onclick="compartirCarta()" class="velox-volver inline-flex items-center gap-2" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg><span>Compartir carta</span></button>
-            <dialog id="compartir-carta-dialogo" aria-labelledby="compartir-carta-titulo" class="m-auto w-[90%] max-w-sm rounded-xl bg-slate-800 p-5 text-white backdrop:bg-black/60">
+            <dialog id="desactivar-domiciliario-dialogo" aria-labelledby="desactivar-domiciliario-titulo" class="m-auto w-[90%] max-w-sm rounded-xl bg-slate-800 p-5 text-white backdrop:bg-black/60">
+<h3 id="desactivar-domiciliario-titulo" class="text-lg font-bold text-center"></h3>
+<form method="dialog" class="mt-4 grid grid-cols-2 gap-2">
+<button value="cancelar" autofocus class="min-h-11 rounded-lg border border-slate-600 px-3 text-sm font-semibold">Cancelar</button>
+<button value="desactivar" class="min-h-11 rounded-lg bg-red-600 px-3 text-sm font-semibold text-white">Desactivar</button>
+</form></dialog>
+<dialog id="compartir-carta-dialogo" aria-labelledby="compartir-carta-titulo" class="m-auto w-[90%] max-w-sm rounded-xl bg-slate-800 p-5 text-white backdrop:bg-black/60">
               <h3 id="compartir-carta-titulo" class="text-lg font-bold">Compartir carta</h3>
               <label for="compartir-carta-enlace" class="mt-3 block text-sm">Enlace de tu carta</label>
               <input id="compartir-carta-enlace" readonly onclick="this.select()" class="mt-1 w-full rounded-lg border border-slate-600 bg-slate-900 p-2 text-sm">
@@ -734,7 +740,7 @@
           for(const p of entregas){const m=String(p.metodo_pago||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const k=/efectivo/.test(m)?'Efectivo':/transferencia|nequi|daviplata/.test(m)?'Transferencia':/datafono|tarjeta/.test(m)?'Datáfono':'Otros';pagos[k]+=Number(p.total||0);}
           const hora=v=>new Date(v).toLocaleTimeString('es-CO',{timeZone:'America/Bogota',hour:'2-digit',minute:'2-digit'});
           const resumen=`<div class="w-full border-t border-slate-700 pt-3"><p class="text-xs text-slate-400">${datos.turno?.tipo==='turno'?'Resumen del último turno iniciado':'Resumen de hoy'} ${datos.turno?.tipo==='turno'?'· '+hora(datos.turno.inicio)+' – '+hora(datos.turno.fin):''}</p><div class="grid grid-cols-2 gap-2 my-2"><div><span class="text-xs text-slate-400">Entregados</span><strong class="block text-xl text-white">${entregas.length}</strong></div><div><span class="text-xs text-slate-400">Total entregado</span><strong class="block text-xl text-white">${dinero(total)}</strong></div></div>${Object.entries(pagos).filter(([k,v])=>k!=='Otros'||v).map(([k,v])=>`<div class="flex justify-between text-xs py-1"><span>${k}</span><strong>${dinero(v)}</strong></div>`).join('')}<details data-repartidor="${escaparHtmlUI(persona.id)}" ${abiertos.has(persona.id)?'open':''} class="mt-2 border-t border-slate-700 pt-2"><summary class="cursor-pointer text-sm font-semibold">Ver domicilios del turno</summary>${entregas.length?entregas.map(p=>`<div class="py-2 border-b border-slate-700 text-xs"><strong>${hora(p.hora)} · ${dinero(p.total)}</strong><p>${escaparHtmlUI(p.direccion||'Sin dirección')}</p><p>${escaparHtmlUI(p.detalle||'')}</p><p>${escaparHtmlUI(p.metodo_pago||'Sin método')}</p></div>`).join(''):'<p class="py-2 text-xs">Sin entregas registradas.</p>'}</details></div>`;
-          filas.push(`<article class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3"><div class="min-w-0"><strong class="block truncate text-sm text-white">${escaparHtmlUI(persona.nombre)}</strong><span class="block text-xs text-slate-400">${escaparHtmlUI(persona.telefono)} · ${activo ? 'Vinculado' : 'Desactivado'}</span><span class="mt-1 block text-xs ${pedidoActivo ? 'text-amber-300' : persona.disponible_para_pedidos ? 'text-emerald-300' : 'text-slate-400'}">${estadoReparto}</span></div><button type="button" onclick="cambiarEstadoVinculoDomiciliario('${persona.id}', ${activo ? 'false' : 'true'})" class="rounded-lg border border-slate-600 px-3 py-2 text-xs font-semibold text-white">${activo ? 'Desactivar' : 'Reactivar'}</button>${resumen}</article>`);
+          filas.push(`<article class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3"><div class="min-w-0"><strong class="block truncate text-sm text-white">${escaparHtmlUI(persona.nombre)}</strong><span class="block text-xs text-slate-400">${escaparHtmlUI(persona.telefono)} · ${activo ? 'Vinculado' : 'Desactivado'}</span><span class="mt-1 block text-xs ${pedidoActivo ? 'text-amber-300' : persona.disponible_para_pedidos ? 'text-emerald-300' : 'text-slate-400'}">${estadoReparto}</span></div><button type="button" onclick="cambiarEstadoVinculoDomiciliario('${persona.id}', ${activo ? 'false' : 'true'}, this.closest('article').querySelector('strong').textContent, ${Boolean(pedidoActivo)})" class="rounded-lg border border-slate-600 px-3 py-2 text-xs font-semibold text-white">${activo ? 'Desactivar' : 'Reactivar'}</button>${resumen}</article>`);
         }
         for (const invitacion of datos.invitaciones || []) {
           if (invitacion.aceptada_en || invitacion.revocada_en) continue;
@@ -779,7 +785,22 @@
       catch { campo.focus(); campo.select(); document.execCommand('copy'); mostrarAvisoDomiciliarios('Enlace copiado.'); }
     }
 
-    async function cambiarEstadoVinculoDomiciliario(id, activar) {
+    async function confirmarDesactivarDomiciliario(nombre) {
+      const d=document.getElementById('desactivar-domiciliario-dialogo');
+      if(d.open) return false;
+      d.returnValue='cancelar';
+      d.querySelector('h3').textContent='¿Desactivar a '+nombre+'?';
+      return new Promise(resolve=>{
+        d.addEventListener('close',()=>resolve(d.returnValue==='desactivar'),{once:true});
+        d.showModal();
+      });
+    }
+
+    async function cambiarEstadoVinculoDomiciliario(id, activar, nombre, ocupado) {
+      if (!activar) {
+        if (ocupado) { mostrarAvisoDomiciliarios('Tiene una entrega en curso.', true); return; }
+        if (!await confirmarDesactivarDomiciliario(nombre)) return;
+      }
       try {
         await solicitarApiDomiciliarios(`/api/domiciliarios/vinculo/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ restaurante_id: RESTAURANTE_ID, estado: activar ? 'activo' : 'inactivo' }) });
         mostrarAvisoDomiciliarios(activar ? 'Domiciliario reactivado.' : 'Domiciliario desactivado.');
