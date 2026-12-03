@@ -350,7 +350,14 @@ app.get('/api/domiciliarios/yo', autenticarUsuarioVelox, async (req, res) => {
             if (errorOfertas) throw errorOfertas;
             ofertas = data || [];
         }
-        return res.json({ vinculos: vinculos || [], ofertas, push_configurada: Boolean(vapidPublicKey && process.env.VAPID_PRIVATE_KEY) });
+        const resumenes = await Promise.all((vinculos || []).map(async v => {
+            const {data: config,error}=await supabaseAdmin.from('restaurantes').select('horario_atencion').eq('id',v.restaurante_id).single();
+            if(error) throw error;
+            const turno=turnoResumenDomicilios(config.horario_atencion);
+            const entregas=await entregasTurnoDomiciliarios(v.restaurante_id,[v.id],turno);
+            return { domiciliario_id:v.id, restaurante:v.restaurantes?.nombre_restaurante, turno, entregas };
+        }));
+        return res.json({ vinculos: vinculos || [], ofertas, resumenes, push_configurada: Boolean(vapidPublicKey && process.env.VAPID_PRIVATE_KEY) });
     } catch (error) {
         console.error('No se pudo cargar el panel del domiciliario:', error.message);
         return res.status(503).json({ error: 'No se pudo cargar el panel del domiciliario.' });
@@ -503,6 +510,23 @@ function turnoResumenDomicilios(horario, ahora = new Date()) {
     return {inicio:new Date(base).toISOString(),fin:new Date(base+86400000).toISOString(),tipo:'dia'};
 }
 
+async function entregasTurnoDomiciliarios(restauranteId, idsDomiciliarios, turno) {
+        let entregas=[];
+        if(idsDomiciliarios.length) {
+            for(let desde=0;;desde+=500) {
+                const {data,error}=await supabaseAdmin.from('pedido_domiciliario_ofertas')
+                    .select('id,pedido_id,domiciliario_id,respondida_en,pedidos!inner(restaurante_id,domiciliario_id,estado,direccion,total,metodo_pago,detalle)')
+                    .in('domiciliario_id',idsDomiciliarios).eq('estado','entregada').eq('pedidos.restaurante_id',restauranteId)
+                    .gte('respondida_en',turno.inicio).lt('respondida_en',turno.fin).order('respondida_en',{ascending:false}).order('id').range(desde,desde+499);
+                if(error) throw error;
+                entregas.push(...(data||[]).filter(o=>o.pedidos?.domiciliario_id===o.domiciliario_id && String(o.pedidos.estado).toLowerCase()==='entregado').map(o=>({id:o.pedido_id,domiciliario_id:o.domiciliario_id,hora:o.respondida_en,direccion:o.pedidos.direccion,total:o.pedidos.total,metodo_pago:o.pedidos.metodo_pago,detalle:o.pedidos.detalle})));
+                if(!data || data.length<500) break;
+            }
+        }
+        entregas=[...new Map(entregas.map(e=>[e.id,e])).values()];
+        return entregas;
+}
+
 app.get('/api/domiciliarios', autenticarUsuarioVelox, async (req, res) => {
     const restauranteId = String(req.query.restaurante_id || '');
     if (!restauranteId) return res.status(400).json({ error: 'Falta el restaurante.' });
@@ -529,19 +553,7 @@ app.get('/api/domiciliarios', autenticarUsuarioVelox, async (req, res) => {
         const {data: config,error: errorConfig}=await supabaseAdmin.from('restaurantes').select('horario_atencion').eq('id',restaurante.id).single();
         if(errorConfig) throw errorConfig;
         const turno=turnoResumenDomicilios(config.horario_atencion);
-        let entregas=[];
-        if(idsDomiciliarios.length) {
-            for(let desde=0;;desde+=500) {
-                const {data,error}=await supabaseAdmin.from('pedido_domiciliario_ofertas')
-                    .select('id,pedido_id,domiciliario_id,respondida_en,pedidos!inner(restaurante_id,domiciliario_id,estado,direccion,total,metodo_pago,detalle)')
-                    .in('domiciliario_id',idsDomiciliarios).eq('estado','entregada').eq('pedidos.restaurante_id',restaurante.id)
-                    .gte('respondida_en',turno.inicio).lt('respondida_en',turno.fin).order('respondida_en',{ascending:false}).order('id').range(desde,desde+499);
-                if(error) throw error;
-                entregas.push(...(data||[]).filter(o=>o.pedidos?.domiciliario_id===o.domiciliario_id && String(o.pedidos.estado).toLowerCase()==='entregado').map(o=>({id:o.pedido_id,domiciliario_id:o.domiciliario_id,hora:o.respondida_en,direccion:o.pedidos.direccion,total:o.pedidos.total,metodo_pago:o.pedidos.metodo_pago,detalle:o.pedidos.detalle})));
-                if(!data || data.length<500) break;
-            }
-        }
-        entregas=[...new Map(entregas.map(e=>[e.id,e])).values()];
+        const entregas=await entregasTurnoDomiciliarios(restaurante.id,idsDomiciliarios,turno);
         return res.json({ invitaciones: invitaciones.data || [], domiciliarios: domiciliarios.data || [], pedidos_asignados: pedidosAsignados, turno, entregas });
     } catch (error) {
         console.error('No se pudo cargar domiciliarios:', error.message);
