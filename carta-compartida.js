@@ -3,9 +3,9 @@ const ORIGEN_CARTA = 'https://bot-velox-production.up.railway.app';
 const escapar = valor => String(valor).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function datosCompartirCarta(nombre, slug) {
-  const titulo = `Carta digital de ${String(nombre || 'Restaurante').trim()}`;
+  const titulo = String(nombre || 'Restaurante').trim();
   const url = `${ORIGEN_CARTA}/c/${encodeURIComponent(slug)}`;
-  return { titulo, url: `${url}?v=carta`, imagen: `${url}/portada.jpg?v=carta` };
+  return { titulo, url: `${url}?v=compacta2`, imagen: `${url}/portada.jpg?v=compacta2` };
 }
 
 function mensajeCartaWhatsApp(destinatario, nombre, slug) {
