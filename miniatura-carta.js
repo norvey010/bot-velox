@@ -33,7 +33,7 @@ async function capturarCarta(datos, origenStorage) {
       env:{...process.env,FONTCONFIG_PATH:path.join(require('os').tmpdir(),'fonts')}
     });
     if (vencido) throw new Error('Tiempo agotado al abrir vista previa.');
-    const page = await browser.newPage({viewport:{width:430,height:460},deviceScaleFactor:2,reducedMotion:'reduce'});
+    const page = await browser.newPage({viewport:{width:430,height:230},deviceScaleFactor:2,reducedMotion:'reduce'});
     const archivos = {'/menu.html':'menu.html','/velox-theme.css':'velox-theme.css','/app.menu-categorias.js':'app.menu-categorias.js'};
     await page.route('**/*', async route => {
       const request = route.request();
@@ -64,11 +64,15 @@ async function capturarCarta(datos, origenStorage) {
     await page.waitForFunction(() => document.querySelector('#contenedor-menu .menu-product-reveal'),{},{timeout:4000});
     await page.evaluate(async () => {
       await document.fonts.ready;
+      const estilo=document.createElement('style');
+      estilo.textContent='body > header{position:static!important;padding:8px 12px!important;box-shadow:none!important} #estado-pedidos-directos,#estado-servicio,#navegacion-carta,#barra-carrito{display:none!important} #contenedor-menu{padding-top:4px!important} #nombre-restaurante{font-size:19px!important;line-height:1.2!important}';
+      document.head.append(estilo);
+      const etiqueta=document.createElement('div'); etiqueta.textContent='Carta digital'; etiqueta.style.cssText='font-size:11px;color:#786554;line-height:1.2'; document.querySelector('#nombre-restaurante').before(etiqueta);
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
       ctx.font = '20px sans-serif';
       if (ctx.measureText('Carta digital').width < 20) throw new Error('No se pudieron cargar las fuentes de la miniatura.');
-      await Promise.all([...document.querySelectorAll('#contenedor-menu img')].filter(img=>img.getBoundingClientRect().top < 460).map(img=>Promise.race([img.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,3000))])));
+      await Promise.all([...document.querySelectorAll('#contenedor-menu img')].filter(img=>img.getBoundingClientRect().top < 230).map(img=>Promise.race([img.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,3000))])));
       window.scrollTo(0,0);
     });
     return await page.screenshot({type:'jpeg',quality:85,fullPage:false,timeout:4000});
