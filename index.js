@@ -530,7 +530,7 @@ async function entregasTurnoDomiciliarios(restauranteId, idsDomiciliarios, turno
 async function cuentasDomiciliario(restauranteId,id,turno) {
  const {data:historial,error}=await supabaseAdmin.from('domiciliario_liquidaciones').select('id,inicio,fin,entregas,total,efectivo,domiciliario_id').eq('restaurante_id',restauranteId).eq('domiciliario_id',id).order('fin',{ascending:false}).limit(100);
  if(error) throw error;
- const inicio=historial?.[0]?.fin||turno.inicio;
+ const inicio=historial?.[0]?.fin||'1970-01-01T00:00:00.000Z';
  const entregas=await entregasTurnoDomiciliarios(restauranteId,[id],{inicio,fin:new Date().toISOString()});
  return {entregas,historial:historial||[],inicio};
 }
@@ -542,7 +542,7 @@ app.post('/api/domiciliarios/:id/liquidar', autenticarUsuarioVelox, async(req,re
  if(e)throw e;
  const ids=req.body?.ids;
  if(!Array.isArray(ids)||!ids.length)return res.status(400).json({error:'No hay entregas pendientes.'});
- const {data,error}=await supabaseAdmin.rpc('velox_liquidar_domiciliario',{p_id:req.params.id,p_restaurante:restaurante.id,p_usuario:req.usuarioVelox.id,p_inicio:turnoResumenDomicilios(config.horario_atencion).inicio,p_ids:ids});
+ const {data,error}=await supabaseAdmin.rpc('velox_liquidar_domiciliario',{p_id:req.params.id,p_restaurante:restaurante.id,p_usuario:req.usuarioVelox.id,p_inicio:'1970-01-01T00:00:00.000Z',p_ids:ids});
  if(error)throw error;
  if(data?.error)return res.status(409).json({error:data.error});
  return res.json(data);
