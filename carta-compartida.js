@@ -14,8 +14,8 @@ function mensajeCartaWhatsApp(destinatario, nombre, slug) {
     messaging_product: 'whatsapp', to: destinatario, type: 'interactive',
     interactive: {
       type: 'cta_url',
-      header: { type: 'image', image: { link: carta.imagen } },
-      body: { text: carta.titulo },
+      header: { type: 'text', text: 'CARTA DIGITAL' },
+      body: { text: `*${carta.titulo.replace(/[\r\n*]/g, ' ')}*\n\nExplora nuestro menú y realiza tu pedido.` },
       action: { name: 'cta_url', parameters: { display_text: 'Ver carta', url: carta.url } }
     }
   };
