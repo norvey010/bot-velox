@@ -1828,7 +1828,6 @@ async function enviarTextoWhatsApp(phoneNumberId, destinatario, texto) {
         const {data: restaurante} = await (supabaseAdmin || supabase).from('restaurantes')
             .select('nombre_restaurante').eq('slug',slug).maybeSingle();
         if (restaurante) {
-            await obtenerMiniaturaCarta(slug).catch(error=>console.error('Miniatura WhatsApp pendiente:',error.message));
             data = mensajeCartaWhatsApp(destinatario, restaurante.nombre_restaurante, slug);
         }
     }
