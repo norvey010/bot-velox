@@ -132,7 +132,7 @@ app.get('/c/:slug', async (req, res) => {
         const html = await require('fs/promises').readFile(path.join(__dirname, 'menu.html'), 'utf8');
         res.setHeader('Cache-Control', 'no-store');
         res.type('html').send(html.replace('<title>Menú digital | Velox Bot</title>',
-            `<title>${seguro}</title><meta property="og:title" content="${seguro}"><meta property="og:description" content="Consulta nuestra carta digital y haz tu pedido."><meta property="og:type" content="website"><meta property="og:image" content="${carta.imagen}"><meta property="og:image:width" content="860"><meta property="og:image:height" content="920"><meta property="og:image:alt" content="${seguro}"><meta property="og:url" content="${carta.url}">`));
+            `<title>${seguro}</title><meta property="og:title" content="${seguro}"><meta property="og:description" content="Consulta nuestra carta digital y haz tu pedido."><meta property="og:type" content="website"><meta property="og:image" content="${carta.imagen}"><meta property="og:image:width" content="860"><meta property="og:image:height" content="460"><meta property="og:image:alt" content="${seguro}"><meta property="og:url" content="${carta.url}">`));
     } catch (error) {
         console.error('Error al abrir enlace de carta:', error.message);
         res.status(503).send('No pudimos abrir la carta. Inténtalo de nuevo.');
