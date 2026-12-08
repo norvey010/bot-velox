@@ -1612,7 +1612,7 @@
         const o=typeof entrada==='string' ? {grupo:'Variante',nombre:entrada,descripcion:''} : entrada;
         if(!o || String(o.grupo||'').startsWith('__')) continue;
         let grupo=gruposProducto.find(g=>g.nombre===o.grupo);
-        if(!grupo) gruposProducto.push(grupo={nombre:o.grupo || '',opciones:[]});
+        if(!grupo) gruposProducto.push(grupo={nombre:o.grupo || '',max_selecciones:Math.max(1,Math.min(20,Number(o.max_selecciones)||1)),opciones:[]});
         grupo.opciones.push({...o});
       }
       if(actualizarOriginal) gruposProductoOriginal=JSON.stringify(gruposProducto);
@@ -1625,13 +1625,13 @@
     });
 
     function opcionesGruposProducto() {
-      return gruposProducto.flatMap(g=>g.opciones.map(o=>({...o,grupo:g.nombre.trim()})));
+      return gruposProducto.flatMap(g=>g.opciones.map(o=>({...o,grupo:g.nombre.trim(),max_selecciones:Math.max(1,Math.min(g.opciones.length,Number(g.max_selecciones)||1))})));
     }
     function renderizarGruposProducto() {
       const e=escaparHtmlUI;
       document.getElementById('prod-grupos').innerHTML=gruposProducto.map((g,i)=>`<section class="velox-foto-producto space-y-3 rounded-xl border border-slate-700 bg-slate-900 p-3">
         <label class="block text-sm font-semibold">Nombre del grupo<input list="prod-grupos-sugeridos" value="${e(g.nombre)}" maxlength="120" placeholder="Ej.: Sabores o Gaseosas" oninput="editarGrupoProducto(${i},this.value)" class="mt-1 w-full rounded-lg border border-slate-700 p-2"></label>
-        <p class="text-xs text-slate-400">El cliente elige una de estas opciones.</p>
+        <label class="block text-sm font-semibold">¿Cuántas opciones puede elegir el cliente?<select onchange="gruposProducto[${i}].max_selecciones=Number(this.value);actualizarVistaEleccionesProducto()" class="mt-1 w-full rounded-lg border border-slate-700 p-2">${Array.from({length:Math.max(1,Math.min(20,g.opciones.length))},(_,j)=>`<option value="${j+1}" ${j+1===Math.min(g.opciones.length,g.max_selecciones||1)?'selected':''}>${j===0?'Una opción':`Hasta ${j+1} opciones`}</option>`).join('')}</select></label>
         <div class="space-y-2">${g.opciones.map((o,j)=>`<div class="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 p-2"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-slate-700 text-xs font-bold">${j+1}</span><input value="${e(o.nombre||'')}" maxlength="200" placeholder="Ej.: Pollo desmechado" aria-label="Opción ${j+1} del grupo ${e(g.nombre||'nuevo')}" oninput="editarOpcionProducto(${i},${j},this.value)" class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 p-2"><button type="button" aria-label="Quitar opción ${e(o.nombre||j+1)}" onclick="quitarOpcionProducto(${i},${j})" class="min-h-11 min-w-11 rounded-lg text-xl text-red-300">×</button></div>`).join('')}</div>
         <div class="flex flex-wrap gap-2"><button type="button" data-agregar-opcion-producto="${i}" onclick="agregarOpcionProducto(${i})" class="min-h-11 rounded-lg border border-slate-700 px-3 text-sm disabled:cursor-not-allowed disabled:opacity-40">+ Añadir opción</button><button type="button" onclick="quitarGrupoProducto(${i})" class="min-h-11 rounded-lg px-3 text-sm text-red-300">Eliminar grupo</button></div><p data-ayuda-opcion-producto="${i}" class="text-xs text-slate-400" hidden></p></section>`).join('');
       actualizarBotonesAgregarProducto();
