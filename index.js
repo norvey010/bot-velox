@@ -2237,7 +2237,7 @@ app.post('/api/pedidos', async (req, res) => {
         const notas = String(req.body?.notas || '').trim();
         const itemsSolicitados = req.body?.items;
         const solicitudId = String(req.body?.solicitud_id || '').trim();
-        if (solicitudId && !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(solicitudId)) {
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(solicitudId)) {
             return res.status(400).json({ error: 'El identificador del pedido no es válido.' });
         }
         const metodosPagoPermitidos = new Set(['Efectivo', 'Transferencia (Nequi / Daviplata)', 'Datáfono']);
