@@ -2702,7 +2702,7 @@ REGLAS OBLIGATORIAS:
 - Separa la descripción literal de las decisiones del pedido. Extrae en "opciones" toda elección clara de una alternativa, aunque esté dentro de la descripción y no diga "elige". "o", "ó", "a elección" y "a escoger" pueden separar alternativas. El signo "+" o "y" suele indicar algo incluido, no una elección. Conserva la descripción intacta.
 - Ejemplo: "¼ de pollo ó costilla churrasco ó mojarra + 2 gaseosas 250ml" tiene tres opciones del grupo "Proteína": "¼ de pollo", "costilla churrasco", "mojarra". Las gaseosas están incluidas y no generan opciones. Conserva las cantidades impresas en cada alternativa; no copies la cantidad de una alternativa a otra.
 - Una elección de sabores de pizza se guarda en el grupo "Sabor". Usa grupos descriptivos como "Proteína", "Acompañamiento" o "Bebida" según lo que el cliente deba escoger. Guarda un grupo por decisión. No conviertas tamaños ya vendidos por separado, listas de ingredientes fijos, encabezados ni precios en opciones.
-- Marca "revision_opciones": true si hay una elección real pero no se entiende a qué producto aplica, qué incluye, cuántas opciones se eligen o si cambia el precio. Marca también true cuando la elección exige varias selecciones, es opcional o tiene recargo: este selector admite una opción obligatoria por grupo y precio fijo. No guardes esas alternativas como opciones simples; conserva el texto literal para revisión. Para decisiones claras de una opción al mismo precio y productos sin elecciones usa false.
+- Marca "revision_opciones": true si hay una elección real pero no se entiende a qué producto aplica, qué incluye, cuántas opciones se eligen o si cambia el precio. Para cada opción directa incluye max_selecciones: el máximo explícito de opciones distintas por unidad en su grupo (1 a 20). Si el límite no está indicado, usa 1 provisional y marca revision_opciones=true cuando exista incertidumbre. Nunca deduzcas el límite por el tamaño de la pizza. Si la elección es opcional, exige un mínimo mayor a uno, admite repeticiones o tiene recargo, marca revisión y conserva el texto literal; no inventes reglas. Para elecciones claras con mínimo uno y máximo explícito al mismo precio usa false.
 - Antes de extraer, identifica las secciones y el alcance de sus encabezados, notas, columnas, filas y leyendas. Cada precio debe tener una correspondencia visual o textual clara. En una matriz de precios por tamaño y sabor, recorre las intersecciones visibles: crea la combinación vendible cuando el sabor cambia el precio; si todos los sabores comparten el precio del tamaño, conserva un producto por tamaño y una lista compartida. Un guion o celda vacía no es un precio ni confirma que esa combinación se venda.
 - Mantén el orden de lectura de las secciones y los productos. Une texto cortado entre líneas solo cuando continúe claramente en el mismo plato. Un nombre y su precio bastan para registrar un plato: si no trae descripción, deja "". No conviertas un encabezado, una nota general, una medida sin precio o un ingrediente incluido en un producto independiente.
 - "Combo + gaseosa" solo indica una bebida incluida. "Gaseosa a elección" indica una elección: registra un grupo "Bebida" solo si la carta indica cuáles aplican y se elige una al mismo precio. Una lista general de bebidas en otra sección no aplica al combo sin una referencia clara.
@@ -2758,9 +2758,10 @@ REGLAS OBLIGATORIAS:
                                                 properties: {
                                                     grupo: { type: "string" },
                                                     nombre: { type: "string" },
-                                                    descripcion: { type: "string" }
+                                                    descripcion: { type: "string" },
+                                                    max_selecciones: { type: "integer" }
                                                 },
-                                                required: ["grupo", "nombre", "descripcion"]
+                                                required: ["grupo", "nombre", "descripcion", "max_selecciones"]
                                             }
                                         }
                                     },
