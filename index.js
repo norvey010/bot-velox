@@ -3193,28 +3193,6 @@ app.post(['/api/productos/generar-imagen-borrador', '/api/productos/:id/generar-
 
 registrarRutasFacturas({ app, supabaseAdmin, autenticarAdminPlataforma, esAdminId: id => idsAdministradoresPlataforma().has(id) });
 
-if (require.main === module) {
-    app.listen(PORT, () => {
-        console.log(`Servidor corriendo en el puerto ${PORT}`);
-        if (process.env.VELOX_MENU_LAB_PILOT === 'hamburgueseria-once-dec08') {
-            (async () => {
-                const fs = require('node:fs');
-                const os = require('node:os');
-                const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'velox-lab-'));
-                try {
-                    const sharp = require('sharp');
-                    const c = require('./tests/menu-lab/vision-cases.json').find(x => x.id === 'hamburgueseria');
-                    const p = c.paginas[0];
-                    const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-                    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000"><rect width="800" height="1000" fill="#fff8e8"/><g font-family="sans-serif" fill="#422c20"><text x="55" y="80" font-size="40">Hamburguesas</text>'+p.productos.map((x,i)=>'<text x="55" y="'+(160+i*210)+'" font-size="29">'+esc(x.nombre)+' — $'+x.precio.toLocaleString('es-CO')+'</text><text x="55" y="'+(202+i*210)+'" font-size="22">'+esc(x.descripcion)+'</text>').join('')+'</g></svg>';
-                    const png = await sharp(Buffer.from(svg)).png().toBuffer();
-                    const start = Date.now();
-                    const result = await procesarFuentesLecturaMenu({fuentesMenu:[{type:'image_url',image_url:{url:'data:image/png;base64,'+png.toString('base64')}}],versionMenu:'lab',restaurante_id:null,idLectura:'lab-pilot',fotosActuales:new Map()});
-                    console.info('VELOX_LAB_RESULT '+JSON.stringify({elapsed_ms:Date.now()-start,expected:p.productos,actual:result.productos}));
-                } finally { fs.rmSync(dir,{recursive:true,force:true}); }
-            })().catch(e=>console.error('VELOX_LAB_ERROR '+JSON.stringify({status:e.status,code:e.code,message:e.message})));
-        }
-    });
-} else {
-    module.exports = { procesarFuentesLecturaMenu };
-}
+app.listen(PORT, () => {
+    console.log(`Servidor corriendo en el puerto ${PORT}`);
+});
