@@ -834,7 +834,7 @@
       catch(e){mostrarAvisoDomiciliarios(e.message,true);}finally{boton.disabled=false;}
     }
     setInterval(() => {
-      if (!document.getElementById('sec-domiciliarios').classList.contains('hidden') && RESTAURANTE_ID) cargarDomiciliarios();
+      if (!document.getElementById('sec-domiciliarios').classList.contains('hidden') && RESTAURANTE_ID && !document.querySelector('#lista-domiciliarios details.velox-courier-history[open]')) cargarDomiciliarios();
     }, 15000);
 
     document.getElementById('form-invitar-domiciliario').addEventListener('submit', async evento => {
