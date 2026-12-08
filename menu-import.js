@@ -77,7 +77,11 @@ function validarProductosMenu(productos, { permitirCero=false }={}) {
     if (!nombre || !categoria || !Number.isSafeInteger(precio) || precio < (permitirCero?0:1) || precio>100000000) throw errorMenu(`Revisa el nombre, la categoría y el precio del producto ${i+1}.`);
     if (!Array.isArray(p.opciones || []) || (p.opciones || []).length>200) throw errorMenu(`Revisa las opciones del producto ${i+1}.`);
     if (!permitirCero && p.revision_opciones === true) throw errorMenu(`Revisa las opciones de «${nombre}» antes de publicar.`);
-    const opciones=(p.opciones||[]).map(o=>({grupo:texto(o?.grupo,120,'el grupo de opciones'),nombre:texto(o?.nombre,200,'la opción'),descripcion:texto(o?.descripcion||'',5000,'la descripción de la opción')}));
+    const opciones=(p.opciones||[]).map(o=>({grupo:texto(o?.grupo,120,'el grupo de opciones'),nombre:texto(o?.nombre,200,'la opción'),descripcion:texto(o?.descripcion||'',5000,'la descripción de la opción'),max_selecciones:o?.max_selecciones == null ? 1 : Number(o.max_selecciones)}));
+    if (opciones.some(o=>!Number.isInteger(o.max_selecciones)||o.max_selecciones<1||o.max_selecciones>20)) throw errorMenu(`Revisa el límite de selección de «${nombre}».`);
+    const grupos=new Map();
+    for(const o of opciones){const k=o.grupo.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(o);}
+    for(const grupo of grupos.values()){if(grupo.some(o=>o.max_selecciones!==grupo[0].max_selecciones)||grupo[0].max_selecciones>grupo.length)throw errorMenu(`Revisa el límite de selección de «${nombre}».`);}
     if (opciones.some(opcion => !opcion.grupo || !opcion.nombre)) throw errorMenu(`Completa el grupo y el nombre de las opciones de «${nombre}».`);
     return {nombre,categoria,precio,descripcion:texto(p.descripcion||'',5000,'la descripción'),opciones};
   });
