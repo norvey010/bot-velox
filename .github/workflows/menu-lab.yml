@@ -16,3 +16,11 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: node tests/menu-lab/run.cjs
+
+      - run: node tests/menu-lab/generate-vision.cjs /tmp/velox-menu-lab
+      - run: test "$(find /tmp/velox-menu-lab -name '*.png' | wc -l)" -eq 21
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-menu-images
+          path: /tmp/velox-menu-lab
+          retention-days: 7
