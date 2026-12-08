@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     btn.addEventListener('click', async () => {
         const email = document.getElementById('email').value.trim();
-        const password = document.getElementById('password').value.trim();
+        const password = document.getElementById('password').value;
 
         if (!email || !password) {
             alert("Por favor completa todos los campos.");
