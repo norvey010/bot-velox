@@ -3193,6 +3193,10 @@ app.post(['/api/productos/generar-imagen-borrador', '/api/productos/:id/generar-
 
 registrarRutasFacturas({ app, supabaseAdmin, autenticarAdminPlataforma, esAdminId: id => idsAdministradoresPlataforma().has(id) });
 
-app.listen(PORT, () => {
-    console.log(`Servidor corriendo en el puerto ${PORT}`);
-});
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`Servidor corriendo en el puerto ${PORT}`);
+    });
+} else {
+    module.exports = { procesarFuentesLecturaMenu };
+}
