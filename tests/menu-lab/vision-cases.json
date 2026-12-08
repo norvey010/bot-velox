@@ -1,0 +1,741 @@
+[
+  {
+    "id": "hamburgueseria",
+    "paginas": [
+      {
+        "categoria": "Hamburguesas",
+        "productos": [
+          {
+            "nombre": "Clásica 1",
+            "precio": 9000,
+            "descripcion": "Preparación de la casa",
+            "opciones": []
+          },
+          {
+            "nombre": "Doble 1",
+            "precio": 11500,
+            "descripcion": "Con acompañamiento",
+            "opciones": []
+          },
+          {
+            "nombre": "Criolla 1",
+            "precio": 14000,
+            "descripcion": "Receta tradicional",
+            "opciones": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pizzeria",
+    "paginas": [
+      {
+        "categoria": "Pizzas",
+        "productos": [
+          {
+            "nombre": "Personal 1",
+            "precio": 12000,
+            "descripcion": "Preparación de la casa",
+            "opciones": [
+              {
+                "grupo": "Sabor",
+                "nombre": "Pollo",
+                "max_selecciones": 2
+              },
+              {
+                "grupo": "Sabor",
+                "nombre": "Carnes",
+                "max_selecciones": 2
+              }
+            ]
+          },
+          {
+            "nombre": "Familiar 1",
+            "precio": 14500,
+            "descripcion": "Con acompañamiento",
+            "opciones": [
+              {
+                "grupo": "Sabor",
+                "nombre": "Pollo",
+                "max_selecciones": 2
+              },
+              {
+                "grupo": "Sabor",
+                "nombre": "Carnes",
+                "max_selecciones": 2
+              }
+            ]
+          },
+          {
+            "nombre": "Mediana 1",
+            "precio": 17000,
+            "descripcion": "Receta tradicional",
+            "opciones": [
+              {
+                "grupo": "Sabor",
+                "nombre": "Pollo",
+                "max_selecciones": 2
+              },
+              {
+                "grupo": "Sabor",
+                "nombre": "Carnes",
+                "max_selecciones": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "categoria": "Pizzas",
+        "productos": [
+          {
+            "nombre": "Personal 2",
+            "precio": 13000,
+            "descripcion": "Preparación de la casa",
+            "opciones": [
+              {
+                "grupo": "Sabor",
+                "nombre": "Pollo",
+                "max_selecciones": 2
+              },
+              {
+                "grupo": "Sabor",
+                "nombre": "Carnes",
+                "max_selecciones": 2
+              }
+            ]
+          },
+          {
+            "nombre": "Familiar 2",
+            "precio": 15500,
+            "descripcion": "Con acompañamiento",
+            "opciones": [
+              {
+                "grupo": "Sabor",
+                "nombre": "Pollo",
+                "max_selecciones": 2
+              },
+              {
+                "grupo": "Sabor",
+                "nombre": "Carnes",
+                "max_selecciones": 2
+              }
+            ]
+          },
+          {
+            "nombre": "Mediana 2",
+            "precio": 18000,
+            "descripcion": "Receta tradicional",
+            "opciones": [
+              {
+                "grupo": "Sabor",
+                "nombre": "Pollo",
+                "max_selecciones": 2
+              },
+              {
+                "grupo": "Sabor",
+                "nombre": "Carnes",
+                "max_selecciones": 2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tradicional",
+    "paginas": [
+      {
+        "categoria": "Almuerzos",
+        "productos": [
+          {
+            "nombre": "Bandeja paisa 1",
+            "precio": 15000,
+            "descripcion": "Preparación de la casa",
+            "opciones": []
+          },
+          {
+            "nombre": "Ajiaco 1",
+            "precio": 17500,
+            "descripcion": "Con acompañamiento",
+            "opciones": []
+          },
+          {
+            "nombre": "Mojarra 1",
+            "precio": 20000,
+            "descripcion": "Receta tradicional",
+            "opciones": []
+          }
+        ]
+      },
+      {
+        "categoria": "Almuerzos",
+        "productos": [
+          {
+            "nombre": "Bandeja paisa 2",
+            "precio": 16000,
+            "descripcion": "Preparación de la casa",
+            "opciones": []
+          },
+          {
+            "nombre": "Ajiaco 2",
+            "precio": 18500,
+            "descripcion": "Con acompañamiento",
+            "opciones": []
+          },
+          {
+            "nombre": "Mojarra 2",
+            "precio": 21000,
+            "descripcion": "Receta tradicional",
+            "opciones": []
+          }
+        ]
+      },
+      {
+        "categoria": "Almuerzos",
+        "productos": [
+          {
+            "nombre": "Bandeja paisa 3",
+            "precio": 17000,
+            "descripcion": "Preparación de la casa",
+            "opciones": []
+          },
+          {
+            "nombre": "Ajiaco 3",
+            "precio": 19500,
+            "descripcion": "Con acompañamiento",
+            "opciones": []
+          },
+          {
+            "nombre": "Mojarra 3",
+            "precio": 22000,
+            "descripcion": "Receta tradicional",
+            "opciones": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rapidas",
+    "paginas": [
+      {
+        "categoria": "Combos",
+        "productos": [
+          {
+            "nombre": "Combo pollo 1",
+            "precio": 18000,
+            "descripcion": "Preparación de la casa",
+            "opciones": [
+              {
+                "grupo": "Bebida",
+                "nombre": "Cola",
+                "max_selecciones": 1
+              },
+              {
+                "grupo": "Bebida",
+                "nombre": "Limón",
+                "max_selecciones": 1
+              }
+            ]
+          },
+          {
+            "nombre": "Combo perro 1",
+            "precio": 20500,
+            "descripcion": "Con acompañamiento",
+            "opciones": [
+              {
+                "grupo": "Bebida",
+                "nombre": "Cola",
+                "max_selecciones": 1
+              },
+              {
+                "grupo": "Bebida",
+                "nombre": "Limón",
+                "max_selecciones": 1
+              }
+            ]
+          },
+          {
+            "nombre": "Combo mixto 1",
+            "precio": 23000,
+            "descripcion": "Receta tradicional",
+            "opciones": [
+              {
+                "grupo": "Bebida",
+                "nombre": "Cola",
+                "max_selecciones": 1
+              },
+              {
+                "grupo": "Bebida",
+                "nombre": "Limón",
+                "max_selecciones": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "categoria": "Combos",
+        "productos": [
+          {
+            "nombre": "Combo pollo 2",
+            "precio": 19000,
+            "descripcion": "Preparación de la casa",
+            "opciones": [
+              {
+                "grupo": "Bebida",
+                "nombre": "Cola",
+                "max_selecciones": 1
+              },
+              {
+                "grupo": "Bebida",
+                "nombre": "Limón",
+                "max_selecciones": 1
+              }
+            ]
+          },
+          {
+            "nombre": "Combo perro 2",
+            "precio": 21500,
+            "descripcion": "Con acompañamiento",
+            "opciones": [
+              {
+                "grupo": "Bebida",
+                "nombre": "Cola",
+                "max_selecciones": 1
+              },
+              {
+                "grupo": "Bebida",
+                "nombre": "Limón",
+                "max_selecciones": 1
+              }
+            ]
+          },
+          {
+            "nombre": "Combo mixto 2",
+            "precio": 24000,
+            "descripcion": "Receta tradicional",
+            "opciones": [
+              {
+                "grupo": "Bebida",
+                "nombre": "Cola",
+                "max_selecciones": 1
+              },
+              {
+                "grupo": "Bebida",
+                "nombre": "Limón",
+                "max_selecciones": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "categoria": "Combos",
+        "productos": [
+          {
+            "nombre": "Combo pollo 3",
+            "precio": 20000,
+            "descripcion": "Preparación de la casa",
+            "opciones": [
+              {
+                "grupo": "Bebida",
+                "nombre": "Cola",
+                "max_selecciones": 1
+              },
+              {
+                "grupo": "Bebida",
+                "nombre": "Limón",
+                "max_selecciones": 1
+              }
+            ]
+          },
+          {
+            "nombre": "Combo perro 3",
+            "precio": 22500,
+            "descripcion": "Con acompañamiento",
+            "opciones": [
+              {
+                "grupo": "Bebida",
+                "nombre": "Cola",
+                "max_selecciones": 1
+              },
+              {
+                "grupo": "Bebida",
+                "nombre": "Limón",
+                "max_selecciones": 1
+              }
+            ]
+          },
+          {
+            "nombre": "Combo mixto 3",
+            "precio": 25000,
+            "descripcion": "Receta tradicional",
+            "opciones": [
+              {
+                "grupo": "Bebida",
+                "nombre": "Cola",
+                "max_selecciones": 1
+              },
+              {
+                "grupo": "Bebida",
+                "nombre": "Limón",
+                "max_selecciones": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "categoria": "Combos",
+        "productos": [
+          {
+            "nombre": "Combo pollo 4",
+            "precio": 21000,
+            "descripcion": "Preparación de la casa",
+            "opciones": [
+              {
+                "grupo": "Bebida",
+                "nombre": "Cola",
+                "max_selecciones": 1
+              },
+              {
+                "grupo": "Bebida",
+                "nombre": "Limón",
+                "max_selecciones": 1
+              }
+            ]
+          },
+          {
+            "nombre": "Combo perro 4",
+            "precio": 23500,
+            "descripcion": "Con acompañamiento",
+            "opciones": [
+              {
+                "grupo": "Bebida",
+                "nombre": "Cola",
+                "max_selecciones": 1
+              },
+              {
+                "grupo": "Bebida",
+                "nombre": "Limón",
+                "max_selecciones": 1
+              }
+            ]
+          },
+          {
+            "nombre": "Combo mixto 4",
+            "precio": 26000,
+            "descripcion": "Receta tradicional",
+            "opciones": [
+              {
+                "grupo": "Bebida",
+                "nombre": "Cola",
+                "max_selecciones": 1
+              },
+              {
+                "grupo": "Bebida",
+                "nombre": "Limón",
+                "max_selecciones": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "categoria": "Combos",
+        "productos": [
+          {
+            "nombre": "Combo pollo 5",
+            "precio": 22000,
+            "descripcion": "Preparación de la casa",
+            "opciones": [
+              {
+                "grupo": "Bebida",
+                "nombre": "Cola",
+                "max_selecciones": 1
+              },
+              {
+                "grupo": "Bebida",
+                "nombre": "Limón",
+                "max_selecciones": 1
+              }
+            ]
+          },
+          {
+            "nombre": "Combo perro 5",
+            "precio": 24500,
+            "descripcion": "Con acompañamiento",
+            "opciones": [
+              {
+                "grupo": "Bebida",
+                "nombre": "Cola",
+                "max_selecciones": 1
+              },
+              {
+                "grupo": "Bebida",
+                "nombre": "Limón",
+                "max_selecciones": 1
+              }
+            ]
+          },
+          {
+            "nombre": "Combo mixto 5",
+            "precio": 27000,
+            "descripcion": "Receta tradicional",
+            "opciones": [
+              {
+                "grupo": "Bebida",
+                "nombre": "Cola",
+                "max_selecciones": 1
+              },
+              {
+                "grupo": "Bebida",
+                "nombre": "Limón",
+                "max_selecciones": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cafeteria",
+    "paginas": [
+      {
+        "categoria": "Cafetería",
+        "productos": [
+          {
+            "nombre": "Café 1",
+            "precio": 21000,
+            "descripcion": "Preparación de la casa",
+            "opciones": []
+          },
+          {
+            "nombre": "Helado 1",
+            "precio": 23500,
+            "descripcion": "Con acompañamiento",
+            "opciones": []
+          },
+          {
+            "nombre": "Malteada 1",
+            "precio": 26000,
+            "descripcion": "Receta tradicional",
+            "opciones": []
+          }
+        ]
+      },
+      {
+        "categoria": "Cafetería",
+        "productos": [
+          {
+            "nombre": "Café 2",
+            "precio": 22000,
+            "descripcion": "Preparación de la casa",
+            "opciones": []
+          },
+          {
+            "nombre": "Helado 2",
+            "precio": 24500,
+            "descripcion": "Con acompañamiento",
+            "opciones": []
+          },
+          {
+            "nombre": "Malteada 2",
+            "precio": 27000,
+            "descripcion": "Receta tradicional",
+            "opciones": []
+          }
+        ]
+      },
+      {
+        "categoria": "Cafetería",
+        "productos": [
+          {
+            "nombre": "Café 3",
+            "precio": 23000,
+            "descripcion": "Preparación de la casa",
+            "opciones": []
+          },
+          {
+            "nombre": "Helado 3",
+            "precio": 25500,
+            "descripcion": "Con acompañamiento",
+            "opciones": []
+          },
+          {
+            "nombre": "Malteada 3",
+            "precio": 28000,
+            "descripcion": "Receta tradicional",
+            "opciones": []
+          }
+        ]
+      },
+      {
+        "categoria": "Cafetería",
+        "productos": [
+          {
+            "nombre": "Café 4",
+            "precio": 24000,
+            "descripcion": "Preparación de la casa",
+            "opciones": []
+          },
+          {
+            "nombre": "Helado 4",
+            "precio": 26500,
+            "descripcion": "Con acompañamiento",
+            "opciones": []
+          },
+          {
+            "nombre": "Malteada 4",
+            "precio": 29000,
+            "descripcion": "Receta tradicional",
+            "opciones": []
+          }
+        ]
+      },
+      {
+        "categoria": "Cafetería",
+        "productos": [
+          {
+            "nombre": "Café 5",
+            "precio": 25000,
+            "descripcion": "Preparación de la casa",
+            "opciones": []
+          },
+          {
+            "nombre": "Helado 5",
+            "precio": 27500,
+            "descripcion": "Con acompañamiento",
+            "opciones": []
+          },
+          {
+            "nombre": "Malteada 5",
+            "precio": 30000,
+            "descripcion": "Receta tradicional",
+            "opciones": []
+          }
+        ]
+      },
+      {
+        "categoria": "Cafetería",
+        "productos": [
+          {
+            "nombre": "Café 6",
+            "precio": 26000,
+            "descripcion": "Preparación de la casa",
+            "opciones": []
+          },
+          {
+            "nombre": "Helado 6",
+            "precio": 28500,
+            "descripcion": "Con acompañamiento",
+            "opciones": []
+          },
+          {
+            "nombre": "Malteada 6",
+            "precio": 31000,
+            "descripcion": "Receta tradicional",
+            "opciones": []
+          }
+        ]
+      },
+      {
+        "categoria": "Cafetería",
+        "productos": [
+          {
+            "nombre": "Café 7",
+            "precio": 27000,
+            "descripcion": "Preparación de la casa",
+            "opciones": []
+          },
+          {
+            "nombre": "Helado 7",
+            "precio": 29500,
+            "descripcion": "Con acompañamiento",
+            "opciones": []
+          },
+          {
+            "nombre": "Malteada 7",
+            "precio": 32000,
+            "descripcion": "Receta tradicional",
+            "opciones": []
+          }
+        ]
+      },
+      {
+        "categoria": "Cafetería",
+        "productos": [
+          {
+            "nombre": "Café 8",
+            "precio": 28000,
+            "descripcion": "Preparación de la casa",
+            "opciones": []
+          },
+          {
+            "nombre": "Helado 8",
+            "precio": 30500,
+            "descripcion": "Con acompañamiento",
+            "opciones": []
+          },
+          {
+            "nombre": "Malteada 8",
+            "precio": 33000,
+            "descripcion": "Receta tradicional",
+            "opciones": []
+          }
+        ]
+      },
+      {
+        "categoria": "Cafetería",
+        "productos": [
+          {
+            "nombre": "Café 9",
+            "precio": 29000,
+            "descripcion": "Preparación de la casa",
+            "opciones": []
+          },
+          {
+            "nombre": "Helado 9",
+            "precio": 31500,
+            "descripcion": "Con acompañamiento",
+            "opciones": []
+          },
+          {
+            "nombre": "Malteada 9",
+            "precio": 34000,
+            "descripcion": "Receta tradicional",
+            "opciones": []
+          }
+        ]
+      },
+      {
+        "categoria": "Cafetería",
+        "productos": [
+          {
+            "nombre": "Café 10",
+            "precio": 30000,
+            "descripcion": "Preparación de la casa",
+            "opciones": []
+          },
+          {
+            "nombre": "Helado 10",
+            "precio": 32500,
+            "descripcion": "Con acompañamiento",
+            "opciones": []
+          },
+          {
+            "nombre": "Malteada 10",
+            "precio": 35000,
+            "descripcion": "Receta tradicional",
+            "opciones": []
+          }
+        ]
+      }
+    ]
+  }
+]
