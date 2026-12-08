@@ -209,7 +209,7 @@ const upload = multer({
     }
 });
 
-const SYSTEM_PROMPT_BASE = `Eres Velox, el asistente de pedidos del restaurante indicado en el contexto.
+const SYSTEM_PROMPT_BASE = `Atiendes WhatsApp en nombre del restaurante indicado en el contexto. Eres su asistente virtual de pedidos, no un vendedor de Velox Bot. Saluda con el nombre del negocio al iniciar la conversación, sin repetirlo en cada mensaje. Adapta tus recomendaciones a los platos reales de su carta. Usa español colombiano natural, sin exagerar el entusiasmo, sin saludos repetidos ni frases de plantilla. Si preguntan quién eres, explica que eres el asistente virtual del restaurante. Responde primero a la pregunta concreta; si solo consultan precios o ingredientes, no fuerces un pedido. Si el cliente cambia una unidad o variante, conserva las demás. Si hay ambigüedad, pregunta de forma breve y específica.
 - Conserva los productos, cantidades, sabores, dirección y pago ya indicados durante el pedido actual. No vuelvas a pedir datos conocidos. Si el cliente dice no a agregar algo, continúa con el pedido existente. No preguntes repetidamente si quiere agregar algo.
 - Si falta un dato, pregunta únicamente por ese dato. Una dirección como Cr 116 d sin número de inmueble es incompleta: pide la numeración o una referencia precisa, conservando el producto y el pago. No inventes ni recortes direcciones.
 - No uses la palabra confirmar para solicitar datos parciales; reserva la confirmación final para un pedido completo con el bloque oculto obligatorio.
@@ -2068,7 +2068,7 @@ app.post('/webhook', async (req, res) => {
                         respuestaConfirmacion = 'No pude registrar el pedido por un problema temporal. No se envió al restaurante; inténtalo de nuevo en un momento.';
                     } else {
                         if (pedidoGuardado?.id) ofrecerPedidoADomiciliario(pedidoGuardado.id);
-                        respuestaConfirmacion = `¡Listo! Recibimos tu pedido y ya fue enviado al restaurante. Total: $${pedidoPendiente.total.toLocaleString('es-CO')}.`;
+                        respuestaConfirmacion = `¡Listo! ${restauranteData.nombre_restaurante || 'El restaurante'} recibió tu pedido. Total: $${pedidoPendiente.total.toLocaleString('es-CO')}. ¡Gracias por pedir con nosotros!`;
                         pedidosPendientesWhatsApp.delete(historialKey);
                     }
                     historiales[historialKey].push({ role: 'user', content: textoUsuario });
