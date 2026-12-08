@@ -527,13 +527,33 @@ async function entregasTurnoDomiciliarios(restauranteId, idsDomiciliarios, turno
         return entregas;
 }
 
-async function cuentasDomiciliario(restauranteId,id,turno) {
- const {data:historial,error}=await supabaseAdmin.from('domiciliario_liquidaciones').select('id,inicio,fin,entregas,total,efectivo,domiciliario_id').eq('restaurante_id',restauranteId).eq('domiciliario_id',id).order('fin',{ascending:false}).limit(100);
+async function cuentasDomiciliario(restauranteId,id,turno,incluirHistorial=true) {
+ const {data:historial,error}=await supabaseAdmin.from('domiciliario_liquidaciones').select(incluirHistorial?'id,inicio,fin,entregas,total,efectivo,domiciliario_id':'fin').eq('restaurante_id',restauranteId).eq('domiciliario_id',id).order('fin',{ascending:false}).limit(incluirHistorial?100:1);
  if(error) throw error;
  const inicio=historial?.[0]?.fin||'1970-01-01T00:00:00.000Z';
  const entregas=await entregasTurnoDomiciliarios(restauranteId,[id],{inicio,fin:new Date().toISOString()});
  return {entregas,historial:historial||[],inicio};
 }
+app.get('/api/domiciliarios/:id/liquidaciones', autenticarUsuarioVelox, async(req,res)=>{
+ try {
+ const restaurante=await obtenerRestaurantePropietario(req,String(req.query.restaurante_id||''));
+ if(!restaurante)return res.sendStatus(404);
+ const {data:v,error:e}=await supabaseAdmin.from('restaurante_domiciliarios').select('id').eq('id',req.params.id).eq('restaurante_id',restaurante.id).maybeSingle();
+ if(e)throw e;if(!v)return res.sendStatus(404);
+ const desde=String(req.query.desde||''),hasta=String(req.query.hasta||'');
+ const fechaValida=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
+ if((desde&&!fechaValida(desde))||(hasta&&!fechaValida(hasta))||(desde&&hasta&&desde>hasta))return res.status(400).json({error:'Fechas inválidas.'});
+ const pagina=Number(req.query.pagina||0);if(!Number.isSafeInteger(pagina)||pagina<0||pagina>100000)return res.sendStatus(400);
+ const limite=desde||hasta?20:5;
+ let q=supabaseAdmin.from('domiciliario_liquidaciones').select('id,fin,total,efectivo,entregas').eq('restaurante_id',restaurante.id).eq('domiciliario_id',v.id);
+ if(desde)q=q.gte('fin',desde+'T00:00:00-05:00');
+ if(hasta)q=q.lt('fin',new Date(Date.parse(hasta+'T00:00:00-05:00')+86400000).toISOString());
+ const {data,error}=await q.order('fin',{ascending:false}).order('id',{ascending:false}).range(pagina*limite,pagina*limite+limite);
+ if(error)throw error;
+ return res.json({liquidaciones:(data||[]).slice(0,limite).map(({entregas,...l})=>({...l,cantidad:Array.isArray(entregas)?entregas.length:0})),mas:(data||[]).length>limite});
+ }catch(e){console.error('Historial liquidaciones:',e.message);return res.status(503).json({error:'No se pudo consultar el historial.'});}
+});
+
 app.post('/api/domiciliarios/:id/liquidar', autenticarUsuarioVelox, async(req,res)=>{
  try {
  const restaurante=await obtenerRestaurantePropietario(req,String(req.body?.restaurante_id||''));
@@ -575,9 +595,9 @@ app.get('/api/domiciliarios', autenticarUsuarioVelox, async (req, res) => {
         const {data: config,error: errorConfig}=await supabaseAdmin.from('restaurantes').select('horario_atencion').eq('id',restaurante.id).single();
         if(errorConfig) throw errorConfig;
         const turno=turnoResumenDomicilios(config.horario_atencion);
-        const cuentas=await Promise.all(idsDomiciliarios.map(id=>cuentasDomiciliario(restaurante.id,id,turno)));
+        const cuentas=await Promise.all(idsDomiciliarios.map(id=>cuentasDomiciliario(restaurante.id,id,turno,false)));
         const entregas=cuentas.flatMap(c=>c.entregas);
-        const liquidaciones=cuentas.flatMap(c=>c.historial);
+        const liquidaciones=[];
         return res.json({ invitaciones: invitaciones.data || [], domiciliarios: domiciliarios.data || [], pedidos_asignados: pedidosAsignados, turno, entregas, liquidaciones });
     } catch (error) {
         console.error('No se pudo cargar domiciliarios:', error.message);
