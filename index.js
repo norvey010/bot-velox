@@ -233,7 +233,7 @@ Dirección: {dirección completa confirmada}
 Pago: {Efectivo | Transferencia (Nequi / Daviplata) | Datáfono}
 [/PEDIDO_PENDIENTE]
 
-En el texto visible nunca uses Grupo= ni sintaxis interna. En el bloque oculto usa el nombre real del grupo antes del signo igual, por ejemplo SABORES=CARNES, nunca Grupo=SABORES: CARNES. Usa una barra vertical por cada opción. En Items separa cada producto con punto y coma. Para cada opción usa el grupo y nombre exactos del catálogo. No escribas precios en el bloque; el servidor los calcula.`;
+En el texto visible nunca uses Grupo= ni sintaxis interna. En el bloque oculto usa el nombre real del grupo antes del signo igual, por ejemplo SABORES=CARNES, nunca Grupo=SABORES: CARNES. Usa una barra vertical por cada opción. En Items separa cada producto con punto y coma. Elige exactamente una opción por grupo y por unidad. Si el cliente pide varias unidades con opciones diferentes, escribe líneas separadas, por ejemplo: 1 x Pizza | SABORES=POLLO; 1 x Pizza | SABORES=CARNE. Agrupa cantidades solo cuando todas sus opciones sean idénticas. Para cada opción usa el grupo y nombre exactos del catálogo. No escribas precios en el bloque; el servidor los calcula.`;
 
 // Ruta principal del servidor
 app.get('/dashboard', (req, res) => {
@@ -1791,6 +1791,9 @@ function validarYCalcularItemsPedido(textoItems, productosMenu) {
                 normalizarTextoPedido(item.grupo) === grupoSolicitado && normalizarTextoPedido(item.nombre) === nombreSolicitado
             );
             if (!opcion) return { error: `La opción indicada para “${producto.nombre}” no aparece en el menú. Elige una de estas opciones: ${opcionesDisponibles.map(o => `${o.grupo}: ${o.nombre}`).join(', ')}.` };
+            if (selecciones.some(item => normalizarTextoPedido(item.grupo) === grupoSolicitado)) {
+                return { error: `Solo puedes elegir una opción de “${opcion.grupo}” por unidad de “${producto.nombre}”. Si deseas opciones diferentes, indica cada unidad por separado.` };
+            }
             selecciones.push(opcion);
         }
         for (const grupo of gruposRequeridos) {
