@@ -315,7 +315,7 @@ async function ofrecerPedidoADomiciliario(pedidoId) {
 
 async function ofrecerColaRestaurante(restauranteId) {
     const { data, error } = await supabaseAdmin.from('pedidos').select('id')
-        .eq('restaurante_id', restauranteId).is('domiciliario_id', null).in('estado', ['Pendiente', 'pendiente'])
+        .eq('restaurante_id', restauranteId).is('domiciliario_id', null).in('estado', ['Pendiente', 'pendiente']).gte('created_at',new Date(Date.now()-12*3600000).toISOString())
         .order('created_at', { ascending: true }).limit(25);
     if (error) throw error;
     for (const pedido of data || []) await ofrecerPedidoADomiciliario(pedido.id);
