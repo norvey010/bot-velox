@@ -610,7 +610,7 @@ function obtenerOpcionesProducto(producto) {
             return {
                 grupo: String(opcion.grupo || opcion.tipo || opcion.categoria || 'Variante').trim(),
                 nombre: String(opcion.nombre || opcion.nombre_opcion || opcion.valor || opcion.label || '').trim(),
-                descripcion: String(opcion.descripcion || opcion.detalle || '').trim()
+                descripcion: String(opcion.descripcion || opcion.detalle || '').trim(), max_selecciones: Math.max(1, Math.min(20, Number(opcion.max_selecciones)||1))
             };
         }
         return null;
@@ -658,7 +658,7 @@ function opcionesValidasProducto(producto) {
         const normalizada = normalizarTexto(nombre);
         if (!normalizada || (esVarianteGenerica && (esOpcionDeTamano(nombre) || esEtiquetaOpcion(nombre) || categorias.has(normalizada)))) return;
         const llave = `${normalizarTexto(grupo)}|${normalizada}`;
-        if (!unicas.has(llave)) unicas.set(llave, { grupo, nombre, descripcion: opcion.descripcion || '', etiqueta: opcion.etiqueta || '' });
+        if (!unicas.has(llave)) unicas.set(llave, { grupo, nombre, descripcion: opcion.descripcion || '', etiqueta: opcion.etiqueta || '', max_selecciones: opcion.max_selecciones || 1 });
     });
     return [...unicas.values()];
 }
@@ -674,6 +674,7 @@ function obtenerPersonalizacionProducto(producto) {
     const selectores = [...grupos.entries()].map(([grupo, opciones]) => ({
         etiqueta: opciones.find(opcion=>String(opcion.etiqueta||'').trim())?.etiqueta || etiquetaPorDefectoGrupo(grupo),
         grupo,
+        max_selecciones: Math.min(opciones.length, opciones[0]?.max_selecciones || 1),
         opciones
     }));
 
@@ -875,16 +876,16 @@ function iniciarPersonalizacion(id) {
         const idCampo = `opcion-personalizar-${index}`;
         const opcionesHtml = selector.opciones.map((opcion, opcionIndex) => `
             <label class="velox-option flex cursor-pointer items-start gap-3 rounded-xl border border-slate-700/70 bg-[#FFF8EF] px-3.5 py-3 transition hover:border-red-500/60 hover:bg-[#F0E3D5]">
-                <input type="radio" name="${idCampo}" data-selector-index="${index}" value="${opcionIndex}" required class="mt-0.5 h-4 w-4 shrink-0 accent-red-500 focus:ring-2 focus:ring-red-400/50">
+                <input type="${selector.max_selecciones > 1 ? 'checkbox' : 'radio'}" name="${idCampo}" data-selector-index="${index}" value="${opcionIndex}" ${selector.max_selecciones > 1 ? '' : 'required'} class="mt-0.5 h-4 w-4 shrink-0 accent-red-500 focus:ring-2 focus:ring-red-400/50">
                 <span class="min-w-0 flex-1">
                     <span class="velox-option-title block text-sm font-bold leading-snug text-slate-100 transition">${escaparHtml(opcion.nombre)}</span>
                     ${opcion.descripcion ? `<span class="mt-1 block text-xs leading-relaxed text-slate-400">${escaparHtml(opcion.descripcion)}</span>` : ''}
                 </span>
             </label>
         `).join('');
-        return `<section aria-labelledby="${idCampo}-label"><h4 id="${idCampo}-label" class="mb-2.5 flex items-center gap-2 text-sm font-bold text-slate-200"><span class="h-5 w-1 rounded-full bg-red-400"></span>${escaparHtml(selector.etiqueta)}</h4><div class="velox-option-list max-h-[42vh] space-y-2 overflow-y-auto rounded-2xl border border-white/5 bg-black/15 p-2">${opcionesHtml}</div></section>`;
+        return `<section aria-labelledby="${idCampo}-label"><h4 id="${idCampo}-label" class="mb-2.5 flex items-center gap-2 text-sm font-bold text-slate-200"><span class="h-5 w-1 rounded-full bg-red-400"></span>${escaparHtml(selector.max_selecciones > 1 ? `Elige hasta ${selector.max_selecciones} opciones de ${selector.grupo}` : selector.etiqueta)}</h4><div class="velox-option-list max-h-[42vh] space-y-2 overflow-y-auto rounded-2xl border border-white/5 bg-black/15 p-2">${opcionesHtml}</div></section>`;
     }).join('');
-    campos.innerHTML = `<p class="mb-4 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs leading-relaxed text-slate-300">Selecciona una opción para cada grupo y luego agrégala al pedido.</p>${html}`;
+    campos.innerHTML = `<p class="mb-4 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs leading-relaxed text-slate-300">Elige las opciones de cada grupo y luego agrega el producto al pedido.</p>${html}`;
 
     const modal = document.getElementById('modal-personalizar');
     modal.classList.remove('hidden');
@@ -910,7 +911,12 @@ function confirmarPersonalizacion(event) {
     if(modoEjemploProducto) { cerrarModalPersonalizar(); return; }
 
     const { producto, selectores } = productoPersonalizacionActual;
-    const selecciones = Array.from(document.querySelectorAll('#campos-personalizar input[type="radio"][required]:checked')).map(input => {
+    const marcadas = Array.from(document.querySelectorAll('#campos-personalizar input[data-selector-index]:checked'));
+    for (const [i, selector] of selectores.entries()) {
+        const cantidad = marcadas.filter(input => Number(input.dataset.selectorIndex) === i).length;
+        if (cantidad < 1 || cantidad > selector.max_selecciones) { alert(`Elige entre 1 y ${selector.max_selecciones} opciones de ${selector.grupo}.`); return; }
+    }
+    const selecciones = marcadas.map(input => {
         const selector = selectores[Number(input.dataset.selectorIndex)];
         const opcion = selector?.opciones[Number(input.value)];
         if (!selector || !opcion) return '';
