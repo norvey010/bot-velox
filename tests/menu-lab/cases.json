@@ -1,0 +1,1352 @@
+[
+  {
+    "id": "carta-1",
+    "tipo": "Pizzería",
+    "producto": {
+      "nombre": "Pizza",
+      "categoria": "Pizzería",
+      "precio": 10000,
+      "opciones": [
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 1",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 2",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 3",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 4",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 5",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 6",
+          "max_selecciones": 1
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  {
+    "id": "carta-2",
+    "tipo": "Hamburguesería",
+    "producto": {
+      "nombre": "Combo",
+      "categoria": "Hamburguesería",
+      "precio": 10500,
+      "opciones": [
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 1",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 2",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 3",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 4",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 5",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 6",
+          "max_selecciones": 1
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  {
+    "id": "carta-3",
+    "tipo": "Heladería",
+    "producto": {
+      "nombre": "Helado",
+      "categoria": "Heladería",
+      "precio": 11000,
+      "opciones": [
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 1",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 2",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 3",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 4",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 5",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 6",
+          "max_selecciones": 1
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  {
+    "id": "carta-4",
+    "tipo": "Almuerzos",
+    "producto": {
+      "nombre": "Almuerzo",
+      "categoria": "Almuerzos",
+      "precio": 11500,
+      "opciones": [
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 1",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 2",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 3",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 4",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 5",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 6",
+          "max_selecciones": 1
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  {
+    "id": "carta-5",
+    "tipo": "Comida mexicana",
+    "producto": {
+      "nombre": "Taco",
+      "categoria": "Comida mexicana",
+      "precio": 12000,
+      "opciones": [
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 1",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 2",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 3",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 4",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 5",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 6",
+          "max_selecciones": 1
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  {
+    "id": "carta-6",
+    "tipo": "Cafetería",
+    "producto": {
+      "nombre": "Café",
+      "categoria": "Cafetería",
+      "precio": 12500,
+      "opciones": [
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 1",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 2",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 3",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 4",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 5",
+          "max_selecciones": 1
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 6",
+          "max_selecciones": 1
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  {
+    "id": "carta-7",
+    "tipo": "Pizzería",
+    "producto": {
+      "nombre": "Pizza",
+      "categoria": "Pizzería",
+      "precio": 13000,
+      "opciones": [
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 1",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 2",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 3",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 4",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 5",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 6",
+          "max_selecciones": 2
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 2
+    }
+  },
+  {
+    "id": "carta-8",
+    "tipo": "Hamburguesería",
+    "producto": {
+      "nombre": "Combo",
+      "categoria": "Hamburguesería",
+      "precio": 13500,
+      "opciones": [
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 1",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 2",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 3",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 4",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 5",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 6",
+          "max_selecciones": 2
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 2
+    }
+  },
+  {
+    "id": "carta-9",
+    "tipo": "Heladería",
+    "producto": {
+      "nombre": "Helado",
+      "categoria": "Heladería",
+      "precio": 14000,
+      "opciones": [
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 1",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 2",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 3",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 4",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 5",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 6",
+          "max_selecciones": 2
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 2
+    }
+  },
+  {
+    "id": "carta-10",
+    "tipo": "Almuerzos",
+    "producto": {
+      "nombre": "Almuerzo",
+      "categoria": "Almuerzos",
+      "precio": 14500,
+      "opciones": [
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 1",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 2",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 3",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 4",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 5",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 6",
+          "max_selecciones": 2
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 2
+    }
+  },
+  {
+    "id": "carta-11",
+    "tipo": "Comida mexicana",
+    "producto": {
+      "nombre": "Taco",
+      "categoria": "Comida mexicana",
+      "precio": 15000,
+      "opciones": [
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 1",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 2",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 3",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 4",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 5",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 6",
+          "max_selecciones": 2
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 2
+    }
+  },
+  {
+    "id": "carta-12",
+    "tipo": "Cafetería",
+    "producto": {
+      "nombre": "Café",
+      "categoria": "Cafetería",
+      "precio": 15500,
+      "opciones": [
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 1",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 2",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 3",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 4",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 5",
+          "max_selecciones": 2
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 6",
+          "max_selecciones": 2
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 2
+    }
+  },
+  {
+    "id": "carta-13",
+    "tipo": "Pizzería",
+    "producto": {
+      "nombre": "Pizza",
+      "categoria": "Pizzería",
+      "precio": 16000,
+      "opciones": [
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 1",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 2",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 3",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 4",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 5",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 6",
+          "max_selecciones": 3
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 3
+    }
+  },
+  {
+    "id": "carta-14",
+    "tipo": "Hamburguesería",
+    "producto": {
+      "nombre": "Combo",
+      "categoria": "Hamburguesería",
+      "precio": 16500,
+      "opciones": [
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 1",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 2",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 3",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 4",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 5",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 6",
+          "max_selecciones": 3
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 3
+    }
+  },
+  {
+    "id": "carta-15",
+    "tipo": "Heladería",
+    "producto": {
+      "nombre": "Helado",
+      "categoria": "Heladería",
+      "precio": 17000,
+      "opciones": [
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 1",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 2",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 3",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 4",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 5",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 6",
+          "max_selecciones": 3
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 3
+    }
+  },
+  {
+    "id": "carta-16",
+    "tipo": "Almuerzos",
+    "producto": {
+      "nombre": "Almuerzo",
+      "categoria": "Almuerzos",
+      "precio": 17500,
+      "opciones": [
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 1",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 2",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 3",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 4",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 5",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 6",
+          "max_selecciones": 3
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 3
+    }
+  },
+  {
+    "id": "carta-17",
+    "tipo": "Comida mexicana",
+    "producto": {
+      "nombre": "Taco",
+      "categoria": "Comida mexicana",
+      "precio": 18000,
+      "opciones": [
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 1",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 2",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 3",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 4",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 5",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 6",
+          "max_selecciones": 3
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 3
+    }
+  },
+  {
+    "id": "carta-18",
+    "tipo": "Cafetería",
+    "producto": {
+      "nombre": "Café",
+      "categoria": "Cafetería",
+      "precio": 18500,
+      "opciones": [
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 1",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 2",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 3",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 4",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 5",
+          "max_selecciones": 3
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 6",
+          "max_selecciones": 3
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 3
+    }
+  },
+  {
+    "id": "carta-19",
+    "tipo": "Pizzería",
+    "producto": {
+      "nombre": "Pizza",
+      "categoria": "Pizzería",
+      "precio": 19000,
+      "opciones": [
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 1",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 2",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 3",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 4",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 5",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 6",
+          "max_selecciones": 4
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 4
+    }
+  },
+  {
+    "id": "carta-20",
+    "tipo": "Hamburguesería",
+    "producto": {
+      "nombre": "Combo",
+      "categoria": "Hamburguesería",
+      "precio": 19500,
+      "opciones": [
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 1",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 2",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 3",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 4",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 5",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 6",
+          "max_selecciones": 4
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 4
+    }
+  },
+  {
+    "id": "carta-21",
+    "tipo": "Heladería",
+    "producto": {
+      "nombre": "Helado",
+      "categoria": "Heladería",
+      "precio": 20000,
+      "opciones": [
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 1",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 2",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 3",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 4",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 5",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 6",
+          "max_selecciones": 4
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 4
+    }
+  },
+  {
+    "id": "carta-22",
+    "tipo": "Almuerzos",
+    "producto": {
+      "nombre": "Almuerzo",
+      "categoria": "Almuerzos",
+      "precio": 20500,
+      "opciones": [
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 1",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 2",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 3",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 4",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 5",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 6",
+          "max_selecciones": 4
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 4
+    }
+  },
+  {
+    "id": "carta-23",
+    "tipo": "Comida mexicana",
+    "producto": {
+      "nombre": "Taco",
+      "categoria": "Comida mexicana",
+      "precio": 21000,
+      "opciones": [
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 1",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 2",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 3",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 4",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 5",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 6",
+          "max_selecciones": 4
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 4
+    }
+  },
+  {
+    "id": "carta-24",
+    "tipo": "Cafetería",
+    "producto": {
+      "nombre": "Café",
+      "categoria": "Cafetería",
+      "precio": 21500,
+      "opciones": [
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 1",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 2",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 3",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 4",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 5",
+          "max_selecciones": 4
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 6",
+          "max_selecciones": 4
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 4
+    }
+  },
+  {
+    "id": "carta-25",
+    "tipo": "Pizzería",
+    "producto": {
+      "nombre": "Pizza",
+      "categoria": "Pizzería",
+      "precio": 22000,
+      "opciones": [
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 1",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 2",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 3",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 4",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 5",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 6",
+          "max_selecciones": 5
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 5
+    }
+  },
+  {
+    "id": "carta-26",
+    "tipo": "Hamburguesería",
+    "producto": {
+      "nombre": "Combo",
+      "categoria": "Hamburguesería",
+      "precio": 22500,
+      "opciones": [
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 1",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 2",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 3",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 4",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 5",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Gaseosas",
+          "nombre": "Opción 6",
+          "max_selecciones": 5
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 5
+    }
+  },
+  {
+    "id": "carta-27",
+    "tipo": "Heladería",
+    "producto": {
+      "nombre": "Helado",
+      "categoria": "Heladería",
+      "precio": 23000,
+      "opciones": [
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 1",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 2",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 3",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 4",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 5",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Sabores",
+          "nombre": "Opción 6",
+          "max_selecciones": 5
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 5
+    }
+  },
+  {
+    "id": "carta-28",
+    "tipo": "Almuerzos",
+    "producto": {
+      "nombre": "Almuerzo",
+      "categoria": "Almuerzos",
+      "precio": 23500,
+      "opciones": [
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 1",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 2",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 3",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 4",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 5",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Acompañamientos",
+          "nombre": "Opción 6",
+          "max_selecciones": 5
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 5
+    }
+  },
+  {
+    "id": "carta-29",
+    "tipo": "Comida mexicana",
+    "producto": {
+      "nombre": "Taco",
+      "categoria": "Comida mexicana",
+      "precio": 24000,
+      "opciones": [
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 1",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 2",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 3",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 4",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 5",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Salsas",
+          "nombre": "Opción 6",
+          "max_selecciones": 5
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 5
+    }
+  },
+  {
+    "id": "carta-30",
+    "tipo": "Cafetería",
+    "producto": {
+      "nombre": "Café",
+      "categoria": "Cafetería",
+      "precio": 24500,
+      "opciones": [
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 1",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 2",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 3",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 4",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 5",
+          "max_selecciones": 5
+        },
+        {
+          "grupo": "Tamaños",
+          "nombre": "Opción 6",
+          "max_selecciones": 5
+        }
+      ]
+    },
+    "esperado": {
+      "min": 1,
+      "max": 5
+    }
+  }
+]
