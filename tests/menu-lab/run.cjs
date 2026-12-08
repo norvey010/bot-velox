@@ -28,4 +28,22 @@ for(const {id,producto:p,esperado:e} of cases){
   }
  }
 }
+
+// Independent groups: all combinations of flavor, drink and sauce.
+for(let max=1;max<=3;max++){
+ const p={nombre:'Combo familiar',categoria:'Combos',precio:45000,opciones:['Sabores','Bebidas','Salsas'].flatMap((grupo,g)=>Array.from({length:3},(_,i)=>({grupo,nombre:'Opción '+(i+1),max_selecciones:g===0?max:1})))};
+ const saved=validarProductosMenu([p])[0];
+ for(let mask=0;mask<512;mask++){
+  const selected=p.opciones.filter((_,i)=>mask&(1<<i));
+  const counts=['Sabores','Bebidas','Salsas'].map(g=>selected.filter(o=>o.grupo===g).length);
+  for(const qty of [1,2,5]){
+   const result=validate(qty+' x '+p.nombre+selected.map(o=>' | '+o.grupo+'='+o.nombre).join(''),[saved]);
+   const valid=counts[0]>=1&&counts[0]<=max&&counts[1]===1&&counts[2]===1;
+   if(valid){assert.equal(result.error,undefined);assert.equal(result.total,qty*p.precio);}
+   else assert.ok(result.error);
+   count++;
+  }
+ }
+}
+
 console.log(count+' casos aprobados; sin API, base de datos ni WhatsApp.');
