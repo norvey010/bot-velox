@@ -1827,7 +1827,7 @@ function clasificarConfirmacionPedido(texto) {
     const tieneSi = /\b(si|confirmo|correcto|dale|listo)\b/.test(normalizado);
 
     if (tieneNo && tieneSi) return 'ambigua';
-    if (/^(si|confirmo|correcto|dale|de acuerdo|asi es|esta bien|ok|okay|listo)( por favor)?$/.test(normalizado)) {
+    if (/^(si|confirmo|confirmar|si confirmo|si confirmar|si confirma|dale confirma|correcto|dale|de acuerdo|asi es|esta bien|ok|okay|listo)( por favor)?$/.test(normalizado)) {
         return 'si';
     }
     if (tieneNo || /^(cancelar|cancelo|mejor no)$/.test(normalizado)) return 'no';
