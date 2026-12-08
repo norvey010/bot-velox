@@ -425,9 +425,19 @@
           </form>
 
           <form id="form-ajuste-horario" onsubmit="guardarConfiguracionMenu(event)" class="hidden space-y-3">
-            <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-200"><input id="horario-usar" type="checkbox" class="h-4 w-4 accent-red-600"> Aplicar horario semanal</label>
-            <p class="text-xs text-slate-400">Los pedidos se recibirán automáticamente dentro del horario de cada día. Fuera de horario, la carta seguirá visible y mostrará un aviso.</p>
+            <p class="text-sm text-slate-400">Define cuándo tu restaurante recibe pedidos.</p>
+            <div class="space-y-3 text-sm">
+              <label class="flex items-center gap-2"><input type="radio" name="modo-horario" value="igual" class="accent-[#a53d24]"> Mismo horario todos los días</label>
+              <label class="flex items-center gap-2"><input type="radio" name="modo-horario" value="distinto" class="accent-[#a53d24]" checked> Horario diferente por día</label>
+              <label class="flex items-center gap-2"><input type="radio" name="modo-horario" value="continuo" class="accent-[#a53d24]"> Recibir pedidos las 24 horas</label>
+            </div>
+            <div id="horario-comun" class="hidden space-y-2">
+              <div class="grid grid-cols-2 gap-2"><label class="min-w-0 text-xs">Apertura<input id="horario-comun-desde" type="time" class="mt-1 w-full rounded-lg border border-slate-700 p-2"></label><label class="min-w-0 text-xs">Cierre<input id="horario-comun-hasta" type="time" class="mt-1 w-full rounded-lg border border-slate-700 p-2"></label></div>
+              <p id="horario-comun-noche" class="hidden text-xs text-[#a53d24]">Cierra al día siguiente</p>
+              <p class="font-semibold text-sm">Días de atención</p>
+            </div>
             <div id="horario-lista" class="space-y-2"></div>
+            <p class="text-xs text-slate-400">Fuera del horario, Velox dejará de recibir pedidos automáticamente. Tu carta seguirá visible.</p>
             <button type="submit" id="btn-guardar-menu-config" class="w-full rounded-lg bg-red-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-700">Guardar horario</button>
           </form>
           <form id="form-ajuste-impresion" onsubmit="guardarConfiguracion(event, 'impresion')" class="hidden space-y-3">
@@ -1984,46 +1994,65 @@
       actualizarVistaPreviaImpresora(false);
     }
 
+    function modoHorarioMenu() {
+      return document.querySelector('input[name="modo-horario"]:checked').value;
+    }
     function renderizarHorarioMenu(horario = {}) {
       const diasGuardados = horario?.dias || {};
-      document.getElementById('horario-usar').checked = horario?.usar_horario === true;
-      document.getElementById('horario-lista').innerHTML = DIAS_HORARIO_MENU.map(dia => {
+      const activos = Object.values(diasGuardados).filter(d => d.abierto === true);
+      const primero = activos[0] || {};
+      const igual = activos.length > 0 && activos.every(d => d.desde === primero.desde && d.hasta === primero.hasta);
+      const modo = horario?.usar_horario !== true ? 'continuo' : igual ? 'igual' : 'distinto';
+      document.querySelector('input[name="modo-horario"][value="'+modo+'"]').checked = true;
+      document.getElementById('horario-comun-desde').value = primero.desde || '09:00';
+      document.getElementById('horario-comun-hasta').value = primero.hasta || '21:00';
+      const nombres = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+      document.getElementById('horario-lista').innerHTML = DIAS_HORARIO_MENU.map((dia,i) => {
         const guardado = diasGuardados[dia.id] || {};
-        return `<div class="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2">
-          <label class="flex min-w-[66px] items-center gap-1.5 text-xs font-semibold text-slate-200"><input type="checkbox" data-horario-dia="${dia.id}" ${guardado.abierto === true ? 'checked' : ''} class="h-4 w-4 accent-red-600"><span>${dia.corto}</span></label>
-          <label class="min-w-0 text-[10px] text-slate-400">Abre<input type="time" data-horario-desde="${dia.id}" value="${/^\d{2}:\d{2}$/.test(guardado.desde || '') ? guardado.desde : '09:00'}" class="mt-1 w-full rounded-md border border-slate-700 bg-[#F6EFE5] px-1.5 py-1 text-xs text-[#2B211C]"></label>
-          <label class="min-w-0 text-[10px] text-slate-400">Cierra<input type="time" data-horario-hasta="${dia.id}" value="${/^\d{2}:\d{2}$/.test(guardado.hasta || '') ? guardado.hasta : '21:00'}" class="mt-1 w-full rounded-md border border-slate-700 bg-[#F6EFE5] px-1.5 py-1 text-xs text-[#2B211C]"></label>
-        </div>`;
+        return `<div class="rounded-xl border border-slate-700 bg-slate-900 p-3 space-y-2" data-horario-tarjeta="${dia.id}">
+          <label class="flex items-center gap-2 cursor-pointer"><span class="font-semibold flex-1">${nombres[i]}</span><span data-horario-estado class="text-xs"></span><span class="relative inline-flex"><input type="checkbox" role="switch" aria-label="${nombres[i]}" data-horario-dia="${dia.id}" ${guardado.abierto === true ? 'checked' : ''} class="peer sr-only"><span class="h-6 w-11 rounded-full bg-[#b9ada2] peer-checked:bg-[#a53d24] peer-focus-visible:ring-2 peer-focus-visible:ring-[#a53d24] after:content-[''] after:absolute after:top-1 after:left-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5"></span></span></label>
+          <div data-horario-horas class="grid grid-cols-2 gap-2">
+          <label class="min-w-0 text-xs text-slate-400">Abre<input type="time" data-horario-desde="${dia.id}" value="${/^\d{2}:\d{2}$/.test(guardado.desde || '') ? guardado.desde : '09:00'}" class="mt-1 w-full rounded-lg border border-slate-700 bg-[#F6EFE5] p-2 text-sm text-[#2B211C]"></label>
+          <label class="min-w-0 text-xs text-slate-400">Cierra<input type="time" data-horario-hasta="${dia.id}" value="${/^\d{2}:\d{2}$/.test(guardado.hasta || '') ? guardado.hasta : '21:00'}" class="mt-1 w-full rounded-lg border border-slate-700 bg-[#F6EFE5] p-2 text-sm text-[#2B211C]"></label></div>
+          <p data-horario-noche class="hidden text-xs text-[#a53d24]">Cierra al día siguiente</p></div>`;
       }).join('');
       actualizarCamposHorarioMenu();
     }
-
     function actualizarCamposHorarioMenu() {
+      const modo = modoHorarioMenu();
+      document.getElementById('horario-comun').classList.toggle('hidden', modo !== 'igual');
+      document.getElementById('horario-lista').classList.toggle('hidden', modo === 'continuo');
+      const desdeComun = document.getElementById('horario-comun-desde').value;
+      const hastaComun = document.getElementById('horario-comun-hasta').value;
+      document.getElementById('horario-comun-noche').classList.toggle('hidden', !(hastaComun && desdeComun && hastaComun < desdeComun));
       DIAS_HORARIO_MENU.forEach(dia => {
-        const selectorDia = '[data-horario-dia="' + dia.id + '"]';
-        const diaAbierto = document.querySelector(selectorDia).checked;
-        document.querySelector(selectorDia).disabled = false;
-        document.querySelector('[data-horario-desde="' + dia.id + '"]').disabled = !diaAbierto;
-        document.querySelector('[data-horario-hasta="' + dia.id + '"]').disabled = !diaAbierto;
+        const tarjeta = document.querySelector('[data-horario-tarjeta="'+dia.id+'"]');
+        if (!tarjeta) return;
+        const abierto = tarjeta.querySelector('[data-horario-dia]').checked;
+        const desde = tarjeta.querySelector('[data-horario-desde]');
+        const hasta = tarjeta.querySelector('[data-horario-hasta]');
+        const estado = tarjeta.querySelector('[data-horario-estado]');
+        estado.textContent = abierto ? 'Abierto' : 'Cerrado';
+        estado.style.color = abierto ? '#286348' : '#89776a';
+        tarjeta.querySelector('[data-horario-horas]').classList.toggle('hidden', !abierto || modo !== 'distinto');
+        desde.disabled = hasta.disabled = !abierto || modo !== 'distinto';
+        tarjeta.querySelector('[data-horario-noche]').classList.toggle('hidden', !(abierto && modo === 'distinto' && hasta.value && desde.value && hasta.value < desde.value));
       });
     }
-
-    document.getElementById('horario-usar').addEventListener('change', actualizarCamposHorarioMenu);
-    document.getElementById('horario-lista').addEventListener('change', event => {
-      if (event.target.matches('[data-horario-dia]')) actualizarCamposHorarioMenu();
-    });
+    document.getElementById('form-ajuste-horario').addEventListener('change', actualizarCamposHorarioMenu);
 
     async function guardarConfiguracionMenu(event) {
       event.preventDefault();
       const boton = document.getElementById('btn-guardar-menu-config');
       const estado = document.getElementById('menu-config-status');
       const textoOriginal = boton.textContent;
-      const usarHorario = document.getElementById('horario-usar').checked;
+      const modo = modoHorarioMenu();
+      const usarHorario = modo !== 'continuo';
       const dias = {};
       for (const dia of DIAS_HORARIO_MENU) {
         const abierto = document.querySelector(`[data-horario-dia="${dia.id}"]`).checked;
-        const desde = document.querySelector(`[data-horario-desde="${dia.id}"]`).value;
-        const hasta = document.querySelector(`[data-horario-hasta="${dia.id}"]`).value;
+        const desde = modo === "igual" && abierto ? document.getElementById("horario-comun-desde").value : document.querySelector(`[data-horario-desde="${dia.id}"]`).value;
+        const hasta = modo === "igual" && abierto ? document.getElementById("horario-comun-hasta").value : document.querySelector(`[data-horario-hasta="${dia.id}"]`).value;
         if (usarHorario && abierto && (!desde || !hasta || desde === hasta)) {
           mostrarAviso(estado, `Revisa el horario del ${dia.corto}: elige una hora de apertura y otra de cierre.`, 'error');
           return;
