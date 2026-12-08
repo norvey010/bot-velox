@@ -717,16 +717,22 @@
         return;
       }
 
-      // 2. Buscar restaurante
-      const { data: restaurante, error: errorRestaurante } = await supabaseClient
-        .from('restaurantes')
-        .select('*')
-        .eq('id_usuario', user.id)
-        .single();
-
-      if (errorRestaurante || !restaurante) {
-        console.error("No se encontró un restaurante asociado:", errorRestaurante);
-        alert("Tu cuenta no tiene un restaurante asignado.");
+      // Completar únicamente el perfil del usuario autenticado.
+      let {data:restaurante,error:errorRestaurante}=await supabaseClient.from('restaurantes').select('*').eq('id_usuario',user.id).maybeSingle();
+      if(!errorRestaurante&&!restaurante){
+        const p=user.user_metadata?.velox_registro;
+        if(p && typeof p.nombre_restaurante==='string' && p.nombre_restaurante.trim() && typeof p.nombre_encargado==='string' && typeof p.telefono==='string' && ['prueba','mensual','anual'].includes(p.plan_seleccionado)){
+          const slug='restaurante-'+user.id;
+          const {error:creacion}=await supabaseClient.from('restaurantes').insert({id_usuario:user.id,nombre_restaurante:p.nombre_restaurante.trim(),nombre_encargado:p.nombre_encargado.trim(),telefono:p.telefono.trim(),email:user.email,plan_seleccionado:p.plan_seleccionado,estado_cuenta:p.plan_seleccionado==='prueba'?'prueba_activa':'pendiente_pago',slug});
+          // Una segunda pestaña puede haber creado el mismo perfil.
+          if(!creacion||creacion.code==='23505'){
+            ({data:restaurante,error:errorRestaurante}=await supabaseClient.from('restaurantes').select('*').eq('id_usuario',user.id).maybeSingle());
+          }else errorRestaurante=creacion;
+        }
+      }
+      if(errorRestaurante||!restaurante){
+        console.error("No se pudo completar el perfil:",errorRestaurante);
+        alert("No pudimos completar tu perfil de restaurante. Vuelve a iniciar sesión o contacta con soporte si el problema continúa.");
         return;
       }
 
