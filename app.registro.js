@@ -25,46 +25,16 @@ const slug = (nombreRestaurante
   : 'restaurante') + '-' + Date.now();
 
   try {
-    // 1. Crear el usuario en Auth de Supabase
-    const { data: authData, error: authError } = await supabaseClient.auth.signUp({
-      email: email,
-      password: password,
-      options: { emailRedirectTo: new URL('/login.html', window.location.origin).href }
-    });
-
-    if (authError) throw authError;
-
-    // 2. Insertar el perfil del negocio en la tabla 'restaurantes'
-    const { error: dbError } = await supabaseClient
-      .from('restaurantes')
-      .insert([{
-        id_usuario: authData.user?.id,
-        nombre_restaurante: nombreRestaurante.trim(),
-        nombre_encargado: nombreEncargado,
-        telefono: telefono,
-        email: email,
-        plan_seleccionado: plan,
-        estado_cuenta: plan === 'prueba' ? 'prueba_activa' : 'pendiente_pago',
-        slug: slug
-      }]);
-
-    if (dbError) throw dbError;
-
-    // Iniciar sesión automáticamente con el correo y contraseña recién ingresados
-    const { error: loginError } = await supabaseClient.auth.signInWithPassword({
-      email: email,
-      password: password
-    });
-
-   if (loginError) {
-            alert("Tu cuenta está creada. Si recibiste un correo de confirmación, abre el enlace y luego inicia sesión.");
-            window.location.href = 'login.html';
-            return;
-        }
-
-        // Si todo va bien, directos al dashboard
-        window.location.href = 'dashboard.html';
-        
+    const perfil={nombre_restaurante:nombreRestaurante.trim(),nombre_encargado:nombreEncargado.trim(),telefono:telefono.trim(),plan_seleccionado:plan};
+    if(!perfil.nombre_restaurante||!perfil.nombre_encargado||!perfil.telefono||!['prueba','mensual','anual'].includes(plan)) throw new Error('Datos incompletos');
+    const {data:authData,error:authError}=await supabaseClient.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:new URL('/login.html',window.location.origin).href,data:{velox_registro:perfil}}});
+    if(authError) throw authError;
+    if(!authData.session){
+      alert("Revisa tu correo para confirmar tu cuenta y luego inicia sesión.");
+      window.location.href='login.html';
+      return;
+    }
+    window.location.href='dashboard.html';
   } catch (err) {
     console.error("Error durante el registro:", err);
     alert(err.code === "user_already_exists" ? "Ese correo ya está registrado. Entra por Iniciar sesión." : "No pudimos completar el registro. Revisa el correo y la contraseña e inténtalo de nuevo.");
