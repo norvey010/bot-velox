@@ -2402,5 +2402,33 @@
 <form method="dialog" onsubmit="event.preventDefault(); this.closest('dialog').close(event.submitter.value);" class="mt-4 grid grid-cols-2 gap-2">
 <button value="cancelar" autofocus class="min-h-11 rounded-lg border border-slate-600 px-3 text-sm font-semibold">Cancelar</button>
 <button value="desactivar" class="min-h-11 rounded-lg bg-red-600 px-3 text-sm font-semibold text-white">Desactivar</button>
-</form></dialog></body>
+</form></dialog><script>
+(() => {
+ const actual=document.querySelector('meta[name="velox-version"]')?.content;
+ if(!actual||window.top!==window.self)return;
+ let consultando=false;
+ async function comprobar(){
+  if(consultando||document.hidden||document.getElementById('velox-aviso-version'))return;
+  consultando=true;
+  try{
+   const r=await fetch('/api/version-panel',{cache:'no-store'});
+   if(!r.ok)return;
+   const {version}=await r.json();
+   if(!version||version===actual)return;
+   const aviso=document.createElement('aside');
+   aviso.id='velox-aviso-version';
+   aviso.setAttribute('role','status');
+   aviso.style.cssText='position:fixed;bottom:16px;left:16px;right:16px;z-index:1000;max-width:420px;margin:auto;padding:12px;border-radius:12px;background:#fff8ef;color:#34251e;box-shadow:0 3px 18px #0004;display:flex;align-items:center;gap:12px';
+   const mensaje=document.createElement('span');mensaje.textContent='Hay una nueva versión de Velox. Actualiza cuando termines tus cambios.';
+   const boton=document.createElement('button');boton.textContent='Actualizar';boton.type='button';boton.style.cssText='background:#a83d24;color:white;padding:10px;border-radius:8px';
+   boton.onclick=()=>{if(document.querySelector('dialog[open]')){mensaje.textContent='Termina la edición y cierra el panel antes de actualizar.';return;}if(window.confirm('¿Ya guardaste tus cambios?'))location.reload();};
+   aviso.append(mensaje,boton);document.body.append(aviso);
+  }catch{}finally{consultando=false;}
+ }
+ setInterval(comprobar,60000);
+ document.addEventListener('visibilitychange',comprobar);
+ window.addEventListener('online',comprobar);
+ comprobar();
+})();
+</script></body>
 </html>
