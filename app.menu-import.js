@@ -755,6 +755,7 @@ function renderizarRevisionMenu(i) {
           <section class="velox-editor-personalizacion mt-4 rounded-xl border border-[#D7C2AD] bg-[#FFFBF5] p-3 text-[#34251E]" id="revision-opciones-${i}">
             <h3 class="text-base font-bold">Personalizar este producto</h3>
             <p class="mt-1 text-sm text-[#76695F]">Puedes crear variantes para tu producto, como sabores o tamaños.</p>
+            ${p.revision_opciones ? `<p role="status" class="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">Comprueba los nombres y el máximo de opciones que puede elegir el cliente.</p>` : ''}
             ${gruposParecidosCliente(p.opciones).map(([a,b])=>`<p class="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">¿«${escaparHtmlUI(a)}» y «${escaparHtmlUI(b)}» son el mismo grupo? Revisa sus nombres.</p>`).join('')}
             <div id="revision-elecciones-previa-${i}" class="mt-3">${crearVistaProductoCliente({...p, imagen_url:foto},`borrador-${i}`)}</div>
           </section>
