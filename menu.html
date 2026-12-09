@@ -744,13 +744,13 @@ function renderizarEditorOpcionesEjemplo() {
     const gruposHtml=gruposEditablesEjemplo.map((grupo,i)=>`<section class="velox-editor-grupo space-y-3">
       <div class="flex items-center gap-2">
         <span class="h-7 w-1 shrink-0 rounded-full bg-red-400"></span>
-        <input type="text" maxlength="120" value="${escapar(grupo.etiqueta)}" placeholder="Ej. Elige un sabor" aria-label="Texto que verá el cliente para la elección ${i+1}" oninput="editarEtiquetaGrupoEjemplo(${i},this.value)" class="min-w-0 flex-1 bg-transparent py-1 text-base font-bold text-slate-800 placeholder:text-slate-500 focus:outline-none">
+        <textarea rows="2" maxlength="120" placeholder="Ej. Elige un sabor" aria-label="Texto que verá el cliente para la elección ${i+1}" oninput="editarEtiquetaGrupoEjemplo(${i},this.value)" class="min-w-0 flex-1 bg-transparent py-1 text-base font-bold text-slate-800 placeholder:text-slate-500 focus:outline-none resize-none">${escapar(grupo.etiqueta)}</textarea>
         <button type="button" aria-label="Eliminar grupo ${escapar(grupo.nombre||i+1)}" title="Eliminar grupo" onclick="quitarGrupoEjemplo(${i})" class="min-h-11 min-w-11 rounded-lg text-xl text-red-700">×</button>
       </div>
       <label class="flex items-center justify-between gap-2 text-sm">Máximo de opciones<select aria-label="Máximo de opciones" onchange="editarMaximoGrupoEjemplo(${i},this.value)" class="rounded-lg border p-2">${Array.from({length:Math.max(1,Math.min(20,grupo.opciones.length))},(_,k)=>`<option value="${k+1}" ${k+1===(grupo.max_selecciones||1)?'selected':''}>${k+1}</option>`).join('')}</select></label>
       <div class="velox-option-list max-h-[42vh] space-y-2 overflow-y-auto rounded-2xl border border-white/5 bg-black/15 p-2">
         ${grupo.opciones.map((opcion,j)=>`<label class="velox-option flex items-start gap-3 rounded-xl border border-slate-700/70 bg-[#FFF8EF] px-3.5 py-3 transition">
-          <span aria-hidden="true" class="mt-0.5 h-4 w-4 shrink-0 rounded-full border-2 border-slate-400 bg-white"></span>
+          <span aria-hidden="true" class="mt-0.5 h-4 w-4 shrink-0 ${grupo.max_selecciones>1?'rounded-sm':'rounded-full'} border-2 border-slate-400 bg-white"></span>
           <span class="min-w-0 flex-1">
             <input type="text" maxlength="200" value="${escapar(opcion.nombre)}" placeholder="Ej. Pollo desmechado" aria-label="Opción ${j+1} del grupo ${escapar(grupo.nombre||'nuevo')}" oninput="editarOpcionEjemplo(${i},${j},this.value)" class="block w-full min-w-0 border-0 bg-transparent p-0 text-sm font-bold leading-snug text-slate-900 placeholder:text-slate-500 focus:outline-none">
             ${opcion.descripcion ? `<span class="mt-1 block text-xs leading-relaxed text-slate-600">${escapar(opcion.descripcion)}</span>` : ''}
@@ -802,7 +802,7 @@ function agregarGrupoEjemplo() {
     gruposEditablesEjemplo.push({nombre:'',etiqueta:'',max_selecciones:1,opciones:[{nombre:'',descripcion:''}]});
     renderizarEditorOpcionesEjemplo();
     sincronizarOpcionesEditadasEjemplo();
-    document.querySelector('#campos-personalizar .velox-editor-grupo:last-of-type > div > input')?.focus();
+    document.querySelector('#campos-personalizar .velox-editor-grupo:last-of-type > div > textarea')?.focus();
 }
 
 function agregarOpcionEjemplo(i) {
@@ -811,7 +811,7 @@ function agregarOpcionEjemplo(i) {
     grupo.opciones.push({nombre:'',descripcion:''});
     renderizarEditorOpcionesEjemplo();
     sincronizarOpcionesEditadasEjemplo();
-    document.querySelectorAll('#campos-personalizar .velox-editor-grupo')[i]?.querySelectorAll('input')[grupo.opciones.length]?.focus();
+    document.querySelectorAll('#campos-personalizar .velox-editor-grupo')[i]?.querySelectorAll('input')[grupo.opciones.length-1]?.focus();
 }
 
 function quitarOpcionEjemplo(i,j) {
