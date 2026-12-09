@@ -116,6 +116,12 @@ function actualizarResumenFotosMenu(abrirVistaPrevia = false) {
     renderizarVistaPreviaArchivosMenu();
   }
 }
+function reiniciarArchivosImportacionMenu() {
+  const input = document.getElementById('menuFile');
+  input.value = '';
+  input.removeAttribute('accept');
+  actualizarResumenFotosMenu();
+}
 function mensajeErrorImportacion(error, accion='lectura') {
   const mensaje=String(error?.message || '');
   const falloRed=/failed to fetch|fetch failed|networkerror|network request failed|load failed/i.test(mensaje);
@@ -967,8 +973,7 @@ async function descartarRevisionMenu() {
     }
   }
   olvidarBorradorMenu();
-  document.getElementById('form-importar-ia').reset();
-  actualizarResumenFotosMenu();
+  reiniciarArchivosImportacionMenu();
 
   estadoImportacion('Lectura descartada. Tu carta publicada sigue igual.');
 }
@@ -995,7 +1000,7 @@ async function publicarMenuRevisado(event) {
     const resultado=await respuesta.json().catch(()=>({}));
     if(!respuesta.ok || !resultado.success)throw new Error(resultado.error || 'No se pudo publicar. Revisa tu carta publicada antes de reintentar.');
     olvidarBorradorMenu();
-    document.getElementById('form-importar-ia').reset();actualizarResumenFotosMenu();
+    reiniciarArchivosImportacionMenu();
 
     if (typeof actualizarVistaPreviaCarta === 'function') actualizarVistaPreviaCarta();
     await cargarProductos();estadoImportacion(`Carta publicada: ${resultado.count} productos.`,'exito');
