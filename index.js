@@ -2230,27 +2230,84 @@ app.get('/api/menu/:slug', async (req, res) => {
     }
 });
 
-function validarNombrePedidoWeb(producto,nombre) {
-    const base=String(producto.nombre);
-    const grupos=new Map();
-    for(const o of Array.isArray(producto.opciones)?producto.opciones:[]){
-        if(!o?.grupo||!o?.nombre||o.grupo==='__velox_combo_family__')continue;
-        if(!grupos.has(o.grupo))grupos.set(o.grupo,[]);
-        grupos.get(o.grupo).push(o);
+function obtenerOpcionesProducto(producto) {
+    const normalizarOpcion = opcion => {
+        if (typeof opcion === 'string' || typeof opcion === 'number') {
+            return { grupo: 'Variante', nombre: String(opcion).trim(), descripcion: '' };
+        }
+        if (opcion && typeof opcion === 'object') {
+            return {
+                grupo: String(opcion.grupo || opcion.tipo || opcion.categoria || 'Variante').trim(),
+                nombre: String(opcion.nombre || opcion.nombre_opcion || opcion.valor || opcion.label || '').trim(),
+                descripcion: String(opcion.descripcion || opcion.detalle || '').trim(), max_selecciones: Math.max(1, Math.min(20, Number(opcion.max_selecciones)||1))
+            };
+        }
+        return null;
+    };
+    if (Array.isArray(producto.opciones)) return producto.opciones
+        .filter(opcion => !(opcion && typeof opcion === 'object' && opcion.grupo === '__velox_combo_family__'))
+        .map(normalizarOpcion).filter(opcion => opcion && opcion.nombre);
+    if (typeof producto.opciones === 'string') {
+        try {
+            const parsed = JSON.parse(producto.opciones);
+            if (Array.isArray(parsed)) return obtenerOpcionesProducto({ opciones: parsed });
+        } catch (error) {
+            return producto.opciones.split(',').map(normalizarOpcion).filter(opcion => opcion && opcion.nombre);
+        }
     }
-    if(!grupos.size)return nombre===base;
-    if(!nombre.startsWith(base+' (')||!nombre.endsWith(')'))return false;
-    const elegidas=new Map();
-    for(const parte of nombre.slice(base.length+2,-1).split(' · ')){
-        const coincidencias=[...grupos.values()].flat().filter(o=>parte===o.grupo+': '+o.nombre);
-        if(coincidencias.length!==1)return false;
-        const o=coincidencias[0];
-        if(!elegidas.has(o.grupo))elegidas.set(o.grupo,new Set());
-        const set=elegidas.get(o.grupo);
-        if(set.has(o.nombre))return false;
-        set.add(o.nombre);
-    }
-    return [...grupos].every(([g,ops])=>{const n=elegidas.get(g)?.size||0;return n>=1&&n<=Math.min(20,ops.length,...ops.map(o=>Number.isInteger(Number(o.max_selecciones))?Math.max(1,Number(o.max_selecciones)):1));});
+    return [];
+}
+
+function esOpcionDeTamano(opcion) {
+    const texto = normalizarTextoPedido(opcion).trim();
+    return /^(?:tamano\s*[:=-]?\s*)?(?:mini|pequena|pequeno|chica|chico|mediana|mediano|grande|familiar|personal|individual|junior|kids|infantil|regular|mediano|gigante|jumbo|extra grande|xl|xxl|(?:\d+(?:[.,]\d+)?\s*)(?:ml|l|lt|litro(?:s)?|gr|g|kg|cm| pulgadas?))$/i.test(texto)
+        || /^(?:tamano\s*[:=-]?\s*)?(?:pequena|chica|mediana|grande|familiar|personal|individual|jumbo|extra grande|xl|xxl)\s*\(.*\)$/i.test(texto);
+}
+
+function quitarTamanoDeOpcion(opcion) {
+    return String(opcion || '').trim()
+        .replace(/\s*[-(]?\s*\d+(?:[.,]\d+)?\s*(?:ml|l|lt|litros?|gr|g|kg|cm|pulgadas?)\)?\s*$/i, '')
+        .replace(/\s*[-–(]?\s*(?:tamaño\s*[:=-]?\s*)?(?:mini|pequeñ[ao]s?|chic[ao]s?|median[ao]s?|grandes?|familiar(?:es)?|personal(?:es)?|individual(?:es)?|junior|kids|infantil(?:es)?|regular|gigante|jumbo|extra grande|xl|xxl)\)?\s*$/i, '')
+        .replace(/^\s*(?:tamaño\s*[:=-]?\s*)?(?:mini|pequeñ[ao]s?|chic[ao]s?|median[ao]s?|grandes?|familiar(?:es)?|personal(?:es)?|individual(?:es)?|junior|kids|infantil(?:es)?|regular|gigante|jumbo|extra grande|xl|xxl)\s*[-–:]\s*/i, '')
+        .replace(/^\s*(?:tamaño\s*[:=-]?\s*)?(?:mini|pequeñ[ao]s?|chic[ao]s?|median[ao]s?|grandes?|familiar(?:es)?|personal(?:es)?|individual(?:es)?|junior|kids|infantil(?:es)?|regular|gigante|jumbo|extra grande|xl|xxl)\s+/i, '')
+        .replace(/[\s,;:–-]+$/, '').trim();
+}
+
+function esEtiquetaOpcion(texto) {
+    return /^(?:opciones?|variantes?|sabores?|ingredientes?|acompanamientos?|tamanos?|categorias?|elige|selecciona|a eleccion)$/i.test(normalizarTextoPedido(texto).trim());
+}
+
+function opcionesValidasProducto(producto,todosLosProductos) {
+    const categorias = new Set(todosLosProductos.map(p => normalizarTextoPedido(p.categoria || '')).filter(Boolean));
+    const unicas = new Map();
+    obtenerOpcionesProducto(producto).forEach(opcion => {
+        const grupo = opcion.grupo || 'Variante';
+        const esVarianteGenerica = normalizarTextoPedido(grupo) === 'variante';
+        const nombre = esVarianteGenerica ? quitarTamanoDeOpcion(opcion.nombre) : opcion.nombre;
+        const normalizada = normalizarTextoPedido(nombre);
+        if (!normalizada || (esVarianteGenerica && (esOpcionDeTamano(nombre) || esEtiquetaOpcion(nombre) || categorias.has(normalizada)))) return;
+        const llave = `${normalizarTextoPedido(grupo)}|${normalizada}`;
+        if (!unicas.has(llave)) unicas.set(llave, { grupo, nombre, descripcion: opcion.descripcion || '', etiqueta: opcion.etiqueta || '', max_selecciones: opcion.max_selecciones || 1 });
+    });
+    return [...unicas.values()];
+}
+
+function validarNombrePedidoWeb(producto,nombre,catalogo=[producto]) {
+ const base=String(producto.nombre), grupos=new Map();
+ for(const o of opcionesValidasProducto(producto,catalogo)){if(!grupos.has(o.grupo))grupos.set(o.grupo,[]);grupos.get(o.grupo).push(o);}
+ if(!grupos.size)return nombre===base;
+ if(!nombre.startsWith(base+' (')||!nombre.endsWith(')'))return false;
+ const texto=nombre.slice(base.length+2,-1), opciones=[...grupos.values()].flat(), elegidas=new Map();
+ let pos=0;
+ while(pos<texto.length){
+  const matches=opciones.filter(o=>{const t=o.grupo+': '+o.nombre;return texto.startsWith(t,pos)&&(pos+t.length===texto.length||texto.startsWith(' · ',pos+t.length));}).sort((a,b)=>(b.grupo.length+b.nombre.length)-(a.grupo.length+a.nombre.length));
+  if(!matches.length)return false;
+  const o=matches[0],t=o.grupo+': '+o.nombre;
+  if(!elegidas.has(o.grupo))elegidas.set(o.grupo,new Set());
+  const set=elegidas.get(o.grupo);if(set.has(o.nombre))return false;set.add(o.nombre);
+  pos+=t.length;if(pos<texto.length){pos+=3;if(pos===texto.length)return false;}
+ }
+ return [...grupos].every(([g,ops])=>{const n=elegidas.get(g)?.size||0;return n>=1&&n<=Math.min(20,ops.length,...ops.map(o=>Math.max(1,Number(o.max_selecciones)||1)));});
 }
 
 app.post('/api/pedidos', async (req, res) => {
@@ -2320,7 +2377,7 @@ app.post('/api/pedidos', async (req, res) => {
         }
         const { data: productos, error: errorProductos } = await supabaseAdmin
             .from('productos')
-            .select('id, nombre, precio, disponible, opciones')
+            .select('id, nombre, precio, disponible, opciones, categoria')
             .eq('restaurante_id', restaurante.id)
             .eq('disponible', true)
             .in('id', idsProductos);
@@ -2338,10 +2395,10 @@ app.post('/api/pedidos', async (req, res) => {
             const producto = productosPorId.get(String(item.id));
             const cantidad = Number(item.cantidad);
             const precio = Number(producto?.precio);
-            const nombreEnviado = limpiarDescripcionDeVariantes(String(item.nombre || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim());
+            const nombreEnviado = String(item.nombre || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
             if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 30
                 || !Number.isFinite(precio) || precio < 0
-                || !validarNombrePedidoWeb(producto,nombreEnviado)) {
+                || !validarNombrePedidoWeb(producto,nombreEnviado,productos)) {
                 return res.status(400).json({ error: 'Uno de los productos o cantidades no es válido. Actualiza la carta e inténtalo de nuevo.' });
             }
             cantidadTotal += cantidad;
