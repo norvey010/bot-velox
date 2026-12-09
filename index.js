@@ -72,7 +72,14 @@ app.get(['/velox-icon-192.png', '/velox-icon-512.png'], async (req, res) => {
         res.set('Cache-Control', 'public, max-age=86400').type('png').send(png);
     } catch (err) { res.status(500).end(); }
 });
+const versionVelox = require('crypto').createHash('sha256').update(String(process.env.RAILWAY_GIT_COMMIT_SHA || process.env.RAILWAY_DEPLOYMENT_ID || Date.now())).digest('hex').slice(0,20);
+app.get('/api/version-panel', (req,res) => res.set('Cache-Control','no-store').json({version:versionVelox}));
 app.get([...archivosPublicos], (req, res) => {
+    res.set('Cache-Control','no-cache, must-revalidate');
+    if(req.path==='/dashboard.html'){
+        const html=require('fs').readFileSync(path.join(__dirname,'dashboard.html'),'utf8');
+        return res.type('html').send(html.replace('</head>', '<meta name="velox-version" content="'+versionVelox+'"></head>'));
+    }
     res.sendFile(path.join(__dirname, req.path.slice(1)));
 });
 // Capturas de la carta real, sin IA. Solo se repiten si cambian los datos o se reinicia el proceso.
