@@ -967,6 +967,8 @@ async function descartarRevisionMenu() {
     }
   }
   olvidarBorradorMenu();
+  document.getElementById('form-importar-ia').reset();
+  actualizarResumenFotosMenu();
 
   estadoImportacion('Lectura descartada. Tu carta publicada sigue igual.');
 }
