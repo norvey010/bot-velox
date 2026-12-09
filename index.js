@@ -2388,6 +2388,8 @@ app.post('/api/pedidos', async (req, res) => {
             return res.status(400).json({ error: 'Un producto ya no está disponible. Actualiza la carta e inténtalo de nuevo.' });
         }
 
+        const {data: categoriasCarta,error: errorCategorias}=await supabaseAdmin.from('productos').select('categoria').eq('restaurante_id',restaurante.id);
+        if(errorCategorias)throw errorCategorias;
         let total = 0;
         let cantidadTotal = 0;
         const lineasPedido = [];
@@ -2398,7 +2400,7 @@ app.post('/api/pedidos', async (req, res) => {
             const nombreEnviado = String(item.nombre || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
             if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 30
                 || !Number.isFinite(precio) || precio < 0
-                || !validarNombrePedidoWeb(producto,nombreEnviado,productos)) {
+                || !validarNombrePedidoWeb(producto,nombreEnviado,categoriasCarta||[])) {
                 return res.status(400).json({ error: 'Uno de los productos o cantidades no es válido. Actualiza la carta e inténtalo de nuevo.' });
             }
             cantidadTotal += cantidad;
