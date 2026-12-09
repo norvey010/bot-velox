@@ -706,7 +706,7 @@ function agruparOpcionesParaEditar(producto) {
         if(!opcion || typeof opcion!=='object' || String(opcion.grupo||'').startsWith('__')) continue;
         const nombreGrupo=String(opcion.grupo||'');
         let grupo=grupos.find(item=>item.nombre===nombreGrupo);
-        if(!grupo) grupos.push(grupo={nombre:nombreGrupo,etiqueta:String(opcion.etiqueta||etiquetaPorDefectoGrupo(nombreGrupo)),opciones:[]});
+        if(!grupo) grupos.push(grupo={nombre:nombreGrupo,etiqueta:String(opcion.etiqueta||(Number(opcion.max_selecciones)>1?'Elige hasta '+opcion.max_selecciones+' opciones de '+nombreGrupo:etiquetaPorDefectoGrupo(nombreGrupo))),max_selecciones:Math.max(1,Math.min(20,Number(opcion.max_selecciones)||1)),opciones:[]});
         grupo.opciones.push({...opcion,nombre:String(opcion.nombre||''),descripcion:String(opcion.descripcion||'')});
     }
     return grupos;
@@ -715,7 +715,7 @@ function agruparOpcionesParaEditar(producto) {
 function opcionesEditadasEjemplo() {
     return gruposEditablesEjemplo.flatMap(grupo=>
         grupo.opciones.length
-          ? grupo.opciones.map(opcion=>({...opcion,grupo:grupo.nombre,etiqueta:grupo.etiqueta,nombre:opcion.nombre,descripcion:opcion.descripcion||''}))
+          ? grupo.opciones.map(opcion=>({...opcion,grupo:grupo.nombre,etiqueta:grupo.etiqueta,max_selecciones:Math.max(1,Math.min(grupo.opciones.length,grupo.max_selecciones||1)),nombre:opcion.nombre,descripcion:opcion.descripcion||''}))
           : [{grupo:grupo.nombre,etiqueta:grupo.etiqueta,nombre:'',descripcion:''}]
     );
 }
@@ -747,6 +747,7 @@ function renderizarEditorOpcionesEjemplo() {
         <input type="text" maxlength="120" value="${escapar(grupo.etiqueta)}" placeholder="Ej. Elige un sabor" aria-label="Texto que verá el cliente para la elección ${i+1}" oninput="editarEtiquetaGrupoEjemplo(${i},this.value)" class="min-w-0 flex-1 bg-transparent py-1 text-base font-bold text-slate-800 placeholder:text-slate-500 focus:outline-none">
         <button type="button" aria-label="Eliminar grupo ${escapar(grupo.nombre||i+1)}" title="Eliminar grupo" onclick="quitarGrupoEjemplo(${i})" class="min-h-11 min-w-11 rounded-lg text-xl text-red-700">×</button>
       </div>
+      <label class="flex items-center justify-between gap-2 text-sm">Máximo de opciones<select aria-label="Máximo de opciones" onchange="editarMaximoGrupoEjemplo(${i},this.value)" class="rounded-lg border p-2">${Array.from({length:Math.max(1,Math.min(20,grupo.opciones.length))},(_,k)=>`<option value="${k+1}" ${k+1===(grupo.max_selecciones||1)?'selected':''}>${k+1}</option>`).join('')}</select></label>
       <div class="velox-option-list max-h-[42vh] space-y-2 overflow-y-auto rounded-2xl border border-white/5 bg-black/15 p-2">
         ${grupo.opciones.map((opcion,j)=>`<label class="velox-option flex items-start gap-3 rounded-xl border border-slate-700/70 bg-[#FFF8EF] px-3.5 py-3 transition">
           <span aria-hidden="true" class="mt-0.5 h-4 w-4 shrink-0 rounded-full border-2 border-slate-400 bg-white"></span>
@@ -769,6 +770,12 @@ function renderizarEditorOpcionesEjemplo() {
     if(agregarGrupo) agregarGrupo.disabled=Boolean(ultimo && !nombreGrupoEditadoCompleto(ultimo));
 }
 
+function editarMaximoGrupoEjemplo(i,valor) {
+    const g=gruposEditablesEjemplo[i];if(!g)return;
+    g.max_selecciones=Math.max(1,Math.min(20,g.opciones.length,Number(valor)||1));
+    g.etiqueta=g.max_selecciones>1?'Elige hasta '+g.max_selecciones+' opciones de '+g.nombre:etiquetaPorDefectoGrupo(g.nombre);
+    renderizarEditorOpcionesEjemplo();sincronizarOpcionesEditadasEjemplo();
+}
 function editarEtiquetaGrupoEjemplo(i,valor) {
     if(!gruposEditablesEjemplo[i]) return;
     gruposEditablesEjemplo[i].etiqueta=valor;
@@ -792,7 +799,7 @@ function editarOpcionEjemplo(i,j,valor) {
 function agregarGrupoEjemplo() {
     const anterior=gruposEditablesEjemplo[gruposEditablesEjemplo.length-1];
     if(anterior&&!nombreGrupoEditadoCompleto(anterior)) return;
-    gruposEditablesEjemplo.push({nombre:'',opciones:[{nombre:'',descripcion:''}]});
+    gruposEditablesEjemplo.push({nombre:'',etiqueta:'',max_selecciones:1,opciones:[{nombre:'',descripcion:''}]});
     renderizarEditorOpcionesEjemplo();
     sincronizarOpcionesEditadasEjemplo();
     document.querySelector('#campos-personalizar .velox-editor-grupo:last-of-type > div > input')?.focus();
@@ -810,6 +817,7 @@ function agregarOpcionEjemplo(i) {
 function quitarOpcionEjemplo(i,j) {
     if(!gruposEditablesEjemplo[i]) return;
     gruposEditablesEjemplo[i].opciones.splice(j,1);
+    gruposEditablesEjemplo[i].max_selecciones=Math.max(1,Math.min(gruposEditablesEjemplo[i].opciones.length,gruposEditablesEjemplo[i].max_selecciones||1));
     renderizarEditorOpcionesEjemplo();
     sincronizarOpcionesEditadasEjemplo();
 }
