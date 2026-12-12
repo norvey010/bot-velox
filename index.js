@@ -2654,9 +2654,9 @@ async function ejecutarLecturaEnFondo(id, entrada, liberar) {
             const resultado = guardada || await procesarFuentesLecturaMenu(
                 entrada, () => controlador.signal.aborted, avance, controlador.signal);
             if (controlador.signal.aborted) throw errorMenu(MENSAJE_LECTURA_VENCIDA);
-            if (!guardada && entrada.crearFotos) await completarFotosEnServidor(resultado, entrada, informar, controlador.signal);
+            if (entrada.crearFotos) await completarFotosEnServidor(resultado, entrada, informar, controlador.signal);
             if (controlador.signal.aborted) throw errorMenu(MENSAJE_LECTURA_VENCIDA);
-            if (!guardada) {
+            if (!guardada || entrada.crearFotos) {
                 const { error } = await supabaseAdmin.from(TABLA_CACHE_CARTA).upsert({
                     restaurante_id: entrada.restaurante_id, huella: entrada.huella, resultado
                 });
