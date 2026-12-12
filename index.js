@@ -2604,7 +2604,7 @@ function huellaArchivosCarta(archivos) {
     const huellas = archivos.map(({buffer, mimetype}) => [
         mimetype, crypto.createHash('sha256').update(buffer).digest('hex')
     ]);
-    return crypto.createHash('sha256').update(JSON.stringify(huellas)).digest('hex');
+    return crypto.createHash('sha256').update(JSON.stringify([ 'lectura-menu-v2-categorias', process.env.OPENAI_MENU_MODEL || 'gpt-5.6-luna', huellas ])).digest('hex');
 }
 
 async function reutilizarLecturaCarta(entrada) {
