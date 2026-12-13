@@ -2606,11 +2606,11 @@ async function completarFotosEnServidor(resultado, entrada, informar, signal) {
 
 const TABLA_CACHE_CARTA = 'velox_cache_carta';
 
-function huellaArchivosCarta(archivos) {
+function huellaArchivosCarta(archivos, version = 'lectura-menu-v6-grupos-contextuales') {
     const huellas = archivos.map(({buffer, mimetype}) => [
         mimetype, crypto.createHash('sha256').update(buffer).digest('hex')
     ]);
-    return crypto.createHash('sha256').update(JSON.stringify([ 'lectura-menu-v6-grupos-contextuales', process.env.OPENAI_MENU_MODEL || 'gpt-5.6-luna', huellas ])).digest('hex');
+    return crypto.createHash('sha256').update(JSON.stringify([ version, version === 'identidad-archivos-v1' ? '' : (process.env.OPENAI_MENU_MODEL || 'gpt-5.6-luna'), huellas ])).digest('hex');
 }
 
 async function reutilizarLecturaCarta(entrada) {
@@ -2666,6 +2666,12 @@ async function ejecutarLecturaEnFondo(id, entrada, liberar) {
             if (!guardada || (entrada.crearFotos && !entrada.renovarFotos)) {
                 const { error } = await supabaseAdmin.from(TABLA_CACHE_CARTA).upsert({
                     restaurante_id: entrada.restaurante_id, huella: entrada.huella, resultado
+                });
+                if (error) throw error;
+            }
+            if (entrada.huellaIdentidad) {
+                const { error } = await supabaseAdmin.from(TABLA_CACHE_CARTA).upsert({
+                    restaurante_id: entrada.restaurante_id, huella: entrada.huellaIdentidad, resultado: { reconocido: true }
                 });
                 if (error) throw error;
             }
@@ -2731,7 +2737,7 @@ app.post('/api/importar-menu', autenticarImportacionMenu, (req, res, next) => {
         if (modoFotos && !['conservar', 'renovar'].includes(modoFotos)) return res.status(400).json({ error: 'Modo de fotografías inválido.' });
         if (!modoFotos && req.body.elegir_fotos === '1') {
             const { data, error } = await supabaseAdmin.from(TABLA_CACHE_CARTA).select('huella')
-                .eq('restaurante_id', restaurante_id).eq('huella', huella).maybeSingle();
+                .eq('restaurante_id', restaurante_id).in('huella', [huella, huellaArchivosCarta(files, 'lectura-menu-v5-clasificacion-variantes'), huellaArchivosCarta(files, 'identidad-archivos-v1')]).limit(1).maybeSingle();
             if (error) throw error;
             if (data) return res.status(409).json({ elegir_fotos: true });
         }
@@ -2743,7 +2749,7 @@ app.post('/api/importar-menu', autenticarImportacionMenu, (req, res, next) => {
         if (errorFotos) throw errorFotos;
         const entrada = { fuentesMenu, versionMenu, restaurante_id, idLectura: req.idLectura,
             fotosActuales: fotosReutilizablesMenu(productosActuales || []),
-            huella, renovarFotos: modoFotos === 'renovar',
+            huella, huellaIdentidad: huellaArchivosCarta(files, 'identidad-archivos-v1'), renovarFotos: modoFotos === 'renovar',
             crearFotos: req.body.crear_fotos !== '0', usuarioId: req.usuarioImportacion.id };
         if (!req.liberarCupoLectura) {
             const resultado = await procesarFuentesLecturaMenu(entrada, () => res.destroyed);
