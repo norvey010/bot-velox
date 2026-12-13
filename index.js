@@ -2610,7 +2610,7 @@ function huellaArchivosCarta(archivos) {
     const huellas = archivos.map(({buffer, mimetype}) => [
         mimetype, crypto.createHash('sha256').update(buffer).digest('hex')
     ]);
-    return crypto.createHash('sha256').update(JSON.stringify([ 'lectura-menu-v2-categorias', process.env.OPENAI_MENU_MODEL || 'gpt-5.6-luna', huellas ])).digest('hex');
+    return crypto.createHash('sha256').update(JSON.stringify([ 'lectura-menu-v3-clasificacion-semantica', process.env.OPENAI_MENU_MODEL || 'gpt-5.6-luna', huellas ])).digest('hex');
 }
 
 async function reutilizarLecturaCarta(entrada) {
@@ -2793,7 +2793,7 @@ REGLAS OBLIGATORIAS:
 - Copia cada nombre y toda descripción/ingrediente legible completa, en el mismo orden. No omitas ingredientes aunque parezcan obvios (incluidos chorizo y tocineta); no acortes palabras ("plancha" no es "planch"), no resumas y no uses puntos suspensivos.
 - Incluye todos los productos, tamaños, porciones, combos, ingredientes y precios visibles. No inventes datos ni deduzcas ingredientes. Si un dato no es legible, usa cadena vacía para texto o 0 para precio; nunca lo adivines.
 - El precio debe ser el valor numérico impreso, sin símbolo de moneda ni separadores de miles. No conviertas ni multipliques el precio.
-- Devuelve también "es_combo" y "familia_combo". Los combos se guardan directamente en la categoría del plato principal; no crees una categoría "Combos". "familia_combo" debe identificar el plato principal con el mayor detalle que la carta permita (por ejemplo, "Arroz chino", "Arroz paisa", "Arroz ranchero", "Arroz mexicano", "Hamburguesa", "Perro", "Pollo a la Broaster", "Lasaña" o "Pizza"), no cualquier acompañamiento o ingrediente mencionado después. Respeta el orden de la descripción: "arroz chino, 1/2 pollo, papa y gaseosa" pertenece a "Arroz chino"; "1/2 pollo, arroz chino y gaseosa" pertenece a "Pollo a la Broaster". Si el nombre identifica el plato principal, prioriza el nombre; si es genérico ("Promoción 1", "Combo 2"), identifica el primer plato principal de la descripción e ignora acompañamientos y bebidas. Usa una categoría específica para cada tipo de plato diferente; utiliza una categoría general como "Arroces" solo si no se puede identificar el tipo. Si no se identifica con claridad, usa "Otros". No conviertas el combo en un producto normal ni inventes una familia.
+- Devuelve también "es_combo" y "familia_combo". Los combos se guardan directamente en la categoría del plato principal; no crees una categoría "Combos". "familia_combo" debe identificar el plato principal con el mayor detalle que la carta permita (por ejemplo, "Arroz chino", "Arroz paisa", "Arroz ranchero", "Arroz mexicano", "Hamburguesa", "Perro", "Pollo a la Broaster", "Lasaña" o "Pizza"), no cualquier acompañamiento o ingrediente mencionado después. Respeta el orden de la descripción: "arroz chino, 1/2 pollo, papa y gaseosa" pertenece a "Arroz chino"; "1/2 pollo, arroz chino y gaseosa" pertenece a "Pollo a la Broaster". Si el nombre identifica el plato principal, prioriza el nombre; si es genérico ("Promoción 1", "Combo 2"), identifica el primer plato principal de la descripción e ignora acompañamientos y bebidas. Usa una categoría específica para cada tipo de plato diferente; utiliza una categoría general como "Arroces" solo si no se puede identificar el tipo. Si no se identifica con claridad, usa "Otros". No conviertas el combo en un producto normal ni inventes una familia. Los ejemplos no son un catálogo cerrado: interpreta cualquier gastronomía, idioma o plato por su contexto. Si existe una sección específica para el plato principal, conserva su encabezado literal; si no, infiere una familia semántica específica. No clasifiques por coincidencias aisladas de palabras.
 - Cada tamaño/presentación con precio debe quedar como producto visible independiente, con ese precio. Asigna a cada tamaño un mismo "familia" únicamente cuando la carta confirme que pertenece al mismo producto base (por ejemplo, Personal, Mediana y Familiar bajo Pizzas usan familia "Pizzas"). Para una opción listada junto a un producto, inclúyela en sus "opciones". Si la carta pone el catálogo de sabores/variantes en otra parte, devuélvelo una sola vez en el arreglo raíz "variantes" con esa misma familia y el encabezado correspondiente en "categoria" (por ejemplo, cada sabor de pizza con familia y categoria "Pizzas"); no lo conviertas en productos vendibles ni repitas la lista por cada tamaño. No cruces familias distintas ni adivines asociaciones. Si la relación no es clara, deja familia vacía y no vincules.
 - Separa la descripción literal de las decisiones del pedido. Extrae en "opciones" toda elección clara de una alternativa, aunque esté dentro de la descripción y no diga "elige". "o", "ó", "a elección" y "a escoger" pueden separar alternativas. El signo "+" o "y" suele indicar algo incluido, no una elección. Conserva la descripción intacta.
 - Ejemplo: "¼ de pollo ó costilla churrasco ó mojarra + 2 gaseosas 250ml" tiene tres opciones del grupo "Proteína": "¼ de pollo", "costilla churrasco", "mojarra". Las gaseosas están incluidas y no generan opciones. Conserva las cantidades impresas en cada alternativa; no copies la cantidad de una alternativa a otra.
@@ -2959,42 +2959,10 @@ REGLAS OBLIGATORIAS:
         }
 
         const parecePresentacionPorTamano = nombre => /\b(?:personal|individual|pequeñ[ao]|chic[ao]|mediana?|grande|familiar|junior|mini|porción|porcion|media|entera|\d{2,3}\s*cm)\b/i.test(String(nombre || ""));
-        const detectarFamiliaPrincipal = texto => {
-            const textoNormalizado = String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es");
-            const arrozEspecifico = textoNormalizado.match(/\barroz\s+((?:(?:con|de)\s+)?[a-z]+(?:\s+(?!con\b|de\b|y\b)[a-z]+)?)/);
-            
-
-            const normalizado = normalizarFamilia(texto);
-            const familias = [
-                [/\b(?:arroces|arroce|arroz)\b/, arrozEspecifico ? `Arroz ${arrozEspecifico[1].trim()}` : "Arroces"],
-                [/\b(?:perros?|hot\s?dog)\b/, "Perros"],
-                [/\b(?:hamburguesas?|burgers?)\b/, "Hamburguesas"],
-                [/\bpizzas?\b/, "Pizzas"],
-                [/\b(?:lasagna|lasana)\b/, "Lasaña"],
-                [/\barepas?\b/, "Arepas"],
-                [/\bsalchipapas?\b/, "Salchipapas"],
-                [/\b(?:sandwiches?|emparedados?)\b/, "Sándwiches"],
-                [/\b(?:tacos?|burritos?)\b/, "Mexicanos"],
-                [/\b(?:pollo|broaster|alita|nugget)\b/, "Pollo a la Broaster"],
-                [/\b(?:pescado|marisco|mojarra|tilapia|trucha|bagre|pargo)\b/, "Pescados y mariscos"]
-            ];
-            return familias
-                .map(([patron, nombre], prioridad) => {
-                    const coincidencia = patron.exec(normalizado);
-                    return coincidencia ? { nombre, indice: coincidencia.index, prioridad } : null;
-                })
-                .filter(Boolean)
-                .sort((a, b) => a.indice - b.indice || a.prioridad - b.prioridad)[0]?.nombre || "";
-        };
         const inferirFamiliaCombo = producto => {
-            const familiaPorNombre = detectarFamiliaPrincipal(producto.nombre);
-            if (familiaPorNombre) return familiaPorNombre;
-            const primerComponente = String(producto.descripcion || "").split(/[,;+]/, 1)[0];
-            const familiaPorInicioDescripcion = detectarFamiliaPrincipal(primerComponente);
-            if (familiaPorInicioDescripcion) return familiaPorInicioDescripcion;
-            const familiaDeclarada = String(producto.familia_combo || "").trim();
-            if (familiaDeclarada && normalizarFamilia(familiaDeclarada) !== "otro") return familiaDeclarada;
-            return detectarFamiliaPrincipal(producto.descripcion) || "Otros";
+            const declarada = String(producto.familia_combo || "").trim();
+            const categoria = String(producto.categoria || "").trim();
+            return declarada || (categoria && !/^combos?$/i.test(categoria) ? categoria : "Otros");
         };
         const esProductoCombo = producto => producto.es_combo === true
             || /\bcombos?\b/i.test(String(producto.categoria || ""))
