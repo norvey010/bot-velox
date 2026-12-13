@@ -2660,9 +2660,10 @@ async function ejecutarLecturaEnFondo(id, entrada, liberar) {
             const resultado = guardada || await procesarFuentesLecturaMenu(
                 entrada, () => controlador.signal.aborted, avance, controlador.signal);
             if (controlador.signal.aborted) throw errorMenu(MENSAJE_LECTURA_VENCIDA);
+            if (entrada.renovarFotos) resultado.productos = resultado.productos.map(producto => ({ ...producto, imagen_url: '' }));
             if (entrada.crearFotos) await completarFotosEnServidor(resultado, entrada, informar, controlador.signal);
             if (controlador.signal.aborted) throw errorMenu(MENSAJE_LECTURA_VENCIDA);
-            if (!guardada || entrada.crearFotos) {
+            if (!guardada || (entrada.crearFotos && !entrada.renovarFotos)) {
                 const { error } = await supabaseAdmin.from(TABLA_CACHE_CARTA).upsert({
                     restaurante_id: entrada.restaurante_id, huella: entrada.huella, resultado
                 });
@@ -2725,6 +2726,15 @@ app.post('/api/importar-menu', autenticarImportacionMenu, (req, res, next) => {
             return res.status(403).json({ error: 'No tienes permiso para modificar el menú de este restaurante.' });
         }
 
+        const huella = huellaArchivosCarta(files);
+        const modoFotos = req.body.modo_fotos;
+        if (modoFotos && !['conservar', 'renovar'].includes(modoFotos)) return res.status(400).json({ error: 'Modo de fotografías inválido.' });
+        if (!modoFotos && req.body.elegir_fotos === '1') {
+            const { data, error } = await supabaseAdmin.from(TABLA_CACHE_CARTA).select('huella')
+                .eq('restaurante_id', restaurante_id).eq('huella', huella).maybeSingle();
+            if (error) throw error;
+            if (data) return res.status(409).json({ elegir_fotos: true });
+        }
         const fuentesMenu = await prepararFuentesMenu(files);
         const { data: versionMenu, error: errorVersion } = await req.supabaseUsuario.rpc('velox_menu_version', { p_restaurante: restaurante_id });
         if (errorVersion) throw errorVersion;
@@ -2733,7 +2743,7 @@ app.post('/api/importar-menu', autenticarImportacionMenu, (req, res, next) => {
         if (errorFotos) throw errorFotos;
         const entrada = { fuentesMenu, versionMenu, restaurante_id, idLectura: req.idLectura,
             fotosActuales: fotosReutilizablesMenu(productosActuales || []),
-            huella: huellaArchivosCarta(files),
+            huella, renovarFotos: modoFotos === 'renovar',
             crearFotos: req.body.crear_fotos !== '0', usuarioId: req.usuarioImportacion.id };
         if (!req.liberarCupoLectura) {
             const resultado = await procesarFuentesLecturaMenu(entrada, () => res.destroyed);
