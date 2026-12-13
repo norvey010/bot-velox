@@ -2610,7 +2610,7 @@ function huellaArchivosCarta(archivos) {
     const huellas = archivos.map(({buffer, mimetype}) => [
         mimetype, crypto.createHash('sha256').update(buffer).digest('hex')
     ]);
-    return crypto.createHash('sha256').update(JSON.stringify([ 'lectura-menu-v4-clasificacion-semantica', process.env.OPENAI_MENU_MODEL || 'gpt-5.6-luna', huellas ])).digest('hex');
+    return crypto.createHash('sha256').update(JSON.stringify([ 'lectura-menu-v5-clasificacion-variantes', process.env.OPENAI_MENU_MODEL || 'gpt-5.6-luna', huellas ])).digest('hex');
 }
 
 async function reutilizarLecturaCarta(entrada) {
@@ -2794,6 +2794,8 @@ REGLAS OBLIGATORIAS:
 - Incluye todos los productos, tamaños, porciones, combos, ingredientes y precios visibles. No inventes datos ni deduzcas ingredientes. Si un dato no es legible, usa cadena vacía para texto o 0 para precio; nunca lo adivines.
 - El precio debe ser el valor numérico impreso, sin símbolo de moneda ni separadores de miles. No conviertas ni multipliques el precio.
 - Devuelve también "es_combo" y "familia_combo". Los combos se guardan directamente en la categoría del plato principal; no crees una categoría "Combos". "familia_combo" debe identificar el plato principal con el mayor detalle que la carta permita (por ejemplo, "Arroz chino", "Arroz paisa", "Arroz ranchero", "Arroz mexicano", "Hamburguesa", "Perro", "Pollo a la Broaster", "Lasaña" o "Pizza"), no cualquier acompañamiento o ingrediente mencionado después. Respeta el orden de la descripción: "arroz chino, 1/2 pollo, papa y gaseosa" pertenece a "Arroz chino"; "1/2 pollo, arroz chino y gaseosa" pertenece a "Pollo a la Broaster". Si el nombre identifica el plato principal, prioriza el nombre; si es genérico ("Promoción 1", "Combo 2"), identifica el primer plato principal de la descripción e ignora acompañamientos y bebidas. Usa una categoría específica para cada tipo de plato diferente; utiliza una categoría general como "Arroces" solo si no se puede identificar el tipo. Si no se identifica con claridad, usa "Otros". No conviertas el combo en un producto normal ni inventes una familia. Los ejemplos no son un catálogo cerrado: interpreta cualquier gastronomía, idioma o plato por su contexto. Si existe una sección específica para el plato principal, conserva su encabezado literal; si no, infiere una familia semántica específica. No clasifiques por coincidencias aisladas de palabras.
+- CONTROL FINAL OBLIGATORIO POR PRODUCTO: distingue un paquete de platos de un plato individual con ingredientes; un encabezado mixto que menciona combos no convierte sus productos en combos. Para nombres genéricos, recorre los componentes en orden y selecciona el primer plato principal, incluso si aparece como fracción, cantidad o porción. No sustituyas ese primer plato por otro posterior más conocido. Verifica que familia_combo corresponda a ese componente y no a la categoría de otro producto. Para alternativas entre platos principales conserva todas las alternativas como opciones, sin perder cantidades.
+- CONTROL DE VARIANTES: enumera mentalmente cada decisión independiente y contrasta sus alternativas, alcance, precio y límite con el texto antes de devolver JSON. Si falta una lista explícita de alternativas, marca revision_opciones=true aunque otras decisiones estén completas. No inventes opciones. No confundas ingredientes incluidos con elecciones.
 - Cada tamaño/presentación con precio debe quedar como producto visible independiente, con ese precio. Asigna a cada tamaño un mismo "familia" únicamente cuando la carta confirme que pertenece al mismo producto base (por ejemplo, Personal, Mediana y Familiar bajo Pizzas usan familia "Pizzas"). Para una opción listada junto a un producto, inclúyela en sus "opciones". Si la carta pone el catálogo de sabores/variantes en otra parte, devuélvelo una sola vez en el arreglo raíz "variantes" con esa misma familia y el encabezado correspondiente en "categoria" (por ejemplo, cada sabor de pizza con familia y categoria "Pizzas"); no lo conviertas en productos vendibles ni repitas la lista por cada tamaño. No cruces familias distintas ni adivines asociaciones. Si la relación no es clara, deja familia vacía y no vincules.
 - Separa la descripción literal de las decisiones del pedido. Extrae en "opciones" toda elección clara de una alternativa, aunque esté dentro de la descripción y no diga "elige". "o", "ó", "a elección" y "a escoger" pueden separar alternativas. El signo "+" o "y" suele indicar algo incluido, no una elección. Conserva la descripción intacta.
 - Ejemplo: "¼ de pollo ó costilla churrasco ó mojarra + 2 gaseosas 250ml" tiene tres opciones del grupo "Proteína": "¼ de pollo", "costilla churrasco", "mojarra". Las gaseosas están incluidas y no generan opciones. Conserva las cantidades impresas en cada alternativa; no copies la cantidad de una alternativa a otra.
@@ -2965,9 +2967,10 @@ REGLAS OBLIGATORIAS:
             const especifica = valor => valor && !/^(?:combos?|otros?|sin categor[ií]a)$/i.test(valor);
             return especifica(declarada) ? declarada : especifica(categoria) ? categoria : "Otros";
         };
-        const esProductoCombo = producto => producto.es_combo === true
-            || /\bcombos?\b/i.test(String(producto.categoria || ""))
-            || /\bcombo\b/i.test(String(producto.nombre || ""));
+        const esProductoCombo = producto => {
+            if (typeof producto.es_combo === "boolean") return producto.es_combo;
+            return /^(?:combo|promoci[oó]n|men[uú] combinado)(?:\s|$)/i.test(String(producto.nombre || "").trim());
+        };
 
         const productosParaSupabase = todosLosProductos.map(p => {
             const opcionesDirectas = Array.isArray(p.opciones) ? p.opciones : [];
