@@ -439,8 +439,8 @@ function renderizarProductos(listaProds, mensajeVacio = 'Aún no hay productos e
             if (producto.disponible === false && !window.VELOX_EDICION_BORRADOR) {
                 accionHtml = '<span class="w-fit rounded-full bg-amber-950/50 px-3 py-1 text-xs font-semibold text-amber-300">Agotado</span>';
             } else {
-                const { selectores } = obtenerPersonalizacionProducto(producto);
-                const textoBoton = window.VELOX_EDITAR_PERSONALIZACION && selectores.length ? 'Editar opciones' : selectores.length ? textoBotonPersonalizacion(selectores) : '+ Agregar';
+                const { selectores, preferencias } = obtenerPersonalizacionProducto(producto);
+                const textoBoton = window.VELOX_EDITAR_PERSONALIZACION && selectores.length ? 'Editar opciones' : selectores.length ? textoBotonPersonalizacion(selectores) : preferencias.length ? 'Personalizar' : '+ Agregar';
                 const contenidoBoton = window.VELOX_EDITAR_PERSONALIZACION && selectores.length
                     ? `<span class="velox-opciones-accion-con-icono"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg><span>Editar opciones</span></span>`
                     : textoBoton;
@@ -661,6 +661,23 @@ function opcionesValidasProducto(producto) {
     return [...unicas.values()];
 }
 
+function preferenciasAbiertasProducto(producto, selectores) {
+    const normalizar = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+    const grupos = selectores.map(x=>normalizar(x.grupo));
+    const preferencias = [];
+    const texto = String(producto.descripcion || '');
+    for (const parte of texto.split(/[+,;\n]/)) {
+        const m = parte.trim().match(/^(?:\d+\s+)?([\p{L}][\p{L}\s-]{0,45}?)\s+a\s+(?:elecci[oó]n|elegir|escoger)\s*[.!]?$/iu);
+        if (!m) continue;
+        const nombre = m[1].trim();
+        const clave = normalizar(nombre);
+        const bebida = /^(?:gaseosas?|bebidas?|refrescos?|jugos?)$/.test(clave);
+        if (grupos.some(g=>g===clave || (bebida && /^(?:gaseosas?|bebidas?|refrescos?|jugos?)$/.test(g)))) continue;
+        if (!preferencias.some(p=>normalizar(p)===clave)) preferencias.push(nombre);
+    }
+    return preferencias;
+}
+
 function obtenerPersonalizacionProducto(producto) {
     const opcionesProducto = opcionesValidasProducto(producto);
     const grupos = new Map();
@@ -676,7 +693,7 @@ function obtenerPersonalizacionProducto(producto) {
         opciones
     }));
 
-    return { selectores };
+    return { selectores, preferencias: preferenciasAbiertasProducto(producto, selectores) };
 }
 
 function textoBotonPersonalizacion(selectores) {
@@ -868,14 +885,14 @@ function iniciarPersonalizacion(id) {
     document.getElementById('etiqueta-personalizar').textContent='Personaliza tu pedido';
     document.getElementById('titulo-personalizar').textContent='Elige cómo lo quieres';
     const personalizacion = obtenerPersonalizacionProducto(producto);
-    const requiereEleccion = personalizacion.selectores.length > 0;
+    const requiereEleccion = personalizacion.selectores.length > 0 || personalizacion.preferencias.length > 0;
 
     if (!requiereEleccion) {
         agregarAlCarrito(producto.id, producto.nombre, producto.precio);
         return;
     }
 
-    productoPersonalizacionActual = { producto, selectores: personalizacion.selectores };
+    productoPersonalizacionActual = { producto, selectores: personalizacion.selectores, preferencias: personalizacion.preferencias };
     document.getElementById('nombre-personalizar').textContent = producto.nombre;
     const campos = document.getElementById('campos-personalizar');
     const html = personalizacion.selectores.map((selector, index) => {
@@ -891,7 +908,7 @@ function iniciarPersonalizacion(id) {
         `).join('');
         return `<section aria-labelledby="${idCampo}-label"><h4 id="${idCampo}-label" class="mb-2.5 flex items-center gap-2 text-sm font-bold text-slate-200"><span class="h-5 w-1 rounded-full bg-red-400"></span>${escaparHtml(selector.max_selecciones > 1 ? `Elige hasta ${selector.max_selecciones} opciones de ${selector.grupo}` : selector.etiqueta)}</h4><div class="velox-option-list max-h-[42vh] space-y-2 overflow-y-auto rounded-2xl border border-white/5 bg-black/15 p-2">${opcionesHtml}</div></section>`;
     }).join('');
-    campos.innerHTML = `<p class="mb-4 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs leading-relaxed text-slate-300">Elige las opciones de cada grupo y luego agrega el producto al pedido.</p>${html}`;
+    campos.innerHTML = `<p class="mb-4 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs leading-relaxed text-slate-300">Elige las opciones de cada grupo y luego agrega el producto al pedido.</p>${html}${personalizacion.preferencias.map((nombre,i)=>`<section class="mt-4 rounded-xl border border-[#D7C2AD] bg-[#FFF8EF] p-3"><label for="preferencia-${i}" class="block text-sm font-bold text-[#2B211B]">Preferencia de ${escaparHtml(nombre)} (opcional)</label><input id="preferencia-${i}" data-preferencia-index="${i}" maxlength="100" class="mt-2 w-full rounded-xl border border-[#D7C2AD] bg-white px-3 py-2.5 text-sm text-[#2B211B]" placeholder="Escribe tu preferencia"><p class="mt-2 text-xs text-[#765746]">Sujeta a disponibilidad del restaurante.</p></section>`).join("")}`;
 
     const modal = document.getElementById('modal-personalizar');
     modal.classList.remove('hidden');
@@ -916,7 +933,7 @@ function confirmarPersonalizacion(event) {
     }
     if(modoEjemploProducto) { cerrarModalPersonalizar(); return; }
 
-    const { producto, selectores } = productoPersonalizacionActual;
+    const { producto, selectores, preferencias = [] } = productoPersonalizacionActual;
     const marcadas = Array.from(document.querySelectorAll('#campos-personalizar input[data-selector-index]:checked'));
     for (const [i, selector] of selectores.entries()) {
         const cantidad = marcadas.filter(input => Number(input.dataset.selectorIndex) === i).length;
@@ -930,9 +947,10 @@ function confirmarPersonalizacion(event) {
     }).filter(Boolean);
 
     const nombreCompleto = `${producto.nombre}${selecciones.length ? ` (${selecciones.join(' · ')})` : ''}`;
-    const item = cart.find(i => i.id === producto.id && i.nombre === nombreCompleto);
+    const preferencia = preferencias.map((nombre,i)=>{const valor=document.getElementById('preferencia-'+i)?.value.trim();return valor ? nombre+': '+valor.replace(/[\r\n]+/g,' ') : '';}).filter(Boolean).join(' · ');
+    const item = cart.find(i => i.id === producto.id && i.nombre === nombreCompleto && (i.preferencia || '') === preferencia);
     if (item) item.cantidad++;
-    else cart.push({ id: producto.id, nombre: nombreCompleto, precio: Number(producto.precio), cantidad: 1 });
+    else cart.push({ id: producto.id, nombre: nombreCompleto, precio: Number(producto.precio), cantidad: 1, preferencia });
 
     actualizarBarraCarrito();
     cerrarModalPersonalizar();
@@ -1101,7 +1119,7 @@ function eliminarItemCarrito(index) {
 
         var direccion = document.getElementById('input-direccion').value.trim();
         var metodoPago = document.getElementById('select-pago').value;
-        var notas = document.getElementById('input-notas').value.trim();
+        var notas = [document.getElementById('input-notas').value.trim(), ...cart.filter(i=>i.preferencia).map(i=>`${i.cantidad} x ${i.nombre}: preferencia sujeta a disponibilidad: ${i.preferencia}`)].filter(Boolean).join('\n');
         if (cart.length === 0) return;
 
         if (!window.RESTAURANTE_ACTUAL || !window.RESTAURANTE_ACTUAL.id) {
