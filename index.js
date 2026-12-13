@@ -2592,7 +2592,13 @@ async function completarFotosEnServidor(resultado, entrada, informar, signal) {
             producto.imagen_url = bucket.getPublicUrl(ruta).data.publicUrl;
             fallosSeguidos = 0;
         } catch (error) {
-            console.error('Foto automática del menú pendiente:', error.status || error.code || error.name);
+            console.error('Foto automática del menú pendiente:', JSON.stringify({
+                status: error.status || null,
+                code: error.code || error.error?.code || null,
+                type: error.type || error.error?.type || null,
+                request_id: error.request_id || null,
+                retry_after: error.headers?.get?.('retry-after') || error.headers?.['retry-after'] || null
+            }));
             if ([401, 403, 429].includes(error.status) || ++fallosSeguidos >= 3) break;
         }
     }
