@@ -2610,7 +2610,7 @@ function huellaArchivosCarta(archivos) {
     const huellas = archivos.map(({buffer, mimetype}) => [
         mimetype, crypto.createHash('sha256').update(buffer).digest('hex')
     ]);
-    return crypto.createHash('sha256').update(JSON.stringify([ 'lectura-menu-v3-clasificacion-semantica', process.env.OPENAI_MENU_MODEL || 'gpt-5.6-luna', huellas ])).digest('hex');
+    return crypto.createHash('sha256').update(JSON.stringify([ 'lectura-menu-v4-clasificacion-semantica', process.env.OPENAI_MENU_MODEL || 'gpt-5.6-luna', huellas ])).digest('hex');
 }
 
 async function reutilizarLecturaCarta(entrada) {
@@ -2962,7 +2962,8 @@ REGLAS OBLIGATORIAS:
         const inferirFamiliaCombo = producto => {
             const declarada = String(producto.familia_combo || "").trim();
             const categoria = String(producto.categoria || "").trim();
-            return declarada || (categoria && !/^combos?$/i.test(categoria) ? categoria : "Otros");
+            const especifica = valor => valor && !/^(?:combos?|otros?|sin categor[ií]a)$/i.test(valor);
+            return especifica(declarada) ? declarada : especifica(categoria) ? categoria : "Otros";
         };
         const esProductoCombo = producto => producto.es_combo === true
             || /\bcombos?\b/i.test(String(producto.categoria || ""))
