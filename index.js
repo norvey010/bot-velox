@@ -1785,7 +1785,7 @@ function validarYCalcularItemsPedido(textoItems, productosMenu) {
         }
 
         const opcionesDisponibles = (Array.isArray(producto.opciones) ? producto.opciones : [])
-            .filter(opcion => opcion && opcion.grupo && opcion.nombre && opcion.grupo !== '__velox_combo_family__');
+            .filter(opcion => opcion && opcion.grupo && opcion.nombre && !['__velox_combo_family__','__velox_preferencia_semantica__'].includes(opcion.grupo));
         const gruposRequeridos = [...new Set(opcionesDisponibles.map(opcion => normalizarTextoPedido(opcion.grupo)))];
         const selecciones = [];
         for (const segmento of segmentos) {
@@ -2002,7 +2002,7 @@ app.post('/webhook', async (req, res) => {
                     precio: Number(producto.precio),
                     descripcion: producto.descripcion || '',
                     opciones: (Array.isArray(producto.opciones) ? producto.opciones : [])
-                        .filter(opcion => opcion?.grupo && opcion?.nombre && opcion.grupo !== '__velox_combo_family__')
+                        .filter(opcion => opcion?.grupo && opcion?.nombre && !['__velox_combo_family__','__velox_preferencia_semantica__'].includes(opcion.grupo))
                         .map(opcion => ({ grupo: opcion.grupo, nombre: opcion.nombre, descripcion: opcion.descripcion || '', max_selecciones: opcion.max_selecciones || 1 }))
                 }));
 
@@ -2252,7 +2252,7 @@ function obtenerOpcionesProducto(producto) {
         return null;
     };
     if (Array.isArray(producto.opciones)) return producto.opciones
-        .filter(opcion => !(opcion && typeof opcion === 'object' && opcion.grupo === '__velox_combo_family__'))
+        .filter(opcion => !(opcion && typeof opcion === 'object' && ['__velox_combo_family__','__velox_preferencia_semantica__'].includes(opcion.grupo)))
         .map(normalizarOpcion).filter(opcion => opcion && opcion.nombre);
     if (typeof producto.opciones === 'string') {
         try {
@@ -2606,7 +2606,7 @@ async function completarFotosEnServidor(resultado, entrada, informar, signal) {
 
 const TABLA_CACHE_CARTA = 'velox_cache_carta';
 
-function huellaArchivosCarta(archivos, version = 'lectura-menu-v6-grupos-contextuales') {
+function huellaArchivosCarta(archivos, version = 'lectura-menu-v7-preferencias-semanticas') {
     const huellas = archivos.map(({buffer, mimetype}) => [
         mimetype, crypto.createHash('sha256').update(buffer).digest('hex')
     ]);
@@ -2737,7 +2737,7 @@ app.post('/api/importar-menu', autenticarImportacionMenu, (req, res, next) => {
         if (modoFotos && !['conservar', 'renovar'].includes(modoFotos)) return res.status(400).json({ error: 'Modo de fotografías inválido.' });
         if (!modoFotos && req.body.elegir_fotos === '1') {
             const { data, error } = await supabaseAdmin.from(TABLA_CACHE_CARTA).select('huella')
-                .eq('restaurante_id', restaurante_id).in('huella', [huella, huellaArchivosCarta(files, 'lectura-menu-v5-clasificacion-variantes'), huellaArchivosCarta(files, 'identidad-archivos-v1')]).limit(1).maybeSingle();
+                .eq('restaurante_id', restaurante_id).in('huella', [huella, huellaArchivosCarta(files, 'lectura-menu-v6-grupos-contextuales'), huellaArchivosCarta(files, 'lectura-menu-v5-clasificacion-variantes'), huellaArchivosCarta(files, 'identidad-archivos-v1')]).limit(1).maybeSingle();
             if (error) throw error;
             if (data) return res.status(409).json({ elegir_fotos: true });
         }
@@ -2814,7 +2814,7 @@ REGLAS OBLIGATORIAS:
 - El precio debe ser el valor numérico impreso, sin símbolo de moneda ni separadores de miles. No conviertas ni multipliques el precio.
 - Devuelve también "es_combo" y "familia_combo". Los combos se guardan directamente en la categoría del plato principal; no crees una categoría "Combos". "familia_combo" debe identificar el plato principal con el mayor detalle que la carta permita (por ejemplo, "Arroz chino", "Arroz paisa", "Arroz ranchero", "Arroz mexicano", "Hamburguesa", "Perro", "Pollo a la Broaster", "Lasaña" o "Pizza"), no cualquier acompañamiento o ingrediente mencionado después. Respeta el orden de la descripción: "arroz chino, 1/2 pollo, papa y gaseosa" pertenece a "Arroz chino"; "1/2 pollo, arroz chino y gaseosa" pertenece a "Pollo a la Broaster". Si el nombre identifica el plato principal, prioriza el nombre; si es genérico ("Promoción 1", "Combo 2"), identifica el primer plato principal de la descripción e ignora acompañamientos y bebidas. Usa una categoría específica para cada tipo de plato diferente; utiliza una categoría general como "Arroces" solo si no se puede identificar el tipo. Si no se identifica con claridad, usa "Otros". No conviertas el combo en un producto normal ni inventes una familia. Los ejemplos no son un catálogo cerrado: interpreta cualquier gastronomía, idioma o plato por su contexto. Si existe una sección específica para el plato principal, conserva su encabezado literal; si no, infiere una familia semántica específica. No clasifiques por coincidencias aisladas de palabras.
 - CONTROL FINAL OBLIGATORIO POR PRODUCTO: distingue un paquete de platos de un plato individual con ingredientes; un encabezado mixto que menciona combos no convierte sus productos en combos. Para nombres genéricos, recorre los componentes en orden y selecciona el primer plato principal, incluso si aparece como fracción, cantidad o porción. No sustituyas ese primer plato por otro posterior más conocido. Verifica que familia_combo corresponda a ese componente y no a la categoría de otro producto. Para alternativas entre platos principales conserva todas las alternativas como opciones, sin perder cantidades.
-- CONTROL DE VARIANTES: enumera mentalmente cada decisión independiente y contrasta sus alternativas, alcance, precio y límite con el texto antes de devolver JSON. Si falta una lista explícita de alternativas, marca revision_opciones=true aunque otras decisiones estén completas. No inventes opciones. No confundas ingredientes incluidos con elecciones.
+- CONTROL DE VARIANTES: enumera mentalmente cada decisión independiente y contrasta sus alternativas, alcance, precio y límite con el texto antes de devolver JSON. Si falta una lista explícita de alternativas, marca revision_opciones=true aunque otras decisiones estén completas. No inventes opciones. No confundas ingredientes incluidos con elecciones. Identifica semánticamente preferencias_secundarias: componentes incluidos cuya variedad no está definida y normalmente puede personalizarse, o elecciones explícitas sin alternativas verificables. Para cada uno devuelve nombre genérico y detalle literal con cantidad y medida. No incluyas ingredientes fijos, marcas definidas ni componentes ya resueltos mediante opciones o referencias_catalogo. No limites la detección a bebidas ni a una gastronomía. No prometas disponibilidad.
 - Cada tamaño/presentación con precio debe quedar como producto visible independiente, con ese precio. Asigna a cada tamaño un mismo "familia" únicamente cuando la carta confirme que pertenece al mismo producto base (por ejemplo, Personal, Mediana y Familiar bajo Pizzas usan familia "Pizzas"). Para una opción listada junto a un producto, inclúyela en sus "opciones". Si la carta pone el catálogo de sabores/variantes en otra parte, devuélvelo una sola vez en el arreglo raíz "variantes" con esa misma familia y el encabezado correspondiente en "categoria" (por ejemplo, cada sabor de pizza con familia y categoria "Pizzas"); no lo conviertas en productos vendibles ni repitas la lista por cada tamaño. No cruces familias distintas ni adivines asociaciones. Si la relación no es clara, deja familia vacía y no vincules.
 - Separa la descripción literal de las decisiones del pedido. Extrae en "opciones" toda elección clara de una alternativa, aunque esté dentro de la descripción y no diga "elige". "o", "ó", "a elección" y "a escoger" pueden separar alternativas. El signo "+" o "y" suele indicar algo incluido, no una elección. Conserva la descripción intacta.
 - Ejemplo: "¼ de pollo ó costilla churrasco ó mojarra + 2 gaseosas 250ml" tiene tres opciones del grupo "Proteína": "¼ de pollo", "costilla churrasco", "mojarra". Las gaseosas están incluidas y no generan opciones. Conserva las cantidades impresas en cada alternativa; no copies la cantidad de una alternativa a otra.
@@ -2878,6 +2878,7 @@ REGLAS OBLIGATORIAS:
                                         precio: { type: "number" },
                                         descripcion: { type: "string" },
                                         revision_opciones: { type: "boolean" },
+                                        preferencias_secundarias: { type: "array", items: { type: "object", additionalProperties: false, properties: { nombre: { type: "string" }, detalle: { type: "string" } }, required: ["nombre", "detalle"] } },
                                         referencias_catalogo: { type: "array", items: { type: "object", additionalProperties: false, properties: { grupo: { type: "string" }, familia: { type: "string" }, max_selecciones: { type: "integer" } }, required: ["grupo", "familia", "max_selecciones"] } },
                                         opciones: {
                                             type: "array",
@@ -2894,7 +2895,7 @@ REGLAS OBLIGATORIAS:
                                             }
                                         }
                                     },
-                                    required: ["categoria", "familia", "es_combo", "familia_combo", "nombre", "precio", "descripcion", "revision_opciones", "opciones", "referencias_catalogo"]
+                                    required: ["categoria", "familia", "es_combo", "familia_combo", "nombre", "precio", "descripcion", "revision_opciones", "opciones", "referencias_catalogo", "preferencias_secundarias"]
                                 }
                             },
                             variantes: {
@@ -3013,7 +3014,7 @@ REGLAS OBLIGATORIAS:
             const familiaCombo = combo ? inferirFamiliaCombo(p) : "";
             const marcadorFamiliaCombo = combo ? [{ grupo: "__velox_combo_family__", nombre: familiaCombo, descripcion: "" }] : [];
             const referencias = resolverReferenciasCatalogo(p.referencias_catalogo, variantesPorFamilia, normalizarFamilia);
-            const opciones = [...opcionesDirectas, ...opcionesFamilia, ...referencias.opciones, ...marcadorFamiliaCombo]
+            const opciones = [...opcionesDirectas, ...opcionesFamilia, ...referencias.opciones, ...marcadorFamiliaCombo, {grupo:"__velox_preferencia_semantica__",nombre:"__evaluado__",descripcion:""}, ...(p.preferencias_secundarias || []).filter(x=>String(x.nombre||"").trim() && String(x.detalle||"").trim()).map(x=>({grupo:"__velox_preferencia_semantica__",nombre:String(x.nombre).trim(),descripcion:String(x.detalle).trim()}))]
                 .filter((opcion, indice, lista) => {
                     const llave = `${String(opcion.grupo || "").toLocaleLowerCase("es")}|${String(opcion.nombre || "").toLocaleLowerCase("es")}`;
                     return lista.findIndex(item => `${String(item.grupo || "").toLocaleLowerCase("es")}|${String(item.nombre || "").toLocaleLowerCase("es")}` === llave) === indice;
@@ -3034,7 +3035,7 @@ REGLAS OBLIGATORIAS:
 
         const productosRevisables = validarProductosMenu(productosParaSupabase, { permitirCero: true });
         const productosConRevision = productosRevisables.map((producto, indice) => {
-            const opciones = producto.opciones.filter(opcion => opcion.grupo !== "__velox_combo_family__");
+            const opciones = producto.opciones.filter(opcion => !["__velox_combo_family__","__velox_preferencia_semantica__"].includes(opcion.grupo));
             const posibleEleccion = /\s(?:o|ó)\s|\b(?:elige|escoge|a elegir|a escoger|a elección)\b/i.test(producto.descripcion);
             const bebidaPorElegir = /\b(?:bebida|gaseosa|refresco|jugo)s?\s*(?:de\s+\d+\s*ml|\d+\s*ml)?\s+a\s+(?:elección|elegir|escoger)\b/i.test(producto.descripcion);
             const tieneOpcionesBebida = opciones.some(opcion => /\b(?:bebida|gaseosa|refresco|jugo)s?\b/i.test(opcion.grupo));
