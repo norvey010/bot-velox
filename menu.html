@@ -614,7 +614,7 @@ function obtenerOpcionesProducto(producto) {
         return null;
     };
     if (Array.isArray(producto.opciones)) return producto.opciones
-        .filter(opcion => !(opcion && typeof opcion === 'object' && opcion.grupo === '__velox_combo_family__'))
+        .filter(opcion => !(opcion && typeof opcion === 'object' && ['__velox_combo_family__','__velox_preferencia_semantica__'].includes(opcion.grupo)))
         .map(normalizarOpcion).filter(opcion => opcion && opcion.nombre);
     if (typeof producto.opciones === 'string') {
         try {
@@ -662,6 +662,15 @@ function opcionesValidasProducto(producto) {
 }
 
 function preferenciasAbiertasProducto(producto, selectores) {
+    let metadatos = producto.opciones;
+    if (typeof metadatos === 'string') { try { metadatos = JSON.parse(metadatos); } catch { metadatos = []; } }
+    const semanticas = (Array.isArray(metadatos) ? metadatos : []).filter(o=>o?.grupo==='__velox_preferencia_semantica__');
+    if (semanticas.length) {
+        const normalizar = v=>String(v||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+        const grupos = new Set(selectores.map(o=>normalizar(o.grupo)));
+        return semanticas.filter(o=>o.nombre!=='__evaluado__' && o.nombre && o.descripcion && !grupos.has(normalizar(o.nombre))).map(o=>({nombre:o.nombre,detalle:o.descripcion}));
+    }
+
     const normalizar = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
     const grupos = selectores.map(x=>normalizar(x.grupo));
     const preferencias = [];
