@@ -2962,11 +2962,11 @@ REGLAS OBLIGATORIAS:
         const detectarFamiliaPrincipal = texto => {
             const textoNormalizado = String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es");
             const arrozEspecifico = textoNormalizado.match(/\barroz\s+((?:(?:con|de)\s+)?[a-z]+(?:\s+(?!con\b|de\b|y\b)[a-z]+)?)/);
-            if (arrozEspecifico) return `Arroz ${arrozEspecifico[1].trim()}`;
+            
 
             const normalizado = normalizarFamilia(texto);
             const familias = [
-                [/\b(?:arroces|arroce|arroz)\b/, "Arroces"],
+                [/\b(?:arroces|arroce|arroz)\b/, arrozEspecifico ? `Arroz ${arrozEspecifico[1].trim()}` : "Arroces"],
                 [/\b(?:perros?|hot\s?dog)\b/, "Perros"],
                 [/\b(?:hamburguesas?|burgers?)\b/, "Hamburguesas"],
                 [/\bpizzas?\b/, "Pizzas"],
@@ -2976,7 +2976,7 @@ REGLAS OBLIGATORIAS:
                 [/\b(?:sandwiches?|emparedados?)\b/, "Sándwiches"],
                 [/\b(?:tacos?|burritos?)\b/, "Mexicanos"],
                 [/\b(?:pollo|broaster|alita|nugget)\b/, "Pollo a la Broaster"],
-                [/\b(?:pescado|marisco)\b/, "Pescados y mariscos"]
+                [/\b(?:pescado|marisco|mojarra|tilapia|trucha|bagre|pargo)\b/, "Pescados y mariscos"]
             ];
             return familias
                 .map(([patron, nombre], prioridad) => {
