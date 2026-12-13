@@ -1,3 +1,17 @@
+function elegirFotografiasCartaReconocida() {
+  return new Promise(resolve => {
+    const dialogo = document.createElement('dialog');
+    dialogo.className = 'w-[92%] max-w-md rounded-xl border border-slate-600 bg-slate-900 p-5 text-white';
+    dialogo.innerHTML = '<h2 class="text-lg font-semibold">Hemos reconocido tu carta</h2><p class="mt-2 text-sm text-slate-300">¿Cómo deseas actualizar las fotografías?</p><form method="dialog" class="mt-4 grid gap-3"><button value="conservar" class="rounded-lg border border-slate-500 p-3 text-left">Conservar fotografías<br><small>Reutiliza las imágenes existentes.</small></button><button value="renovar" class="rounded-lg border border-slate-500 p-3 text-left">Renovar fotografías<br><small>Crea nuevas imágenes ilustrativas con IA.</small></button><button value="cancelar" class="p-2 text-slate-300">Cancelar</button></form>';
+    dialogo.addEventListener('close', () => {
+      const modo = dialogo.returnValue;
+      dialogo.remove();
+      resolve(['conservar', 'renovar'].includes(modo) ? modo : null);
+    }, { once: true });
+    document.body.appendChild(dialogo);
+    dialogo.showModal();
+  });
+}
 let borradorMenu = null;
 let leyendoMenu = false;
 let subiendoArchivosMenu = false;
@@ -651,13 +665,22 @@ async function enviarMenuConIA(event) {
     formData.set('crear_fotos', '1');
     mostrarLecturaArchivosMenu('Subiendo archivos…', true);
     const referencia=typeof crypto!=='undefined' && crypto.randomUUID ? crypto.randomUUID() : '';
-    const { respuesta, resultado } = await conPlazoLecturaMenu(async signal => {
+    formData.set('elegir_fotos', '1');
+    const enviar = () => conPlazoLecturaMenu(async signal => {
       const respuesta = await fetch('/api/importar-menu', { method: 'POST', signal,
         headers: { Authorization: `Bearer ${token}`, 'X-Velox-Background': '1',
-          ...(referencia ? { 'X-Velox-Request-Id': referencia } : {}) }, body: formData });
+          ...(referencia ? { 'X-Velox-Request-Id': crypto.randomUUID() } : {}) }, body: formData });
       if ([502, 503, 504].includes(respuesta.status)) throw new Error('No pudimos confirmar la recepción. Revisa la conexión.');
       return { respuesta, resultado: await respuesta.json().catch(() => ({})) };
     }, 120000, 'No pudimos confirmar la recepción de los archivos. Comprobaremos si empezó la lectura.');
+    let { respuesta, resultado } = await enviar();
+    if (respuesta.status === 409 && resultado.elegir_fotos) {
+      const modo = await elegirFotografiasCartaReconocida();
+      if (!modo) { indicarLecturaMenu(false); estadoImportacion('No se realizaron cambios en tu carta.'); return; }
+      formData.set('modo_fotos', modo);
+      mostrarLecturaArchivosMenu('Preparando tu carta…', true);
+      ({ respuesta, resultado } = await enviar());
+    }
     if (resultado.lectura && (respuesta.ok || respuesta.status === 409)) {
       await aplicarEstadoLecturaMenu(resultado.lectura);
       return;
