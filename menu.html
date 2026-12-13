@@ -666,14 +666,20 @@ function preferenciasAbiertasProducto(producto, selectores) {
     const grupos = selectores.map(x=>normalizar(x.grupo));
     const preferencias = [];
     const texto = String(producto.descripcion || '');
-    for (const parte of texto.split(/[+,;\n]/)) {
-        const m = parte.trim().match(/^(?:\d+\s+)?([\p{L}][\p{L}\s-]{0,45}?)\s+a\s+(?:elecci[oó]n|elegir|escoger)\s*[.!]?$/iu);
+    for (const parte of texto.split(/[+,;\n]|\s+y\s+/i)) {
+        const fragmento = parte.trim().replace(/[.!]$/,'');
+        const explicita = fragmento.match(/^(?:(\d+)\s+)?([\p{L}][\p{L}\s-]{0,45}?)(?:\s+(\d+(?:[.,]\d+)?\s*(?:ml|cl|l)))?\s+a\s+(?:elecci[oó]n|elegir|escoger)$/iu);
+        const incluida = fragmento.match(/^(?:(\d+)\s+)?(gaseosas?|bebidas?|refrescos?|jugos?)(?:\s+(\d+(?:[.,]\d+)?\s*(?:ml|cl|l)))?$/iu);
+        const m = explicita || incluida;
         if (!m) continue;
-        const nombre = m[1].trim();
+        const nombre = m[2].trim();
         const clave = normalizar(nombre);
         const bebida = /^(?:gaseosas?|bebidas?|refrescos?|jugos?)$/.test(clave);
         if (grupos.some(g=>g===clave || (bebida && /^(?:gaseosas?|bebidas?|refrescos?|jugos?)$/.test(g)))) continue;
-        if (!preferencias.some(p=>normalizar(p)===clave)) preferencias.push(nombre);
+        const cantidad = m[1] || '';
+        const medida = (m[3] || '').replace(/(\d)\s*(ml|cl|l)$/i,'$1 $2');
+        const detalle = [cantidad,nombre,medida].filter(Boolean).join(' ');
+        if (!preferencias.some(p=>normalizar(p.nombre)===clave)) preferencias.push({nombre,detalle});
     }
     return preferencias;
 }
@@ -908,7 +914,7 @@ function iniciarPersonalizacion(id) {
         `).join('');
         return `<section aria-labelledby="${idCampo}-label"><h4 id="${idCampo}-label" class="mb-2.5 flex items-center gap-2 text-sm font-bold text-slate-200"><span class="h-5 w-1 rounded-full bg-red-400"></span>${escaparHtml(selector.max_selecciones > 1 ? `Elige hasta ${selector.max_selecciones} opciones de ${selector.grupo}` : selector.etiqueta)}</h4><div class="velox-option-list max-h-[42vh] space-y-2 overflow-y-auto rounded-2xl border border-white/5 bg-black/15 p-2">${opcionesHtml}</div></section>`;
     }).join('');
-    campos.innerHTML = `<p class="mb-4 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs leading-relaxed text-slate-300">Elige las opciones de cada grupo y luego agrega el producto al pedido.</p>${html}${personalizacion.preferencias.map((nombre,i)=>`<section class="mt-4 rounded-xl border border-[#D7C2AD] bg-[#FFF8EF] p-3"><label for="preferencia-${i}" class="block text-sm font-bold text-[#2B211B]">Preferencia de ${escaparHtml(nombre)} (opcional)</label><input id="preferencia-${i}" data-preferencia-index="${i}" maxlength="100" class="mt-2 w-full rounded-xl border border-[#D7C2AD] bg-white px-3 py-2.5 text-sm text-[#2B211B]" placeholder="Escribe tu preferencia"><p class="mt-2 text-xs text-[#765746]">Sujeta a disponibilidad del restaurante.</p></section>`).join("")}`;
+    campos.innerHTML = `<p class="mb-4 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs leading-relaxed text-slate-300">Elige las opciones de cada grupo y luego agrega el producto al pedido.</p>${html}${personalizacion.preferencias.map(({nombre,detalle},i)=>`<section class="mt-4 rounded-xl border border-[#D7C2AD] bg-[#FFF8EF] p-3"><p class="mb-2 text-sm font-bold text-[#2B211B]">Incluye ${escaparHtml(detalle)}</p><label for="preferencia-${i}" class="block text-sm font-bold text-[#2B211B]">Preferencia de ${escaparHtml(nombre)} (opcional)</label><input id="preferencia-${i}" data-preferencia-index="${i}" maxlength="100" class="mt-2 w-full rounded-xl border border-[#D7C2AD] bg-white px-3 py-2.5 text-sm text-[#2B211B]" placeholder="Escribe tu preferencia"><p class="mt-2 text-xs text-[#765746]">Sujeta a disponibilidad del restaurante.</p></section>`).join("")}`;
 
     const modal = document.getElementById('modal-personalizar');
     modal.classList.remove('hidden');
@@ -947,7 +953,7 @@ function confirmarPersonalizacion(event) {
     }).filter(Boolean);
 
     const nombreCompleto = `${producto.nombre}${selecciones.length ? ` (${selecciones.join(' · ')})` : ''}`;
-    const preferencia = preferencias.map((nombre,i)=>{const valor=document.getElementById('preferencia-'+i)?.value.trim();return valor ? nombre+': '+valor.replace(/[\r\n]+/g,' ') : '';}).filter(Boolean).join(' · ');
+    const preferencia = preferencias.map(({detalle},i)=>{const valor=document.getElementById('preferencia-'+i)?.value.trim();return valor ? detalle+': '+valor.replace(/[\r\n]+/g,' ') : '';}).filter(Boolean).join(' · ');
     const item = cart.find(i => i.id === producto.id && i.nombre === nombreCompleto && (i.preferencia || '') === preferencia);
     if (item) item.cantidad++;
     else cart.push({ id: producto.id, nombre: nombreCompleto, precio: Number(producto.precio), cantidad: 1, preferencia });
