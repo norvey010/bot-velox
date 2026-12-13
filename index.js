@@ -2771,16 +2771,19 @@ app.post('/api/importar-menu', autenticarImportacionMenu, (req, res, next) => {
 });
 
 function claveFotoMenu(producto) {
-    return JSON.stringify([producto.categoria, producto.nombre, producto.descripcion]
-        .map(texto => String(texto || '').trim().replace(/\s+/g, ' ').toLowerCase()));
+    return JSON.stringify([producto.nombre, producto.descripcion]
+        .map(texto => String(texto || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()));
 }
 
 function fotosReutilizablesMenu(productos) {
     const veces = new Map();
+    const claves = new Map();
     for (const producto of productos) {
         if (producto.imagen_url) veces.set(producto.imagen_url, (veces.get(producto.imagen_url) || 0) + 1);
+        const clave = claveFotoMenu(producto);
+        claves.set(clave, (claves.get(clave) || 0) + 1);
     }
-    return new Map(productos.filter(producto => veces.get(producto.imagen_url) === 1)
+    return new Map(productos.filter(producto => veces.get(producto.imagen_url) === 1 && claves.get(claveFotoMenu(producto)) === 1)
         .map(producto => [claveFotoMenu(producto), producto.imagen_url]));
 }
 
