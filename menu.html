@@ -752,7 +752,8 @@ function opcionesEditadasEjemplo() {
 
 function sincronizarOpcionesEditadasEjemplo() {
     if(!productoPersonalizacionActual) return;
-    const opciones=opcionesEditadasEjemplo();
+    const metadatos=(productoPersonalizacionActual.producto.opciones||[]).filter(o=>o && typeof o==='object' && String(o.grupo||'').startsWith('__velox_'));
+    const opciones=[...opcionesEditadasEjemplo(),...metadatos];
     productoPersonalizacionActual.producto.opciones=opciones;
     const indice=todosLosProductos.findIndex(item=>String(item.id)===String(productoPersonalizacionActual.producto.id));
     if(indice>=0) todosLosProductos[indice].opciones=opciones;
