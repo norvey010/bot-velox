@@ -717,7 +717,7 @@ function renderizarRevisionMenu(i) {
     const campo=(key,label,valor,extra='')=>`<label class="block text-xs text-slate-300">${label}<input ${extra} value="${escaparHtmlUI(valor)}" oninput="editarDatoBorrador(${i}, '${key}', this.value)" data-campo-revision="${key}" class="mt-1 w-full rounded-lg border border-slate-600 bg-slate-900 p-2 text-sm text-white"></label>`;
     const gruposOpciones = new Map();
     (p.opciones || []).forEach((opcion,j) => {
-      if (opcion.grupo === '__velox_combo_family__') return;
+      if (String(opcion.grupo).startsWith('__velox_')) return;
       const clave = String(opcion.grupo || '').trim().toLocaleLowerCase('es');
       if (!gruposOpciones.has(clave)) gruposOpciones.set(clave,[]);
       gruposOpciones.get(clave).push({opcion,j});
@@ -725,7 +725,7 @@ function renderizarRevisionMenu(i) {
     const cantidadOpciones = [...gruposOpciones.values()].reduce((n,lista)=>n+lista.length,0);
     const categoriasDisponibles = [...new Set([...(borradorMenu?.productos || []).map(producto => String(producto.categoria || '').trim()), String(p.categoria || '').trim()].filter(Boolean))];
     const categoriasHtml = categoriasDisponibles.map(nombre => `<option value="${escaparHtmlUI(nombre)}"${nombre === String(p.categoria || '').trim() ? ' selected' : ''}>${escaparHtmlUI(nombre)}</option>`).join('');
-    const gruposEjemploPersonalizacion = [...new Set((p.opciones || []).filter(o => o && o.grupo !== '__velox_combo_family__').map(o => String(o.grupo || '').trim()).filter(Boolean))];
+    const gruposEjemploPersonalizacion = [...new Set((p.opciones || []).filter(o => o && !String(o.grupo).startsWith('__velox_')).map(o => String(o.grupo || '').trim()).filter(Boolean))];
     const textoBotonPersonalizacion = gruposEjemploPersonalizacion.length ? textoBotonVariantesCliente(gruposEjemploPersonalizacion) : 'Añadir opciones';
     const opciones = [...gruposOpciones.values()].map(lista => {
       const primero = lista[0];
@@ -790,7 +790,7 @@ function cambiarOpcionesBorrador(indice, opcion, indiceGrupo) {
   const producto = borradorMenu?.productos[indice];
   if (publicandoMenu || generandoFotoBorradorMenu || !producto) return;
   producto.opciones ??= [];
-  const visibles=producto.opciones.filter(o=>o && o.grupo!=='__velox_combo_family__');
+  const visibles=producto.opciones.filter(o=>o && !String(o.grupo).startsWith('__velox_'));
   if (opcion === undefined) {
     if (indiceGrupo !== undefined) {
       const grupo=producto.opciones[indiceGrupo]?.grupo;
@@ -801,7 +801,7 @@ function cambiarOpcionesBorrador(indice, opcion, indiceGrupo) {
       if (grupos.length && !grupos[grupos.length-1]) return;
     }
     producto.opciones.push({ grupo: producto.opciones[indiceGrupo]?.grupo || '', nombre: '', descripcion: '' });
-  } else if (producto.opciones[opcion]?.grupo !== '__velox_combo_family__') producto.opciones.splice(opcion, 1);
+  } else if (!String(producto.opciones[opcion]?.grupo).startsWith('__velox_')) producto.opciones.splice(opcion, 1);
   guardarEdicionBorradorMenu();
   renderizarRevisionMenu(indice);
   document.getElementById(`revision-opciones-${indice}`).open = true;
@@ -809,7 +809,7 @@ function cambiarOpcionesBorrador(indice, opcion, indiceGrupo) {
 
 function moverOpcionBorrador(indice, indiceOpcion, nombre) {
   const opcion = borradorMenu?.productos[indice]?.opciones?.[indiceOpcion];
-  if (publicandoMenu || generandoFotoBorradorMenu || !opcion || opcion.grupo === '__velox_combo_family__') return;
+  if (publicandoMenu || generandoFotoBorradorMenu || !opcion || String(opcion.grupo).startsWith('__velox_')) return;
   const grupo = nombre.trim();
   if (!grupo || grupo.length > 120 || grupo.startsWith('__')) {
     estadoProductoBorrador('Escribe un nombre para el grupo, por ejemplo Sabor.', 'error');
@@ -824,11 +824,11 @@ function moverOpcionBorrador(indice, indiceOpcion, nombre) {
 function editarNombreGrupoBorrador(indice, indiceOpcion, nombre) {
   const producto=borradorMenu?.productos[indice];
   const original=producto?.opciones?.[indiceOpcion];
-  if(publicandoMenu || generandoFotoBorradorMenu || !producto || !original || original.grupo==='__velox_combo_family__') return;
+  if(publicandoMenu || generandoFotoBorradorMenu || !producto || !original || String(original.grupo).startsWith('__velox_')) return;
   const clave=String(original.grupo||'').trim().toLocaleLowerCase('es');
-  producto.opciones.forEach(o=>{if(o && o.grupo!=='__velox_combo_family__' && String(o.grupo||'').trim().toLocaleLowerCase('es')===clave)o.grupo=nombre;});
+  producto.opciones.forEach(o=>{if(o && !String(o.grupo).startsWith('__velox_') && String(o.grupo||'').trim().toLocaleLowerCase('es')===clave)o.grupo=nombre;});
   const encabezado=document.getElementById(`revision-grupo-titulo-${indice}-${indiceOpcion}`);
-  if(encabezado) encabezado.textContent=`${nombre.trim()||'Nuevo grupo'} (${producto.opciones.filter(o=>o && o.grupo!=='__velox_combo_family__' && String(o.grupo||'').trim().toLocaleLowerCase('es')===String(nombre||'').trim().toLocaleLowerCase('es')).length})`;
+  if(encabezado) encabezado.textContent=`${nombre.trim()||'Nuevo grupo'} (${producto.opciones.filter(o=>o && !String(o.grupo).startsWith('__velox_') && String(o.grupo||'').trim().toLocaleLowerCase('es')===String(nombre||'').trim().toLocaleLowerCase('es')).length})`;
   actualizarBotonesOpcionesBorrador(indice);
   actualizarEjemploBorrador(indice);
   if(borradorMenu.lectura_id){clearTimeout(guardadoBorradorMenu);guardadoBorradorMenu=setTimeout(guardarEdicionBorradorMenu,350);}
@@ -837,7 +837,7 @@ function editarNombreGrupoBorrador(indice, indiceOpcion, nombre) {
 function renombrarGrupoBorrador(indice, indiceOpcion, nombre) {
   const producto = borradorMenu?.productos[indice];
   const original = producto?.opciones?.[indiceOpcion];
-  if (publicandoMenu || generandoFotoBorradorMenu || !original || original.grupo === '__velox_combo_family__') return;
+  if (publicandoMenu || generandoFotoBorradorMenu || !original || String(original.grupo).startsWith('__velox_')) return;
   const nuevo = nombre.trim();
   if (!nuevo || nuevo.length > 120 || nuevo.startsWith('__')) {
     estadoProductoBorrador('Escribe un nombre para el grupo, por ejemplo Sabor.', 'error');
@@ -924,7 +924,7 @@ function editarDatoBorrador(i,key,value,opcion) {
 function actualizarBotonesOpcionesBorrador(i) {
   const producto=borradorMenu?.productos[i];
   if(!producto) return;
-  const visibles=(producto.opciones||[]).filter(o=>o && o.grupo!=='__velox_combo_family__');
+  const visibles=(producto.opciones||[]).filter(o=>o && !String(o.grupo).startsWith('__velox_'));
   const botonGrupo=document.querySelector(`[data-revision-agregar-grupo="${i}"]`);
   const ayudaGrupo=document.querySelector(`[data-revision-ayuda-grupo="${i}"]`);
   const grupos=new Map();
@@ -933,7 +933,7 @@ function actualizarBotonesOpcionesBorrador(i) {
   if(botonGrupo) botonGrupo.disabled=!grupoListo;
   if(ayudaGrupo) ayudaGrupo.hidden=grupoListo;
   for(const [clave,lista] of grupos){
-    const primera=(producto.opciones||[]).findIndex(o=>o && o.grupo!=='__velox_combo_family__' && String(o.grupo||'').trim().toLocaleLowerCase('es')===clave);
+    const primera=(producto.opciones||[]).findIndex(o=>o && !String(o.grupo).startsWith('__velox_') && String(o.grupo||'').trim().toLocaleLowerCase('es')===clave);
     const opcionLista=Boolean(lista.length && String(lista[lista.length-1].nombre||'').trim());
     const boton=document.querySelector(`[data-revision-agregar-opcion="${i}-${primera}"]`);
     const ayuda=document.querySelector(`[data-revision-ayuda-opcion="${i}-${primera}"]`);
