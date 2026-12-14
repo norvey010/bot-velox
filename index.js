@@ -3340,6 +3340,20 @@ app.post(['/api/productos/generar-imagen-borrador', '/api/productos/:id/generar-
 
 registrarRutasFacturas({ app, supabaseAdmin, autenticarAdminPlataforma, esAdminId: id => idsAdministradoresPlataforma().has(id) });
 
+
+// Explicit, deployment-scoped diagnostic; no writes to menus.
+async function ejecutarDiagnosticoPreferencias() {
+ const objetivo=process.env.VELOX_DIAGNOSTICO_PREFERENCIAS;
+ if(!objetivo || !Number.isFinite(Number(objetivo)) || Date.now()>Number(objetivo) || Number(objetivo)-Date.now()>600000) return;
+ const corpus=require('./tests/preferencias-corpus.cjs');
+ const productos=corpus.map(p=>({nombre:p.nombre,descripcion:p.descripcion,opciones:[],preferencias_secundarias:[]}));
+ for(let ronda=1;ronda<=2;ronda++){
+  const salida=await auditarPreferenciasMenu(productos,null,'diagnostico-'+ronda,AbortSignal.timeout(95000));
+  console.info('Diagnostico preferencias:',JSON.stringify({ronda,casos:salida.map((p,i)=>({nombre:p.nombre,esperadas:corpus[i].esperadas,obtenidas:p.preferencias_secundarias.map(q=>q.nombre)}))}));
+ }
+}
+
 app.listen(PORT, () => {
     console.log(`Servidor corriendo en el puerto ${PORT}`);
+    void ejecutarDiagnosticoPreferencias().catch(e=>console.error('Diagnostico preferencias fallido:',e.message));
 });
