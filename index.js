@@ -2832,22 +2832,7 @@ async function auditarPreferenciasMenu(productos, restaurante_id, idLectura, sig
         return aplicarRevisionPreferencias(productos,revisionPreferencias);
 }
 
-function preferenciaComponenteValida(p,q) {
- const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
- const nombre=norm(q.nombre), detalle=norm(q.detalle), fuente=norm(p.descripcion);
- return Boolean(nombre && detalle && nombre!==norm(p.nombre) && (' '+fuente+' ').includes(' '+nombre+' ') && (' '+detalle+' ').includes(' '+nombre+' '));
-}
-function aplicarRevisionPreferencias(productos, revision) {
-    if (!Array.isArray(revision) || revision.length !== productos.length) throw errorMenu('Validación de preferencias incompleta. Tu carta actual se conserva.');
-    const porIndice = new Map(revision.map(x=>[x.indice,x]));
-    return productos.map((p,i)=>{
-        const v=porIndice.get(i);
-        if (!v || !Array.isArray(v.preferencias) || !Array.isArray(v.opciones_abiertas)) throw errorMenu('Validación de preferencias inválida.');
-        const opciones=Array.isArray(p.opciones)?p.opciones:[];
-        const retirar=new Set(v.opciones_abiertas.filter(n=>Number.isInteger(n)&&n>=0&&n<opciones.length&&opciones.filter(o=>o.grupo===opciones[n].grupo).length===1&&v.preferencias.some(q=>q.nombre.trim().toLowerCase()===String(opciones[n].nombre).trim().toLowerCase())));
-        return {...p, opciones:opciones.filter((o,n)=>!retirar.has(n)), preferencias_secundarias:v.preferencias.filter(q=>preferenciaComponenteValida(p,q))};
-    });
-}
+const { aplicarRevisionPreferencias } = require('./menu-preferencias');
 
 async function procesarFuentesLecturaMenu({ fuentesMenu, versionMenu, restaurante_id, idLectura, fotosActuales }, conexionCerrada = () => false, informarAvance = async () => {}, signal) {
         const promptTexto = `Transcribe el menú de las imágenes, páginas PDF o textos como un OCR literal. La carta es la única fuente de verdad.
