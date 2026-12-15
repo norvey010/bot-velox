@@ -1,0 +1,14 @@
+name: QA sexta prueba
+on:
+  push:
+    branches: [qa/sexta-prueba-aislada]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check index.js && node --check menu-preferencias.js
+      - run: node tests/preferencias.test.cjs
