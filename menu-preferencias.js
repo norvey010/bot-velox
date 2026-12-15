@@ -13,7 +13,14 @@ function aplicarRevisionPreferencias(productos, revision) {
         const v=porIndice.get(i);
         if (!v || !Array.isArray(v.preferencias) || !Array.isArray(v.opciones_abiertas)) throw errorMenu('Validación de preferencias inválida.');
         const opciones=Array.isArray(p.opciones)?p.opciones:[];
-        const preferencias=v.preferencias.filter(q=>preferenciaComponenteValida(p,q));
+        const vistas=new Set();
+        const preferencias=v.preferencias.filter(q=>{
+            if(!preferenciaComponenteValida(p,q)) return false;
+            const clave=q.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+            if(vistas.has(clave)) return false;
+            vistas.add(clave);
+            return true;
+        });
         const retirar=new Set(v.opciones_abiertas.filter(n=>Number.isInteger(n)&&n>=0&&n<opciones.length&&opciones.filter(o=>o.grupo===opciones[n].grupo).length===1&&preferencias.some(q=>q.nombre.trim().toLowerCase()===String(opciones[n].nombre).trim().toLowerCase())));
         return {...p, opciones:opciones.filter((o,n)=>!retirar.has(n)), preferencias_secundarias:preferencias};
     });
