@@ -3357,9 +3357,12 @@ async function ejecutarDiagnosticoPreferencias() {
  corpus.push(...[{"nombre":"Combo Lasagna","descripcion":"PAPA FRANCESA Y GASEOSA 350 ML.","esperadas":["GASEOSA"]},{"nombre":"Combo Broaster","descripcion":"1 POLLO, PAPA FRANCESA, YUCA, PATACON, AREPA Y GASEOSA 1.5LTS","esperadas":["GASEOSA"]},{"nombre":"Super mexicana","descripcion":"CARNE ARTESANAL, AGUACATE, TOSTACOS, JALAPEÑOS, TOCINETA, JAMON, LECHUGA, TOMATE Y SALSAS","esperadas":[]},{"nombre":"1 POLLO","descripcion":"PAPA A LA FRANCESA, YUCA, AREPA, PATACON Y SALSAS","esperadas":[]},{"nombre":"Choriperro","descripcion":"CHORIZO, HUEVO DE CODORNIZ, CEBOLLA, QUESO, PAPA CHIPS Y SALSAS","esperadas":[]},{"nombre":"Bento","descripcion":"Arroz, pescado, aderezo y bebida a elección","esperadas":["bebida"]},{"nombre":"Mezze","descripcion":"Hummus, pan, salsa a elegir","esperadas":["salsa"]},{"nombre":"Thali","descripcion":"Dal, arroz, chutney y yogur natural","esperadas":[]}]);
  const grupos={0:["Proteína",["¼ de pollo","costilla churrasco","mojarra"],1],3:["Acompañamiento",["papa","yuca"],1],9:["Pescado",["corvina","róbalo"],1],10:["Bebida",["café","chocolate"],1],12:["Bebida",["agua","té frío"],1],14:["Sabor",["hawaiana","pollo","champiñones"],3]};
  const productos=corpus.map((p,i)=>({nombre:p.nombre,descripcion:p.descripcion,opciones:grupos[i]?grupos[i][1].map(nombre=>({grupo:grupos[i][0],nombre,max_selecciones:grupos[i][2]})):[],preferencias_secundarias:[]}));
+ const aislado=process.env.VELOX_DIAGNOSTICO_MODO==='aislado';
+ const indices=aislado?[0,3,8,9,23,24,25]:productos.map((_,i)=>i);
+ const casos=indices.map(i=>productos[i]);
  for(let ronda=1;ronda<=2;ronda++){
-  const salida=await auditarPreferenciasMenu(productos,null,'diagnostico-'+ronda,AbortSignal.timeout(95000));
-  console.info('Diagnostico preferencias:',JSON.stringify({ronda,casos:salida.map((p,i)=>({nombre:p.nombre,esperadas:corpus[i].esperadas,obtenidas:p.preferencias_secundarias.map(q=>q.nombre),detalles:p.preferencias_secundarias.map(q=>q.detalle),variantesIntactas:JSON.stringify(p.opciones)===JSON.stringify(productos[i].opciones)}))}));
+  const salida=await auditarPreferenciasMenu(casos,null,'diagnostico-'+ronda,AbortSignal.timeout(95000));
+  console.info('Diagnostico preferencias:',JSON.stringify({ronda,casos:salida.map((p,i)=>({nombre:p.nombre,esperadas:corpus[indices[i]].esperadas,obtenidas:p.preferencias_secundarias.map(q=>q.nombre),detalles:p.preferencias_secundarias.map(q=>q.detalle),variantesIntactas:JSON.stringify(p.opciones)===JSON.stringify(casos[i].opciones)}))}));
  }
 }
 
