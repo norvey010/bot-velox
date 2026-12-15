@@ -2,6 +2,8 @@ const errorMenu=mensaje=>new Error(mensaje);
 function preferenciaComponenteValida(p,q) {
  const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
  const nombre=norm(q.nombre), detalle=norm(q.detalle), fuente=norm(p.descripcion);
+ const fragmento=' '+fuente+' ';
+ if(!detalle || !fragmento.includes(' '+detalle+' ')) return false;
  return Boolean(nombre && detalle && nombre!==norm(p.nombre) && (' '+fuente+' ').includes(' '+nombre+' ') && (' '+detalle+' ').includes(' '+nombre+' '));
 }
 function aplicarRevisionPreferencias(productos, revision) {
