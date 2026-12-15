@@ -3353,6 +3353,10 @@ registrarRutasFacturas({ app, supabaseAdmin, autenticarAdminPlataforma, esAdminI
 async function ejecutarDiagnosticoPreferencias() {
  const objetivo=process.env.VELOX_DIAGNOSTICO_PREFERENCIAS;
  if(!objetivo || !Number.isFinite(Number(objetivo)) || Date.now()>Number(objetivo) || Number(objetivo)-Date.now()>600000) return;
+ if(!supabaseAdmin) throw new Error('Diagnóstico sin cliente administrativo');
+ const {error:reservaError}=await supabaseAdmin.from('velox_diagnostic_runs').insert({run_id:String(Number(objetivo))});
+ if(reservaError?.code==='23505'){console.info('Diagnostico omitido: ciclo ya reservado');return;}
+ if(reservaError) throw new Error('No se pudo reservar diagnóstico: '+reservaError.code);
  const corpus=require('./tests/preferencias-corpus.cjs');
  corpus.push(...[{"nombre":"Combo Lasagna","descripcion":"PAPA FRANCESA Y GASEOSA 350 ML.","esperadas":["GASEOSA"]},{"nombre":"Combo Broaster","descripcion":"1 POLLO, PAPA FRANCESA, YUCA, PATACON, AREPA Y GASEOSA 1.5LTS","esperadas":["GASEOSA"]},{"nombre":"Super mexicana","descripcion":"CARNE ARTESANAL, AGUACATE, TOSTACOS, JALAPEÑOS, TOCINETA, JAMON, LECHUGA, TOMATE Y SALSAS","esperadas":[]},{"nombre":"1 POLLO","descripcion":"PAPA A LA FRANCESA, YUCA, AREPA, PATACON Y SALSAS","esperadas":[]},{"nombre":"Choriperro","descripcion":"CHORIZO, HUEVO DE CODORNIZ, CEBOLLA, QUESO, PAPA CHIPS Y SALSAS","esperadas":[]},{"nombre":"Bento","descripcion":"Arroz, pescado, aderezo y bebida a elección","esperadas":["bebida"]},{"nombre":"Mezze","descripcion":"Hummus, pan, salsa a elegir","esperadas":["salsa"]},{"nombre":"Thali","descripcion":"Dal, arroz, chutney y yogur natural","esperadas":[]}]);
  const grupos={0:["Proteína",["¼ de pollo","costilla churrasco","mojarra"],1],3:["Acompañamiento",["papa","yuca"],1],9:["Pescado",["corvina","róbalo"],1],10:["Bebida",["café","chocolate"],1],12:["Bebida",["agua","té frío"],1],14:["Sabor",["hawaiana","pollo","champiñones"],3]};
