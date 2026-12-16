@@ -2576,7 +2576,13 @@ async function guardarResultadoLecturaMenu(id, valores) {
 }
 
 async function completarFotosEnServidor(resultado, entrada, informar, signal) {
-    const pendientes = resultado.productos.filter(producto => !producto.imagen_url && !revisarDatosFotoMenu(producto));
+    // La foto automática puede representar una variante real, sin alterar la ficha.
+    const datosFoto = producto => {
+        if (String(producto.descripcion||'').trim()) return producto;
+        const opcion = (producto.opciones||[]).find(o=>!String(o.grupo||'').startsWith('__') && String(o.nombre||'').trim() && String(o.descripcion||'').trim());
+        return opcion ? {...producto,descripcion:String(opcion.descripcion).trim()} : producto;
+    };
+    const pendientes = resultado.productos.filter(producto => !producto.imagen_url && !revisarDatosFotoMenu(datosFoto(producto)));
     const bucket = supabaseAdmin.storage.from('productos');
     let fallosSeguidos = 0;
     for (const [indice, producto] of pendientes.entries()) {
@@ -2584,7 +2590,7 @@ async function completarFotosEnServidor(resultado, entrada, informar, signal) {
         await informar(`Preparando imágenes, ${indice + 1} de ${pendientes.length}…`);
         try {
             if (signal.aborted) break;
-            const { archivoImagen } = await generarFotoMenu(producto, entrada.restaurante_id, entrada.usuarioId, signal);
+            const { archivoImagen } = await generarFotoMenu(datosFoto(producto), entrada.restaurante_id, entrada.usuarioId, signal);
             if (signal.aborted) break;
             const ruta = `restaurante_${entrada.restaurante_id}/borrador-${crypto.randomUUID()}.webp`;
             const { error } = await bucket.upload(ruta, archivoImagen, { contentType: 'image/webp', upsert: false });
