@@ -348,7 +348,7 @@ function mostrarCartaMenu(restData, productos) {
     
     let botonesHtml = '';
     categoriasMenu.forEach(cat => {
-        botonesHtml += `<button type="button" data-categoria="${escaparHtml(cat)}" class="rounded-lg text-xs sm:text-sm font-semibold bg-[#FFF8EF] border border-slate-800 text-slate-200 hover:border-red-500 transition">${escaparHtml(cat)}</button>`;
+        botonesHtml += `<button type="button" data-categoria="${escaparHtml(cat)}" class="rounded-lg text-[15px] font-semibold bg-[#FFF8EF] border border-slate-800 text-slate-200 hover:border-red-500 transition">${escaparHtml(formatoVisualMenu(cat))}</button>`;
     });
     contenedorCategorias.innerHTML = botonesHtml;
     if (!categoriaAnterior) contenedorCategorias.scrollLeft = 0;
@@ -430,7 +430,7 @@ function renderizarProductos(listaProds, mensajeVacio = 'Aún no hay productos e
     for (const [categoria, lista] of productosPorCategoria) {
         lista.sort(compararPreciosMenu);
         const claseAnimacion = direccionAnimacionMenu === 'previous' ? 'menu-category-enter-previous' : 'menu-category-enter-next';
-        html += `<div class="mb-8 ${claseAnimacion}"><h2 class="text-2xl md:text-3xl font-extrabold text-white border-b border-slate-800 pb-3 mb-5 tracking-tight"><span class="text-white">✦</span> ${escaparHtml(categoria)}</h2>`;
+        html += `<div class="mb-8 ${claseAnimacion}"><h2 class="text-2xl md:text-3xl font-extrabold text-white border-b border-slate-800 pb-3 mb-5 tracking-tight"><span class="text-white">✦</span> ${escaparHtml(formatoVisualMenu(categoria))}</h2>`;
         html += '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-5">';
         lista.forEach(producto => {
             const visualProducto = obtenerVisualProducto(producto);
@@ -458,7 +458,7 @@ function renderizarProductos(listaProds, mensajeVacio = 'Aún no hay productos e
                 `;
             }
 
-            const nombre = escaparHtml(producto.nombre || (window.VELOX_VISTA_BORRADOR ? 'Producto sin nombre' : ''));
+            const nombre = escaparHtml(formatoVisualMenu(producto.nombre || (window.VELOX_VISTA_BORRADOR ? 'Producto sin nombre' : '')));
             const editar = window.VELOX_EDICION_BORRADOR
                 ? `<button type="button" data-editar-borrador="${escaparHtml(producto.id)}" class="tarjeta-borrador-editar" aria-label="Editar ${nombre}"></button>`
                 : '';
@@ -471,11 +471,11 @@ function renderizarProductos(listaProds, mensajeVacio = 'Aún no hay productos e
                     <div class="w-24 h-24 shrink-0 bg-[#F0E3D5] overflow-hidden sm:w-full sm:h-44">${visualProducto}</div>
                     <div class="min-w-0 p-3 sm:p-4 flex flex-col flex-1">
                         <div class="flex-1">
-                            <h3 class="font-extrabold text-white text-sm sm:text-lg leading-snug">${nombre}</h3>
-                            <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed lowercase">${producto.descripcion ? escaparHtml(producto.descripcion).toLowerCase() : ''}</p>
+                            <h3 class="font-semibold text-white text-[17px] leading-snug">${nombre}</h3>
+                            <p class="text-[14px] text-slate-400 mt-1 leading-relaxed">${producto.descripcion ? escaparHtml(formatoVisualMenu(producto.descripcion)) : ''}</p>
                         </div>
                         <div class="mt-2 sm:mt-5 flex flex-col gap-2 sm:gap-3">
-                            <span class="font-extrabold text-white text-base sm:text-xl">${precio}</span>
+                            <span class="font-bold text-white text-[20px]">${precio}</span>
                             ${accionHtml}
                         </div>
                     </div>
@@ -715,6 +715,22 @@ function textoBotonPersonalizacion(selectores) {
     return textoBotonVariantesCliente(selectores.map(selector=>selector.grupo));
 }
 
+function formatoVisualMenu(valor) {
+    const texto=String(valor??'');
+    if(!texto || texto!==texto.toLocaleUpperCase('es')) return texto;
+    const palabras=texto.split(/(\s+)/);
+    let inicial=true;
+    return palabras.map(p=>{
+        if(!/\p{L}/u.test(p)) return p;
+        if(/^(BBQ|B\.B\.Q\.|[A-Z]{2}\d+|\d+[A-Z]+)$/.test(p) && !/^\d+(CM|ML|L|G|KG)$/.test(p)){inicial=false;return p;}
+        const unidad=p.match(/^(\(?\d+(?:[.,]\d+)?)(CM|ML|KG|G|L)(\)?)$/);
+        if(unidad){inicial=false;return unidad[1]+' '+unidad[2].toLowerCase()+unidad[3];}
+        const t=p.toLocaleLowerCase('es');
+        if(inicial){inicial=false;return t.replace(/\p{L}/u,c=>c.toLocaleUpperCase('es'));}
+        return t;
+    }).join('');
+}
+
 function escaparHtml(valor) {
     return String(valor || '').replace(/[&<>"']/g, caracter => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -909,7 +925,7 @@ function iniciarPersonalizacion(id) {
     }
 
     productoPersonalizacionActual = { producto, selectores: personalizacion.selectores, preferencias: personalizacion.preferencias };
-    document.getElementById('nombre-personalizar').textContent = producto.nombre;
+    document.getElementById('nombre-personalizar').textContent = formatoVisualMenu(producto.nombre);
     const campos = document.getElementById('campos-personalizar');
     const html = personalizacion.selectores.map((selector, index) => {
         const idCampo = `opcion-personalizar-${index}`;
@@ -917,8 +933,8 @@ function iniciarPersonalizacion(id) {
             <label class="velox-option flex cursor-pointer items-start gap-3 rounded-xl border border-slate-700/70 bg-[#FFF8EF] px-3.5 py-3 transition hover:border-red-500/60 hover:bg-[#F0E3D5]">
                 <input type="${selector.max_selecciones > 1 ? 'checkbox' : 'radio'}" name="${idCampo}" data-selector-index="${index}" value="${opcionIndex}" ${selector.max_selecciones > 1 ? '' : 'required'} class="mt-0.5 h-4 w-4 shrink-0 accent-red-500 focus:ring-2 focus:ring-red-400/50">
                 <span class="min-w-0 flex-1">
-                    <span class="velox-option-title block text-sm font-bold leading-snug text-slate-100 transition">${escaparHtml(opcion.nombre)}</span>
-                    ${opcion.descripcion ? `<span class="mt-1 block text-xs leading-relaxed text-slate-400">${escaparHtml(opcion.descripcion)}</span>` : ''}
+                    <span class="velox-option-title block text-[16px] font-semibold leading-snug text-slate-100 transition">${escaparHtml(formatoVisualMenu(opcion.nombre))}</span>
+                    ${opcion.descripcion ? `<span class="mt-1 block text-[14px] leading-relaxed text-slate-400">${escaparHtml(formatoVisualMenu(opcion.descripcion))}</span>` : ''}
                 </span>
             </label>
         `).join('');
