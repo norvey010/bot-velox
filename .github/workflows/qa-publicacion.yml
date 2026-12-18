@@ -1,7 +1,7 @@
 name: QA publicación
 on:
   push:
-    branches: [main]
+    branches: [main, qa/categorias-equivalencia-universal]
   pull_request:
     branches: [main]
 permissions:
@@ -18,3 +18,6 @@ jobs:
       - run: node --check index.js
       - run: node tests/publicacion.test.cjs
       - run: node tests/lectura-regresion.test.cjs
+      - run: node --check menu-categorias-equivalencia.js
+      - run: node tests/categorias-equivalencia.test.cjs
+      - run: node tests/preferencias.test.cjs
