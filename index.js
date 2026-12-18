@@ -2612,11 +2612,27 @@ async function completarFotosEnServidor(resultado, entrada, informar, signal) {
 
 const TABLA_CACHE_CARTA = 'velox_cache_carta';
 
-function huellaArchivosCarta(archivos, version = 'lectura-menu-v20-variantes-literales') {
+function huellaArchivosCarta(archivos, version = 'lectura-menu-v21-control-discrepancias') {
     const huellas = archivos.map(({buffer, mimetype}) => [
         mimetype, crypto.createHash('sha256').update(buffer).digest('hex')
     ]);
     return crypto.createHash('sha256').update(JSON.stringify([ version, version === 'identidad-archivos-v1' ? '' : (process.env.OPENAI_MENU_MODEL || 'gpt-5.6-luna'), huellas ])).digest('hex');
+}
+
+function compararLecturasMenu(anterior,nueva) {
+ const norm=v=>String(v??'').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('es');
+ const clave=p=>norm(p.nombre);
+ const agrupar=ps=>{const m=new Map();for(const p of ps){const k=clave(p);m.set(k,[...(m.get(k)||[]),p]);}return m;};
+ const a=agrupar(anterior),b=agrupar(nueva), cambios=[];
+ const opciones=p=>JSON.stringify((p.opciones||[]).map(o=>JSON.stringify([norm(o.grupo),norm(o.nombre),norm(o.descripcion),o.max_selecciones||1])).sort());
+ for(const k of new Set([...a.keys(),...b.keys()])){
+ const x=a.get(k)||[],y=b.get(k)||[];
+ if(x.length!==1||y.length!==1){if(x.length!==y.length||x.length>1)cambios.push({nombre:k,campos:['identidad']});continue;}
+ const campos=['categoria','descripcion','precio'].filter(c=>norm(x[0][c])!==norm(y[0][c]));
+ if(opciones(x[0])!==opciones(y[0]))campos.push('opciones');
+ if(campos.length)cambios.push({nombre:k,campos});
+ }
+ return cambios;
 }
 
 async function reutilizarLecturaCarta(entrada) {
@@ -2682,21 +2698,30 @@ async function ejecutarLecturaEnFondo(id, entrada, liberar) {
         const avance = (inicio, total) =>
             informar(`Leyendo páginas ${inicio + 1}–${Math.min(inicio + 2, total)} de ${total}…`);
         const tarea = async () => {
-            if(!entrada.renovarFotos){
+            let lecturaAnterior=null;
+            {
                 const {data,error}=await supabaseAdmin.from(TABLA_CACHE_CARTA).select('resultado').eq('restaurante_id',entrada.restaurante_id).maybeSingle();
                 if(error)throw error;
                 if(data?.resultado?.huellaIdentidad===entrada.huellaIdentidad && Array.isArray(data.resultado.productos)){
-                    for(const [clave,foto] of fotosReutilizablesMenu(data.resultado.productos)) if(!entrada.fotosActuales.has(clave))entrada.fotosActuales.set(clave,foto);
+                    lecturaAnterior=data.resultado;
+                    if(!entrada.renovarFotos)for(const [clave,foto] of fotosReutilizablesMenu(data.resultado.productos)) if(!entrada.fotosActuales.has(clave))entrada.fotosActuales.set(clave,foto);
                 }
             }
             const guardada = await reutilizarLecturaCarta(entrada);
             const resultado = guardada || await actualizarPreferenciasCache(entrada, controlador.signal) || await procesarFuentesLecturaMenu(
                 entrada, () => controlador.signal.aborted, avance, controlador.signal);
             if (controlador.signal.aborted) throw errorMenu(MENSAJE_LECTURA_VENCIDA);
+            const discrepancias=lecturaAnterior&&!guardada?compararLecturasMenu(lecturaAnterior.productos,resultado.productos):[];
+            if(discrepancias.length){
+                console.warn("Discrepancias entre lecturas:",JSON.stringify({id_lectura:id,cambios:discrepancias}));
+                resultado.discrepancias_lectura=discrepancias;
+                const nombres=new Set(discrepancias.map(d=>d.nombre));
+                for(const p of resultado.productos)if(nombres.has(String(p.nombre??'').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('es')))p.revision_opciones=true;
+            }
             if (entrada.renovarFotos) resultado.productos = resultado.productos.map(producto => ({ ...producto, imagen_url: '' }));
             if (entrada.crearFotos) await completarFotosEnServidor(resultado, entrada, informar, controlador.signal);
             if (controlador.signal.aborted) throw errorMenu(MENSAJE_LECTURA_VENCIDA);
-            if (!guardada || (entrada.crearFotos && !entrada.renovarFotos)) {
+            if (!discrepancias.length && (!guardada || (entrada.crearFotos && !entrada.renovarFotos))) {
                 const { error } = await supabaseAdmin.from(TABLA_CACHE_CARTA).upsert({
                     restaurante_id: entrada.restaurante_id, huella: entrada.huella, resultado: {...resultado, huellaIdentidad: entrada.huellaIdentidad}
                 });
