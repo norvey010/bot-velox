@@ -17,3 +17,4 @@ jobs:
           node-version: '22'
       - run: node --check index.js
       - run: node tests/publicacion.test.cjs
+      - run: node tests/lectura-regresion.test.cjs
