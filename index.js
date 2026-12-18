@@ -2784,10 +2784,24 @@ async function ejecutarLecturaEnFondo(id, entrada, liberar) {
                 const nombres=new Set(discrepancias.map(d=>d.nombre));
                 for(const p of resultado.productos)if(nombres.has(String(p.nombre??'').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('es')))p.revision_opciones=true;
             }
+            let categoriasActualizadas=false;
+            if(!guardada || resultado.equivalencia_categorias!==1){
+                delete resultado.equivalencia_categorias;
+                await informar('Organizando categorías…');
+                try{
+                    const revision=await revisarEquivalenciaCategorias(resultado.productos,entrada,controlador.signal);
+                    if(revision.completa){
+                        resultado.productos=revision.productos;
+                        resultado.equivalencia_categorias=1;
+                        categoriasActualizadas=true;
+                    }
+                    console.info('Equivalencia categorías:',JSON.stringify({id_lectura:id,completa:revision.completa,fusiones:revision.fusiones}));
+                }catch(e){if(controlador.signal.aborted)throw e;console.warn('Equivalencia categorías pendiente:',e.message);}
+            }
             if (entrada.renovarFotos) resultado.productos = resultado.productos.map(producto => ({ ...producto, imagen_url: '' }));
             if (entrada.crearFotos) await completarFotosEnServidor(resultado, entrada, informar, controlador.signal);
             if (controlador.signal.aborted) throw errorMenu(MENSAJE_LECTURA_VENCIDA);
-            if (!discrepancias.length && (!guardada || (entrada.crearFotos && !entrada.renovarFotos))) {
+            if (!discrepancias.length && (!guardada || categoriasActualizadas || (entrada.crearFotos && !entrada.renovarFotos))) {
                 const { error } = await supabaseAdmin.from(TABLA_CACHE_CARTA).upsert({
                     restaurante_id: entrada.restaurante_id, huella: entrada.huella, resultado: {...resultado, huellaIdentidad: entrada.huellaIdentidad}
                 });
@@ -2935,17 +2949,14 @@ function deduplicarVariantesMenu(opciones) {
  return opciones.filter((_,i)=>!eliminar.has(i));
 }
 
-function unificarCategoriasCombo(productos) {
- const clave=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
- const distancia=(a,b)=>{let fila=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const sig=[i];for(let j=1;j<=b.length;j++)sig[j]=Math.min(sig[j-1]+1,fila[j]+1,fila[j-1]+(a[i-1]===b[j-1]?0:1));fila=sig;}return fila[b.length];};
- const originales=new Map();
- for(const p of productos) if(!p.opciones?.some(o=>o.grupo==='__velox_combo_family__')) {const k=clave(p.categoria);if(k&&!originales.has(k)) originales.set(k,p.categoria);}
- return productos.map(p=>{
- const marcador=p.opciones?.find(o=>o.grupo==='__velox_combo_family__');if(!marcador)return p;
- const k=clave(p.categoria), m=clave(marcador.nombre);
- let categoria=originales.get(k)||originales.get(m);
- if(!categoria){const candidatos=[...originales].filter(([c])=>[k,m].some(v=>Math.min(v.length,c.length)>=6&&distancia(v,c)<=1));if(candidatos.length===1)categoria=candidatos[0][1];}
- return categoria?{...p,categoria,opciones:p.opciones.map(o=>o===marcador?{...o,nombre:categoria}:o)}:p;
+const {auditarEquivalenciaCategorias}=require('./menu-categorias-equivalencia');
+async function revisarEquivalenciaCategorias(productos,entrada,signal){
+ return auditarEquivalenciaCategorias(productos,async(instrucciones,contexto)=>{
+  const modelo=process.env.OPENAI_MENU_MODEL||'gpt-5.6-luna';
+  const respuesta=await openai.chat.completions.create({model:modelo,reasoning_effort:'low',messages:[{role:'system',content:instrucciones},{role:'user',content:contexto}],response_format:{type:'json_schema',json_schema:{name:'equivalencia_categorias',strict:true,schema:{type:'object',additionalProperties:false,properties:{fusiones:{type:'array',items:{type:'object',additionalProperties:false,properties:{origen:{type:'integer'},destino:{type:'integer'}},required:['origen','destino']}}},required:['fusiones']}}},max_completion_tokens:4000},{timeout:60000,maxRetries:0,signal});
+  void registrarUsoIA({restauranteId:entrada.restaurante_id,operacion:'equivalencia_categorias_menu',modelo:respuesta.model||modelo,uso:respuesta.usage||{}});
+  if(respuesta.choices?.[0]?.finish_reason!=='stop')throw Error('Equivalencia incompleta');
+  return JSON.parse(respuesta.choices[0].message.content).fusiones;
  });
 }
 
@@ -3241,7 +3252,7 @@ REGLAS OBLIGATORIAS:
             };
         });
 
-        const productosRevisables = validarProductosMenu(unificarCategoriasCombo(productosParaSupabase), { permitirCero: true });
+        const productosRevisables = validarProductosMenu(productosParaSupabase, { permitirCero: true });
         const productosConRevision = productosRevisables.map((producto, indice) => {
             const opciones = producto.opciones.filter(opcion => !["__velox_combo_family__","__velox_preferencia_semantica__"].includes(opcion.grupo));
             const posibleEleccion = /\s(?:o|ó)\s|\b(?:elige|escoge|a elegir|a escoger|a elección)\b/i.test(producto.descripcion);
