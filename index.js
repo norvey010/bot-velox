@@ -2612,11 +2612,28 @@ async function completarFotosEnServidor(resultado, entrada, informar, signal) {
 
 const TABLA_CACHE_CARTA = 'velox_cache_carta';
 
-function huellaArchivosCarta(archivos, version = 'lectura-menu-v22-resolucion-selectiva') {
+function huellaArchivosCarta(archivos, version = 'lectura-menu-v23-catalogos-coherentes') {
     const huellas = archivos.map(({buffer, mimetype}) => [
         mimetype, crypto.createHash('sha256').update(buffer).digest('hex')
     ]);
     return crypto.createHash('sha256').update(JSON.stringify([ version, version === 'identidad-archivos-v1' ? '' : (process.env.OPENAI_MENU_MODEL || 'gpt-5.6-luna'), huellas ])).digest('hex');
+}
+
+function catalogosCompartidosMenu(productos){
+ const norm=v=>String(v??'').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('es');
+ const grupos=new Map();
+ for(const p of productos){
+ const id=p.catalogo_origen;
+ if(!id)continue;
+ if(!grupos.has(id))grupos.set(id,[]);
+ grupos.get(id).push(p);
+ }
+ const pendientes=[];
+ for(const [id,ps] of grupos){
+ const firmas=new Set(ps.map(p=>JSON.stringify((p.opciones||[]).filter(o=>!String(o.grupo).startsWith('__')).map(o=>JSON.stringify([norm(o.grupo),norm(o.nombre),norm(o.descripcion),o.max_selecciones||1])).sort())));
+ if(firmas.size>1)pendientes.push({catalogo:id,nombres:ps.map(p=>p.nombre)});
+ }
+ return pendientes;
 }
 
 function aplicarResolucionLecturas(anterior,nueva,cambios,decisiones){
@@ -2745,8 +2762,9 @@ async function ejecutarLecturaEnFondo(id, entrada, liberar) {
                 try{
                     const resuelta=await resolverDiscrepanciasLectura(entrada,lecturaAnterior.productos,resultado.productos,discrepancias,controlador.signal);
                     validarProductosMenu(resuelta.productos,{permitirCero:true});
-                    resultado.productos=resuelta.productos;
-                    discrepancias=resuelta.pendientes;
+                    const coherencia=catalogosCompartidosMenu(resuelta.productos);
+                    const perdidos=resultado.productos.some(p=>p.catalogo_origen&&!resuelta.productos.some(q=>q.nombre===p.nombre&&q.catalogo_origen===p.catalogo_origen));
+                    if(!coherencia.length&&!perdidos){resultado.productos=resuelta.productos;discrepancias=resuelta.pendientes;}
                 }catch(e){if(controlador.signal.aborted)throw e;console.warn("Resolución selectiva pendiente:",e.message);}
             }
             if(discrepancias.length){
@@ -3190,7 +3208,9 @@ REGLAS OBLIGATORIAS:
             const familiaCombo = combo ? inferirFamiliaCombo(p) : "";
             const marcadorFamiliaCombo = combo ? [{ grupo: "__velox_combo_family__", nombre: familiaCombo, descripcion: "" }] : [];
             const referencias = resolverReferenciasCatalogo(p.referencias_catalogo, variantesPorFamilia, normalizarFamilia);
-            const opciones = [...opcionesDirectas, ...opcionesFamilia, ...referencias.opciones, ...marcadorFamiliaCombo, {grupo:"__velox_preferencia_semantica__",nombre:"__evaluado__",descripcion:""}, ...(p.preferencias_secundarias || []).filter(x=>String(x.nombre||"").trim() && String(x.detalle||"").trim()).map(x=>({grupo:"__velox_preferencia_semantica__",nombre:String(x.nombre).trim(),descripcion:String(x.detalle).trim()}))]
+            const clavesCatalogo=new Set(opcionesFamilia.map(o=>String(o.grupo||'').trim().toLocaleLowerCase('es')+'|'+String(o.nombre||'').trim().toLocaleLowerCase('es')));
+            const directasSinCatalogo=opcionesDirectas.filter(o=>!clavesCatalogo.has(String(o.grupo||'').trim().toLocaleLowerCase('es')+'|'+String(o.nombre||'').trim().toLocaleLowerCase('es')));
+            const opciones = [...directasSinCatalogo, ...opcionesFamilia, ...referencias.opciones, ...marcadorFamiliaCombo, {grupo:"__velox_preferencia_semantica__",nombre:"__evaluado__",descripcion:""}, ...(p.preferencias_secundarias || []).filter(x=>String(x.nombre||"").trim() && String(x.detalle||"").trim()).map(x=>({grupo:"__velox_preferencia_semantica__",nombre:String(x.nombre).trim(),descripcion:String(x.detalle).trim()}))]
                 .filter((opcion, indice, lista) => {
                     const llave = `${String(opcion.grupo || "").toLocaleLowerCase("es")}|${String(opcion.nombre || "").toLocaleLowerCase("es")}`;
                     return lista.findIndex(item => `${String(item.grupo || "").toLocaleLowerCase("es")}|${String(item.nombre || "").toLocaleLowerCase("es")}` === llave) === indice;
@@ -3205,6 +3225,7 @@ REGLAS OBLIGATORIAS:
             // Sin foto real, no asignamos una imagen genérica repetida. El menú
             // mostrará un visual local según la categoría, sin llamadas pagas.
             ...(p.imagen_url && p.imagen_url.startsWith('http') ? { imagen_url: p.imagen_url } : {}),
+            catalogo_origen: opcionesFamilia.length&&!directasSinCatalogo.length&&!referencias.opciones.length ? normalizarFamilia(p.familia) : null,
             opciones: deduplicarVariantesMenu(opciones)
             };
         });
@@ -3217,6 +3238,7 @@ REGLAS OBLIGATORIAS:
             const tieneOpcionesBebida = opciones.some(opcion => /\b(?:bebida|gaseosa|refresco|jugo)s?\b/i.test(opcion.grupo));
             return {
                 ...producto,
+                catalogo_origen: productosParaSupabase[indice].catalogo_origen,
                 revision_opciones: productosParaSupabase[indice].revision_opciones
                     || (!opciones.length && posibleEleccion)
                     || (bebidaPorElegir && !tieneOpcionesBebida)
