@@ -1,0 +1,86 @@
+{
+  "source": "Rodeo Broaster, captura original, dos precios ocultos y producto inferior recortado",
+  "presentaciones": [
+    [
+      "PORCION",
+      8500
+    ],
+    [
+      "PERSONAL (22 CM)",
+      19000
+    ],
+    [
+      "PERSONAL 2 (27CM)",
+      23500
+    ],
+    [
+      "MEDIANA (35CM)",
+      0
+    ],
+    [
+      "FAMILIAR (50CM)",
+      0
+    ]
+  ],
+  "sabores": [
+    [
+      "HAWAIANA",
+      "JAMON, QUESO Y PIÑA"
+    ],
+    [
+      "CHAMPIÑONES",
+      "POLLO, CHAMPIÑONES, QUESO"
+    ],
+    [
+      "CARNES",
+      "JAMON, SALAMI, CABANO, QUESO"
+    ],
+    [
+      "MEXICANA",
+      "CARNE MOLIDA, TOMATE, JALAPEÑOS, CILANTRO TOSTACOS, PIMENTON Y QUESO"
+    ],
+    [
+      "CRIOLLA",
+      "MAIZ TIERNO, CARNE DESMECHADA, QUESO"
+    ],
+    [
+      "RANCHERA",
+      "MAIZ TIERNO, CARNE DESMECHADA, TOMATE, PIMENTON, SALCHICHA Y QUESO"
+    ],
+    [
+      "TEXANA",
+      "MAIZ TIERNO, CARNE DESMECHADA, TOMATE, PIMENTON, CHORIZO Y QUESO"
+    ],
+    [
+      "CALIFORNIA",
+      "CEBOLLA, POLLO, QUESO Y SALSA BQ"
+    ],
+    [
+      "VENEZOLANA",
+      "JAMON, MAIZ, PIMENTON, TOCINETA Y QUESO"
+    ],
+    [
+      "TROPICAL",
+      "DURAZNOS, UVAS PASAS, CEREZA, PIÑA Y QUESO"
+    ],
+    [
+      "MIEL MOSTAZA",
+      "POLLO DESMECHADO Y QUESO"
+    ],
+    [
+      "BBQ",
+      "POLLO EN SALSA BBQ, QUESO"
+    ]
+  ],
+  "productosCompletos": 23,
+  "preciosLegibles": 21,
+  "preferenciasEsperadas": [
+    "COMBO LASAGNA",
+    "COMBO BROASTER",
+    "HAMBURGUESA SUPER ESPECIAL",
+    "HAMBURGUESA SENCILLA",
+    "PERRO ZENU",
+    "PERRO AMERICANO"
+  ],
+  "descripcionSuperMexicana": "CARNE ARTESANAL, AGUACATE, TOSTACOS, JALAPEÑOS, TOCINETA, JAMON, LECHUGA, TOMATE Y SALSAS"
+}
