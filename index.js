@@ -2612,7 +2612,7 @@ async function completarFotosEnServidor(resultado, entrada, informar, signal) {
 
 const TABLA_CACHE_CARTA = 'velox_cache_carta';
 
-function huellaArchivosCarta(archivos, version = 'lectura-menu-v18-bandas-visuales') {
+function huellaArchivosCarta(archivos, version = 'lectura-menu-v19-reuso-categorias') {
     const huellas = archivos.map(({buffer, mimetype}) => [
         mimetype, crypto.createHash('sha256').update(buffer).digest('hex')
     ]);
@@ -2682,6 +2682,13 @@ async function ejecutarLecturaEnFondo(id, entrada, liberar) {
         const avance = (inicio, total) =>
             informar(`Leyendo páginas ${inicio + 1}–${Math.min(inicio + 2, total)} de ${total}…`);
         const tarea = async () => {
+            if(!entrada.renovarFotos){
+                const {data,error}=await supabaseAdmin.from(TABLA_CACHE_CARTA).select('resultado').eq('restaurante_id',entrada.restaurante_id).maybeSingle();
+                if(error)throw error;
+                if(data?.resultado?.huellaIdentidad===entrada.huellaIdentidad && Array.isArray(data.resultado.productos)){
+                    for(const [clave,foto] of fotosReutilizablesMenu(data.resultado.productos)) if(!entrada.fotosActuales.has(clave))entrada.fotosActuales.set(clave,foto);
+                }
+            }
             const guardada = await reutilizarLecturaCarta(entrada);
             const resultado = guardada || await actualizarPreferenciasCache(entrada, controlador.signal) || await procesarFuentesLecturaMenu(
                 entrada, () => controlador.signal.aborted, avance, controlador.signal);
@@ -2824,10 +2831,17 @@ function fotosReutilizablesMenu(productos) {
 }
 
 function unificarCategoriasCombo(productos) {
- const clave=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').replace(/\s+/g,' ').trim();
+ const clave=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ const distancia=(a,b)=>{let fila=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const sig=[i];for(let j=1;j<=b.length;j++)sig[j]=Math.min(sig[j-1]+1,fila[j]+1,fila[j-1]+(a[i-1]===b[j-1]?0:1));fila=sig;}return fila[b.length];};
  const originales=new Map();
  for(const p of productos) if(!p.opciones?.some(o=>o.grupo==='__velox_combo_family__')) {const k=clave(p.categoria);if(k&&!originales.has(k)) originales.set(k,p.categoria);}
- return productos.map(p=>{const combo=p.opciones?.some(o=>o.grupo==='__velox_combo_family__');if(!combo)return p;const categoria=originales.get(clave(p.categoria));return categoria?{...p,categoria}:p;});
+ return productos.map(p=>{
+ const marcador=p.opciones?.find(o=>o.grupo==='__velox_combo_family__');if(!marcador)return p;
+ const k=clave(p.categoria), m=clave(marcador.nombre);
+ let categoria=originales.get(k)||originales.get(m);
+ if(!categoria){const candidatos=[...originales].filter(([c])=>[k,m].some(v=>Math.min(v.length,c.length)>=6&&distancia(v,c)<=1));if(candidatos.length===1)categoria=candidatos[0][1];}
+ return categoria?{...p,categoria,opciones:p.opciones.map(o=>o===marcador?{...o,nombre:categoria}:o)}:p;
+ });
 }
 
 async function auditarPreferenciasMenu(productos, restaurante_id, idLectura, signal) {
