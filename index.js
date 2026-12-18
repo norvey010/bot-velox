@@ -3320,23 +3320,18 @@ app.post('/api/publicar-menu', autenticarImportacionMenu, async (req, res) => {
                 if (!urls.has(producto.imagen_url)) throw errorMenu(`Revisa la foto de «${producto.nombre}».`);
             }
         }
-        let data;
-        for (let intento = 0; intento < 3; intento++) {
-            const { data: versionActual, error: errorVersionActual } = await req.supabaseUsuario.rpc('velox_menu_version', {
-                p_restaurante: restauranteId
-            });
-            if (errorVersionActual) throw errorVersionActual;
-            const resultadoPublicacion = await req.supabaseUsuario.rpc('velox_publicar_menu', {
-                p_restaurante: restauranteId, p_productos: productos, p_version: versionActual
-            });
-            if (!resultadoPublicacion.error) {
-                data = resultadoPublicacion.data;
-                break;
+        const resultadoPublicacion = await req.supabaseUsuario.rpc('velox_publicar_menu', {
+            p_restaurante: restauranteId, p_productos: productos, p_version: version
+        });
+        if (resultadoPublicacion.error) {
+            if (resultadoPublicacion.error.message?.includes('CARTA_CAMBIO')) {
+                return res.status(409).json({error:'La carta publicada cambió desde que abriste el borrador. Tus cambios se conservan; revisa la carta actual antes de publicar.'});
             }
-            if (!resultadoPublicacion.error.message?.includes('CARTA_CAMBIO') || intento === 2) {
-                throw resultadoPublicacion.error;
-            }
+            throw resultadoPublicacion.error;
         }
+        const data = resultadoPublicacion.data;
+        if (Number(data) !== productos.length) throw errorMenu('No pudimos confirmar todos los productos publicados. Revisa tu carta antes de reintentar.');
+        console.info('Publicación menú confirmada:', JSON.stringify({restaurante_id:restauranteId,lectura_id:req.body?.lectura_id||null,count:data}));
         const lecturaId = req.body?.lectura_id;
         if (typeof lecturaId === 'string' && /^[0-9a-f-]{36}$/i.test(lecturaId)) {
             try {
