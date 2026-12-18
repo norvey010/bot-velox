@@ -26,6 +26,8 @@ function normalizarCategoriaMenu(categoria) {
 
 function resolverCategoriaCombo(producto) {
     const categoriaOriginal = normalizarCategoriaMenu(producto._categoriaOriginal || producto.categoria);
+    const familiaGuardada = obtenerMetadataFamiliaCombo(producto);
+    if (familiaGuardada && normalizarTexto(familiaGuardada).trim() !== 'otros') return normalizarCategoriaMenu(familiaGuardada);
     return esProductoCombo(producto) ? normalizarCategoriaMenu(resolverFamiliaCombo(producto)) : categoriaOriginal;
 }
 
