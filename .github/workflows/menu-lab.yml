@@ -39,6 +39,16 @@ jobs:
           path: /tmp/velox-menu-lab
           retention-days: 7
 
+      - run: node tests/menu-lab/generate-diversity.cjs --check
+      - run: node tests/menu-lab/generate-diversity.cjs --render /tmp/velox-diversity
+      - run: test "$(find /tmp/velox-diversity -name '*.png' | wc -l)" -eq 360
+      - run: test "$(find /tmp/velox-diversity -name '*.pdf' | wc -l)" -eq 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diverse-menu-documents
+          path: /tmp/velox-diversity
+          retention-days: 7
+
   real-vision-qa:
     if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/qa/sexta-prueba-aislada' && inputs.run_real == true }}
     needs: offline-menu-tests
