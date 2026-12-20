@@ -3,6 +3,19 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      run_real:
+        description: 'Explicitly authorize real QA API calls'
+        type: boolean
+        default: false
+      qa_model:
+        description: 'Exact model to validate (no fallback)'
+        type: string
+        required: false
+      qa_token_budget:
+        description: 'Cumulative token stop threshold (not a billing cap)'
+        type: number
+        default: 0
 permissions:
   contents: read
 jobs:
@@ -16,6 +29,7 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: node tests/menu-lab/run.cjs
+      - run: node tests/menu-lab/run-real.cjs --check
 
       - run: node tests/menu-lab/generate-vision.cjs /tmp/velox-menu-lab
       - run: test "$(find /tmp/velox-menu-lab -name '*.png' | wc -l)" -eq 21
@@ -24,3 +38,26 @@ jobs:
           name: synthetic-menu-images
           path: /tmp/velox-menu-lab
           retention-days: 7
+
+  real-vision-qa:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/qa/sexta-prueba-aislada' && inputs.run_real == true }}
+    needs: offline-menu-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: velox-qa
+    concurrency:
+      group: velox-real-menu-qa
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: node tests/menu-lab/run-real.cjs --real
+        env:
+          VELOX_QA_OPENAI_API_KEY: ${{ secrets.VELOX_QA_OPENAI_API_KEY }}
+          VELOX_QA_MENU_MODEL: ${{ inputs.qa_model }}
+          VELOX_QA_MAX_TOTAL_TOKENS: ${{ inputs.qa_token_budget }}
