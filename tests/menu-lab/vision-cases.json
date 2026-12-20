@@ -22,6 +22,15 @@
             "precio": 14000,
             "descripcion": "Receta tradicional",
             "opciones": []
+          },
+          {
+            "nombre": "Promoción de la casa",
+            "descripcion": "Hamburguesa, sushi, papas",
+            "precio": 29000,
+            "opciones": [],
+            "categorias_esperadas": [
+              "Hamburguesas"
+            ]
           }
         ]
       }
@@ -82,6 +91,15 @@
                 "nombre": "Carnes",
                 "max_selecciones": 2
               }
+            ]
+          },
+          {
+            "nombre": "Combo especial",
+            "descripcion": "Pizza, lasaña, ensalada",
+            "precio": 35000,
+            "opciones": [],
+            "categorias_esperadas": [
+              "Pizzas"
             ]
           }
         ]
@@ -167,6 +185,15 @@
             "precio": 20000,
             "descripcion": "Receta tradicional",
             "opciones": []
+          },
+          {
+            "nombre": "Set lunch",
+            "descripcion": "Falafel, hummus, ensalada",
+            "precio": 28000,
+            "opciones": [],
+            "categorias_esperadas": [
+              "Falafel"
+            ]
           }
         ]
       },
@@ -190,6 +217,15 @@
             "precio": 21000,
             "descripcion": "Receta tradicional",
             "opciones": []
+          },
+          {
+            "nombre": "Meal deal",
+            "descripcion": "Ramen, gyoza, té",
+            "precio": 32000,
+            "opciones": [],
+            "categorias_esperadas": [
+              "Ramen"
+            ]
           }
         ]
       },
@@ -213,6 +249,15 @@
             "precio": 22000,
             "descripcion": "Receta tradicional",
             "opciones": []
+          },
+          {
+            "nombre": "Combo sin detalle",
+            "descripcion": "Especial de la casa",
+            "precio": 24000,
+            "opciones": [],
+            "categorias_esperadas": [
+              "Otros"
+            ]
           }
         ]
       }
