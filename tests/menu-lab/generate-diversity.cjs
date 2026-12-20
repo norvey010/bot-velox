@@ -88,6 +88,12 @@ function svg(doc,page,pageIndex){
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><rect width="'+w+'" height="'+h+'" fill="'+l.bg+'"/><g fill="'+l.fg+'" font-family="'+l.font+'"'+(l.angle?' transform="rotate('+l.angle+' '+w/2+' '+h/2+')"':'')+'>'+body+'</g></svg>';
 }
+function selectBlock(docs,block){
+ // Each block has one document per cuisine. PDF cases are reserved for the upload path.
+ assert(Number.isInteger(block)&&block>=0&&block<27,'Diversity block must be 0..26');
+ const byCuisine=cuisines.map(c=>docs.filter(d=>d.cocina===c[0]&&d.format==='png'));
+ return byCuisine.map((group,i)=>group[(block+i*7)%group.length]);
+}
 function check(docs){
  assert.equal(docs.length,300);assert.equal(new Set(docs.map(d=>d.id)).size,300);
  assert.equal(new Set(docs.map(d=>d.layout)).size,10);
@@ -95,6 +101,8 @@ function check(docs){
  assert.equal(docs.filter(d=>d.pages.some(p=>p.productos.some(x=>x.opciones.length))).length,60);
  assert.equal(docs.filter(d=>d.pages.some(p=>p.productos.some(x=>x.categorias_esperadas))).length,60);
  assert.equal(docs.reduce((n,d)=>n+d.pages.length,0),400);
+ const covered=Array.from({length:27},(_,i)=>selectBlock(docs,i)).flat();
+ assert.equal(new Set(covered.map(d=>d.id)).size,270);
  const hashes=new Set();
  for(const d of docs)for(const [i,p] of d.pages.entries()){
   assert(p.productos.every(x=>x.nombre&&x.categoria===p.categoria&&Number.isInteger(x.precio)));
@@ -107,9 +115,10 @@ async function main(){
  const docs=build(),summary=check(docs);
  if(process.argv[2]==='--check'){console.log(JSON.stringify(summary));return;}
  assert.equal(process.argv[2],'--render');const out=process.argv[3];assert(out,'Output directory required');
+ const selected=process.argv[4]===undefined?docs:selectBlock(docs,Number(process.argv[4]));
  const sharp=require('sharp'),{PDFDocument}=require('pdf-lib');
  fs.mkdirSync(out,{recursive:true});
- for(const d of docs){
+ for(const d of selected){
   const dir=path.join(out,d.id);fs.mkdirSync(dir,{recursive:true});
   const l=layouts.find(x=>x.id===d.layout),pdf=d.format==='pdf'?await PDFDocument.create():null;
   for(const [i,p] of d.pages.entries()){
@@ -120,8 +129,8 @@ async function main(){
   }
   if(pdf)fs.writeFileSync(path.join(dir,'carta.pdf'),await pdf.save());
  }
- fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify(docs,null,2));
+ fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify(selected,null,2));
  console.log(JSON.stringify(summary));
 }
-module.exports={build,svg,check};
+module.exports={build,svg,check,selectBlock};
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1;});
