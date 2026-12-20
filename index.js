@@ -2818,10 +2818,30 @@ function fotosReutilizablesMenu(productos) {
 }
 
 function unificarCategoriasCombo(productos) {
- const clave=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').replace(/\s+/g,' ').trim();
- const originales=new Map();
- for(const p of productos) if(!p.opciones?.some(o=>o.grupo==='__velox_combo_family__')) {const k=clave(p.categoria);if(k&&!originales.has(k)) originales.set(k,p.categoria);}
- return productos.map(p=>{const combo=p.opciones?.some(o=>o.grupo==='__velox_combo_family__');if(!combo)return p;const categoria=originales.get(clave(p.categoria));return categoria?{...p,categoria}:p;});
+    const clave = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').replace(/\s+/g, ' ').trim();
+    const esCombo = p => p.opciones?.some(o => o.grupo === '__velox_combo_family__');
+    const originales = new Map();
+    const familiasCombo = new Map();
+    for (const p of productos) {
+        const k = clave(p.categoria);
+        if (!k || esCombo(p)) continue;
+        if (!originales.has(k)) originales.set(k, new Set());
+        originales.get(k).add(p.categoria);
+    }
+    return productos.map(p => {
+        if (!esCombo(p)) return p;
+        const k = clave(p.categoria);
+        if (!k) return p;
+        const candidatas = originales.get(k);
+        // Never collapse distinct literal section headings or guess between them.
+        if (candidatas?.has(p.categoria)) return p;
+        if (candidatas?.size > 1) return p;
+        if (candidatas?.size === 1) return {...p, categoria: [...candidatas][0]};
+        // A menu can contain only combos. Canonicalize equivalent spellings
+        // without merging different dishes or changing any other field.
+        if (!familiasCombo.has(k)) familiasCombo.set(k, p.categoria);
+        return {...p, categoria: familiasCombo.get(k)};
+    });
 }
 
 async function auditarPreferenciasMenu(productos, restaurante_id, idLectura, signal) {
@@ -3025,8 +3045,12 @@ REGLAS OBLIGATORIAS:
         const inferirFamiliaCombo = producto => {
             const declarada = String(producto.familia_combo || "").trim();
             const categoria = String(producto.categoria || "").trim();
-            const especifica = valor => valor && !/^(?:combos?|otros?|sin categor[ií]a)$/i.test(valor);
-            return especifica(declarada) ? declarada : especifica(categoria) ? categoria : "Otros";
+            const especifica = valor => valor && !/^(?:combos?|promoci[oó]n(?:es)?|ofertas?|otros?|general|sin categor[ií]a|men[uú]s? combinados?)$/i.test(valor);
+            // An explicit unknown family is not evidence for the source heading.
+            // Modern transcription always supplies familia_combo; only legacy
+            // payloads without that field retain the existing category fallback.
+            if (typeof producto.familia_combo === "string") return especifica(declarada) ? declarada : "Otros";
+            return especifica(categoria) ? categoria : "Otros";
         };
         const esProductoCombo = producto => {
             if (typeof producto.es_combo === "boolean") return producto.es_combo;

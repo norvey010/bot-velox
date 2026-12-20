@@ -239,6 +239,10 @@
                 "nombre": "Limón",
                 "max_selecciones": 1
               }
+            ],
+            "categorias_esperadas": [
+              "Pollo",
+              "Pollos"
             ]
           },
           {
@@ -256,6 +260,12 @@
                 "nombre": "Limón",
                 "max_selecciones": 1
               }
+            ],
+            "categorias_esperadas": [
+              "Perro",
+              "Perros",
+              "Perro caliente",
+              "Perros calientes"
             ]
           },
           {
@@ -273,7 +283,20 @@
                 "nombre": "Limón",
                 "max_selecciones": 1
               }
+            ],
+            "categorias_esperadas": [
+              "Otros"
             ]
+          },
+          {
+            "nombre": "Promoción A",
+            "descripcion": "Arroz chino, 1/2 pollo a la Broaster, papas",
+            "categorias_esperadas": [
+              "Arroz chino",
+              "Arroces chinos"
+            ],
+            "precio": 31000,
+            "opciones": []
           }
         ]
       },
@@ -295,6 +318,10 @@
                 "nombre": "Limón",
                 "max_selecciones": 1
               }
+            ],
+            "categorias_esperadas": [
+              "Pollo",
+              "Pollos"
             ]
           },
           {
@@ -312,6 +339,12 @@
                 "nombre": "Limón",
                 "max_selecciones": 1
               }
+            ],
+            "categorias_esperadas": [
+              "Perro",
+              "Perros",
+              "Perro caliente",
+              "Perros calientes"
             ]
           },
           {
@@ -329,7 +362,20 @@
                 "nombre": "Limón",
                 "max_selecciones": 1
               }
+            ],
+            "categorias_esperadas": [
+              "Otros"
             ]
+          },
+          {
+            "nombre": "Promoción B",
+            "descripcion": "1/2 pollo a la Broaster, arroz chino, papas",
+            "categorias_esperadas": [
+              "Pollo a la Broaster",
+              "Pollo Broaster"
+            ],
+            "precio": 32000,
+            "opciones": []
           }
         ]
       },
@@ -351,6 +397,10 @@
                 "nombre": "Limón",
                 "max_selecciones": 1
               }
+            ],
+            "categorias_esperadas": [
+              "Pollo",
+              "Pollos"
             ]
           },
           {
@@ -368,6 +418,12 @@
                 "nombre": "Limón",
                 "max_selecciones": 1
               }
+            ],
+            "categorias_esperadas": [
+              "Perro",
+              "Perros",
+              "Perro caliente",
+              "Perros calientes"
             ]
           },
           {
@@ -385,7 +441,20 @@
                 "nombre": "Limón",
                 "max_selecciones": 1
               }
+            ],
+            "categorias_esperadas": [
+              "Otros"
             ]
+          },
+          {
+            "nombre": "Combo pizza",
+            "descripcion": "Pizza, alitas de pollo, papas",
+            "categorias_esperadas": [
+              "Pizza",
+              "Pizzas"
+            ],
+            "precio": 33000,
+            "opciones": []
           }
         ]
       },
@@ -407,6 +476,10 @@
                 "nombre": "Limón",
                 "max_selecciones": 1
               }
+            ],
+            "categorias_esperadas": [
+              "Pollo",
+              "Pollos"
             ]
           },
           {
@@ -424,6 +497,12 @@
                 "nombre": "Limón",
                 "max_selecciones": 1
               }
+            ],
+            "categorias_esperadas": [
+              "Perro",
+              "Perros",
+              "Perro caliente",
+              "Perros calientes"
             ]
           },
           {
@@ -441,7 +520,19 @@
                 "nombre": "Limón",
                 "max_selecciones": 1
               }
+            ],
+            "categorias_esperadas": [
+              "Otros"
             ]
+          },
+          {
+            "nombre": "Promoción D",
+            "descripcion": "Sushi, yakisoba, ensalada",
+            "categorias_esperadas": [
+              "Sushi"
+            ],
+            "precio": 34000,
+            "opciones": []
           }
         ]
       },
@@ -463,6 +554,10 @@
                 "nombre": "Limón",
                 "max_selecciones": 1
               }
+            ],
+            "categorias_esperadas": [
+              "Pollo",
+              "Pollos"
             ]
           },
           {
@@ -480,6 +575,12 @@
                 "nombre": "Limón",
                 "max_selecciones": 1
               }
+            ],
+            "categorias_esperadas": [
+              "Perro",
+              "Perros",
+              "Perro caliente",
+              "Perros calientes"
             ]
           },
           {
@@ -497,7 +598,20 @@
                 "nombre": "Limón",
                 "max_selecciones": 1
               }
+            ],
+            "categorias_esperadas": [
+              "Otros"
             ]
+          },
+          {
+            "nombre": "Promoción E",
+            "descripcion": "Lasaña, pizza, ensalada",
+            "categorias_esperadas": [
+              "Lasaña",
+              "Lasañas"
+            ],
+            "precio": 35000,
+            "opciones": []
           }
         ]
       }

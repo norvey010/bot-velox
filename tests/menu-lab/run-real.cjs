@@ -39,9 +39,11 @@ function compare(c, actual) {
     if (matches.length !== 1) { errors.push(e.nombre + ': missing or duplicate'); continue; }
     const a = matches[0];
     for (const k of ['precio','descripcion']) if (a[k] !== e[k]) errors.push(e.nombre + ': ' + k);
-    // Combo fixtures do not encode the expected semantic main-dish category.
-    // Do not claim that category was verified for these cases.
-    if (!/^combo\b/i.test(e.nombre) && a.categoria !== e.categoria) errors.push(e.nombre + ': categoria');
+    if (Array.isArray(e.categorias_esperadas)) {
+      const key = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+      if (!e.categorias_esperadas.some(cat => key(cat) === key(a.categoria))) errors.push(e.nombre + ': categoria de combo');
+      if (!a.opciones?.some(o => o.grupo === '__velox_combo_family__')) errors.push(e.nombre + ': marcador de combo ausente');
+    } else if (a.categoria !== e.categoria) errors.push(e.nombre + ': categoria');
     if (!same(options(a.opciones), options(e.opciones))) errors.push(e.nombre + ': opciones/limites');
     if (a.revision_opciones) errors.push(e.nombre + ': revision_opciones');
   }
@@ -107,7 +109,7 @@ async function main() {
     }
     const passed=results.length===2*fixtures.length && results.every(r=>r.errors.length===0) && calls===plannedCalls;
     console.log(JSON.stringify({type:'real-summary',passed,roundsCompleted:2,realCalls:calls,totalTokens,results,
-      scope:'Synthetic images through actual transcription and preference audit; excludes photo generation, DB, WhatsApp, browser, and combo category oracle'}));
+      scope:'Synthetic images through actual transcription and preference audit; includes explicit combo category oracle; excludes photo generation, DB, WhatsApp and browser'}));
     if (!passed) process.exitCode=1;
   } finally {
     fs.rmSync(dir,{recursive:true,force:true});

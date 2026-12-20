@@ -89,5 +89,61 @@ async function regressionCatalogoExplicito() {
   console.log('Regresión catálogo explícito, ronda '+round+': '+scenarios.length+'/'+scenarios.length+' escenarios simulados aprobados.');
  }
  console.log(checked+' escenarios de importación simulada; 0 llamadas reales a IA.');
+ // Verify the fallback through the complete import pipeline, not just the helper.
+ const categoryScenarios=[
+  {nombre:'Combo A',categoria:'Comidas rápidas',es_combo:true,familia_combo:'Otros',expected:'Otros'},
+  {nombre:'Combo B',categoria:'Almuerzos',es_combo:true,familia_combo:'',expected:'Otros'},
+  {nombre:'Combo C',categoria:'Promociones',es_combo:true,familia_combo:'Promociones',expected:'Otros'},
+  {nombre:'Combo D',categoria:'Combos',es_combo:true,familia_combo:'Arroz chino',expected:'Arroz chino'},
+  {nombre:'Plato E',categoria:'Almuerzos',es_combo:false,familia_combo:'',expected:'Almuerzos'},
+  {nombre:'Combo F',categoria:'Pizzas',es_combo:true,expected:'Pizzas'}
+ ];
+ for(let round=1;round<=2;round++){
+  const productos=categoryScenarios.map(({expected,...p})=>({...p,precio:25000,descripcion:'Texto literal',familia:'',revision_opciones:false,opciones:[],preferencias_secundarias:[],referencias_catalogo:[]}));
+  const openai={chat:{completions:{create:async()=>({model:'mock-qa',usage:{total_tokens:0},choices:[{finish_reason:'stop',message:{content:JSON.stringify({productos,variantes:[]})}}]})}}};
+  const {procesarFuentesLecturaMenu}=build(openai,()=>{},async p=>p,validarProductosMenu,m=>new Error(m),{env:{}},{info:()=>{}});
+  const result=await procesarFuentesLecturaMenu({fuentesMenu:[{type:'text',text:'Carta ficticia QA'}],versionMenu:'qa',restaurante_id:'synthetic-qa',idLectura:'qa-categories-'+round,fotosActuales:new Map()});
+  assert.deepEqual(result.productos.map(p=>p.categoria),categoryScenarios.map(p=>p.expected));
+  for(let i=0;i<productos.length;i++){
+   const p=result.productos[i];
+   assert.equal(p.nombre,productos[i].nombre);
+   assert.equal(p.precio,productos[i].precio);
+   assert.equal(p.descripcion,productos[i].descripcion);
+   assert.equal(p.revision_opciones,false);
+   assert.equal(p.opciones.filter(o=>!o.grupo.startsWith('__')).length,0);
+  }
+  console.log('Regresión clasificación de categorías, ronda '+round+': '+categoryScenarios.length+'/'+categoryScenarios.length+' escenarios simulados aprobados.');
+ }
+
 }
 regressionCatalogoExplicito().catch(e=>{console.error(e);process.exitCode=1;});
+
+
+// Category-only regression: execute the same helper used by the import pipeline.
+function regressionCategoriasCombo() {
+ const start=source.indexOf('function unificarCategoriasCombo(');
+ const end=source.indexOf('async function auditarPreferenciasMenu(',start);
+ assert(start>=0 && end>start);
+ const normalize=new Function(source.slice(start,end)+'return unificarCategoriasCombo;')();
+ const combo=(nombre,categoria)=>({nombre,categoria,precio:25000,descripcion:'Descripción literal',revision_opciones:false,imagen_url:'https://example.invalid/qa.webp',opciones:[{grupo:'Sabor',nombre:'Original',max_selecciones:2},{grupo:'__velox_combo_family__',nombre:categoria}]});
+ const normal=(nombre,categoria)=>({nombre,categoria,precio:15000,descripcion:'Texto literal',opciones:[]});
+ const scenarios=[
+  {id:'only-combos',input:[combo('A','Arroz chino'),combo('B',' ARROZ  CHINO '),combo('C','Arroz paisa')],expected:['Arroz chino','Arroz chino','Arroz paisa']},
+  {id:'literal-heading',input:[combo('A','pizzas'),normal('B','Pizzas'),combo('C','Pizzas')],expected:['Pizzas','Pizzas','Pizzas']},
+  {id:'ambiguous-headings',input:[normal('A','Té'),normal('B','TE'),combo('C','te'),combo('D','TE')],expected:['Té','TE','te','TE']},
+  {id:'accents-and-spaces',input:[combo('A','Cafetería'),combo('B','cafeteria'),combo('C','Cafetería especial')],expected:['Cafetería','Cafetería','Cafetería especial']},
+  {id:'unknown-and-distinct',input:[combo('A','Otros'),combo('B','Pollo'),combo('C','Pollo a la Broaster'),normal('D','Combos y platos')],expected:['Otros','Pollo','Pollo a la Broaster','Combos y platos']}
+ ];
+ for(let round=1;round<=2;round++){
+  for(const s of scenarios){
+   const before=JSON.stringify(s.input);
+   const output=normalize(s.input);
+   assert.deepEqual(output.map(p=>p.categoria),s.expected,s.id);
+   assert.deepEqual(output.map(({categoria,...p})=>p),s.input.map(({categoria,...p})=>p),s.id+' changed other fields');
+   assert.equal(JSON.stringify(s.input),before,s.id+' mutated input');
+   assert.deepEqual(normalize(output),output,s.id+' not idempotent');
+  }
+  console.log('Regresión categorías de combos, ronda '+round+': '+scenarios.length+'/'+scenarios.length+' escenarios offline aprobados.');
+ }
+}
+regressionCategoriasCombo();
