@@ -40,6 +40,18 @@ function build(){
    precio:si===1&&i===2?0:8500+ci*1500+si*700+li*100+i*2500,
    categoria:i<4?c[1]:c[2],opciones:[]
   }));
+  // Vary semantics as well as appearance: closed options and explicit combos.
+  if(li===2||li===6){
+   const p=products[0],group=ci===8?'Side':ci===9?'Accompagnement':'Acompañamiento';
+   const names=c[3].slice(4).map(x=>x[0]);
+   p.opciones=names.map(nombre=>({grupo:group,nombre,max_selecciones:1}));
+  }
+  if(li===3||li===4){
+   const p=products[0];
+   p.nombre='Combo '+p.nombre;
+   p.descripcion=c[3][0][0]+', '+c[3][4][0]+'. '+p.descripcion;
+   p.categorias_esperadas=[p.categoria];
+  }
   const pages=si===2?[{categoria:c[1],productos:products.slice(0,4)},{categoria:c[2],productos:products.slice(4)}]:[{categoria:c[1],productos:products}];
   docs.push({id,cocina:c[0],scenario,layout:l.id,format:l.pdf?'pdf':'png',pages});
  }
@@ -67,6 +79,11 @@ function svg(doc,page,pageIndex){
   body+=text(l.price==='below'?x:px,l.price==='below'?y+66:y+34,fmt,nameSize-3,l.price==='right'?'text-anchor="end"':'');
   const dy=l.price==='below'?y+102:y+70;
   for(const [j,line] of wrap(p.descripcion,Math.floor(cw/(descSize*0.62))).entries())body+=text(x,dy+j*(descSize+5),line,descSize);
+  if(p.opciones.length){
+   const yy=dy+wrap(p.descripcion,Math.floor(cw/(descSize*0.62))).length*(descSize+5)+12;
+   const label=p.opciones[0].grupo+': elige 1: '+p.opciones.map(o=>o.nombre).join(' / ');
+   for(const [j,line] of wrap(label,Math.floor(cw/(descSize*0.62))).entries())body+=text(x,yy+j*(descSize+5),line,descSize);
+  }
   if(!l.card)body+='<path d="M'+x+' '+(y+rh-12)+' H'+(x+cw)+'" stroke="'+l.fg+'" opacity=".25"/>';
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><rect width="'+w+'" height="'+h+'" fill="'+l.bg+'"/><g fill="'+l.fg+'" font-family="'+l.font+'"'+(l.angle?' transform="rotate('+l.angle+' '+w/2+' '+h/2+')"':'')+'>'+body+'</g></svg>';
@@ -75,6 +92,8 @@ function check(docs){
  assert.equal(docs.length,300);assert.equal(new Set(docs.map(d=>d.id)).size,300);
  assert.equal(new Set(docs.map(d=>d.layout)).size,10);
  assert.equal(docs.filter(d=>d.format==='pdf').length,30);
+ assert.equal(docs.filter(d=>d.pages.some(p=>p.productos.some(x=>x.opciones.length))).length,60);
+ assert.equal(docs.filter(d=>d.pages.some(p=>p.productos.some(x=>x.categorias_esperadas))).length,60);
  assert.equal(docs.reduce((n,d)=>n+d.pages.length,0),400);
  const hashes=new Set();
  for(const d of docs)for(const [i,p] of d.pages.entries()){
