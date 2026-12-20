@@ -115,6 +115,29 @@ async function regressionCatalogoExplicito() {
   console.log('Regresión clasificación de categorías, ronda '+round+': '+categoryScenarios.length+'/'+categoryScenarios.length+' escenarios simulados aprobados.');
  }
 
+
+ // Descriptions: test literal storage and the independent option path with mock AI.
+ const fixtures=require('./vision-cases.json');
+ const selected=[...fixtures[0].paginas[0].productos.slice(0,3),...fixtures[1].paginas[1].productos,...fixtures[4].paginas[0].productos,...fixtures[4].paginas[1].productos];
+ for(let round=1;round<=2;round++){
+  const productos=selected.map((p,i)=>({nombre:p.nombre,categoria:'QA',familia:'',es_combo:false,familia_combo:'',precio:p.precio,descripcion:p.descripcion,revision_opciones:false,opciones:p.opciones,preferencias_secundarias:[],referencias_catalogo:[]}));
+  let calls=0;
+  const openai={chat:{completions:{create:async()=>{calls++;return {model:'mock-qa',usage:{total_tokens:0},choices:[{finish_reason:'stop',message:{content:JSON.stringify({productos,variantes:[]})}}]};}}}};
+  const {procesarFuentesLecturaMenu}=build(openai,()=>{},async p=>p,validarProductosMenu,m=>new Error(m),{env:{}},{info:()=>{}});
+  const result=await procesarFuentesLecturaMenu({fuentesMenu:[{type:'text',text:'Carta ficticia QA'}],versionMenu:'qa',restaurante_id:'synthetic-qa',idLectura:'qa-description-'+round,fotosActuales:new Map()});
+  assert.equal(calls,1);
+  assert.equal(result.productos.length,selected.length);
+  for(let i=0;i<selected.length;i++){
+   const actual=result.productos[i],expected=selected[i];
+   assert.equal(actual.nombre,expected.nombre);
+   assert.equal(actual.precio,expected.precio);
+   assert.equal(actual.descripcion,expected.descripcion);
+   assert.equal(actual.categoria,'QA');
+   assert.deepEqual(actual.opciones.filter(o=>!o.grupo.startsWith('__')).map(o=>[o.grupo,o.nombre,o.max_selecciones]),expected.opciones.map(o=>[o.grupo,o.nombre,o.max_selecciones]));
+  }
+  console.log('Regresión descripción literal, ronda '+round+': '+selected.length+'/'+selected.length+' escenarios simulados aprobados.');
+ }
+
 }
 regressionCatalogoExplicito().catch(e=>{console.error(e);process.exitCode=1;});
 
