@@ -16,6 +16,10 @@ on:
         description: 'Cumulative token stop threshold (not a billing cap)'
         type: number
         default: 0
+      qa_diversity_block:
+        description: 'Diversity block 0–26; -1 runs the original 21-page suite'
+        type: number
+        default: -1
 permissions:
   contents: read
 jobs:
@@ -39,6 +43,7 @@ jobs:
           path: /tmp/velox-menu-lab
           retention-days: 7
 
+      - run: VELOX_QA_DIVERSITY_BLOCK=0 node tests/menu-lab/run-real.cjs --check
       - run: node tests/menu-lab/generate-diversity.cjs --check
       - run: node tests/menu-lab/generate-diversity.cjs --render /tmp/velox-diversity
       - run: test "$(find /tmp/velox-diversity -name '*.png' | wc -l)" -eq 360
@@ -71,3 +76,4 @@ jobs:
           VELOX_QA_OPENAI_API_KEY: ${{ secrets.VELOX_QA_OPENAI_API_KEY }}
           VELOX_QA_MENU_MODEL: ${{ inputs.qa_model }}
           VELOX_QA_MAX_TOTAL_TOKENS: ${{ inputs.qa_token_budget }}
+          VELOX_QA_DIVERSITY_BLOCK: ${{ inputs.qa_diversity_block }}
