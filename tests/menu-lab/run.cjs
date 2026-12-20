@@ -47,3 +47,47 @@ for(let max=1;max<=3;max++){
 }
 
 console.log(count+' casos aprobados; sin API, base de datos ni WhatsApp.');
+
+
+// Import pipeline regression with synthetic model output. No API, server, or database.
+async function regressionCatalogoExplicito() {
+ const inicio=source.indexOf('async function procesarFuentesLecturaMenu(');
+ const fin=source.indexOf('function errorLecturaMenu(',inicio);
+ const auxiliaresInicio=source.indexOf('function claveFotoMenu(');
+ const auxiliaresFin=source.indexOf('async function auditarPreferenciasMenu(',auxiliaresInicio);
+ assert(inicio>=0 && fin>inicio && auxiliaresInicio>=0 && auxiliaresFin>auxiliaresInicio);
+ const build=new Function('openai','registrarUsoIA','auditarPreferenciasMenu','validarProductosMenu','errorMenu','process','console',
+   source.slice(auxiliaresInicio,auxiliaresFin)+source.slice(inicio,fin)+'return {procesarFuentesLecturaMenu,claveFotoMenu};');
+ const scenarios=[
+  {id:'same-group',catalogGroup:'Sabor',refs:[{grupo:'Sabor',familia:'Pizzas',max_selecciones:3}],group:'Sabor',max:3,count:3,pending:false},
+  {id:'different-group',catalogGroup:'Sabores',refs:[{grupo:'Sabor',familia:'Pizzas',max_selecciones:2}],group:'Sabor',max:2,count:3,pending:false},
+  {id:'implicit-legacy',catalogGroup:'Sabores',refs:[],group:'Sabores',max:1,count:3,pending:false},
+  {id:'invalid-explicit',catalogGroup:'Sabores',refs:[{grupo:'Sabor',familia:'Pizzas',max_selecciones:0}],group:'Sabor',max:0,count:0,pending:true}
+ ];
+ let checked=0;
+ for(let round=1;round<=2;round++){
+  for(const s of scenarios){
+   const p={nombre:'Pizza familiar QA',precio:38700,descripcion:'Queso y masa',categoria:'Pizzas',familia:'Pizzas',es_combo:false,familia_combo:'',revision_opciones:false,opciones:[],preferencias_secundarias:[],referencias_catalogo:s.refs};
+   const variantes=['Hawaiana','Pollo','Champiñones'].map(nombre=>({nombre,grupo:s.catalogGroup,familia:'Pizzas',categoria:'Pizzas',descripcion:''}));
+   let calls=0;
+   const openai={chat:{completions:{create:async()=>{calls++;return {model:'mock-qa',usage:{total_tokens:0},choices:[{finish_reason:'stop',message:{content:JSON.stringify({productos:[p],variantes})}}]};}}}};
+   const {procesarFuentesLecturaMenu,claveFotoMenu}=build(openai,()=>{},async productos=>productos,validarProductosMenu,m=>new Error(m),{env:{}},{info:()=>{}});
+   const photo='https://example.invalid/qa-photo.webp';
+   const result=await procesarFuentesLecturaMenu({fuentesMenu:[{type:'text',text:'Carta ficticia QA'}],versionMenu:'qa',restaurante_id:'synthetic-qa',idLectura:'qa-'+round,fotosActuales:new Map([[claveFotoMenu(p),photo]])});
+   assert.equal(calls,1,s.id);
+   assert.equal(result.productos.length,1,s.id);
+   const saved=result.productos[0];
+   assert.equal(saved.nombre,p.nombre,s.id);assert.equal(saved.precio,p.precio,s.id);
+   assert.equal(saved.descripcion,p.descripcion,s.id);assert.equal(saved.categoria,p.categoria,s.id);
+   assert.equal(saved.imagen_url,photo,s.id);assert.equal(saved.revision_opciones,s.pending,s.id);
+   const visible=saved.opciones.filter(o=>!o.grupo.startsWith('__'));
+   assert.equal(visible.length,s.count,s.id);
+   assert.deepEqual(visible.map(o=>o.nombre),s.count?variantes.map(o=>o.nombre):[],s.id);
+   assert(visible.every(o=>o.grupo===s.group&&o.max_selecciones===s.max),s.id);
+   checked++;
+  }
+  console.log('Regresión catálogo explícito, ronda '+round+': '+scenarios.length+'/'+scenarios.length+' escenarios simulados aprobados.');
+ }
+ console.log(checked+' escenarios de importación simulada; 0 llamadas reales a IA.');
+}
+regressionCatalogoExplicito().catch(e=>{console.error(e);process.exitCode=1;});

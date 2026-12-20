@@ -3047,8 +3047,14 @@ REGLAS OBLIGATORIAS:
         };
         const productosParaSupabase = todosLosProductos.map(p => {
             const opcionesDirectas = Array.isArray(p.opciones) ? p.opciones : [];
-            const opcionesFamilia = variantesPorFamilia.get(normalizarFamilia(p.familia)) || [];
-            const asociacionPendiente = opcionesFamilia.length === 0 && parecePresentacionPorTamano(p.nombre)
+            const familiaProducto = normalizarFamilia(p.familia);
+            const catalogoFamilia = variantesPorFamilia.get(familiaProducto) || [];
+            // Una referencia explícita define el grupo y el límite de selección.
+            // No añadir el mismo catálogo implícitamente: perdería el límite o duplicaría el selector.
+            const familiaReferenciada = Boolean(familiaProducto) && (p.referencias_catalogo || [])
+                .some(ref => normalizarFamilia(ref.familia) === familiaProducto);
+            const opcionesFamilia = familiaReferenciada ? [] : catalogoFamilia;
+            const asociacionPendiente = catalogoFamilia.length === 0 && parecePresentacionPorTamano(p.nombre)
                 && variantesPorCategoria.has(normalizarFamilia(p.categoria));
             const combo = esProductoCombo(p);
             const familiaCombo = combo ? inferirFamiliaCombo(p) : "";
