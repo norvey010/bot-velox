@@ -680,7 +680,7 @@
           {
             "nombre": "Café 1",
             "precio": 21000,
-            "descripcion": "Café negro, 250 ml. Todos los productos llevan canela molida.",
+            "descripcion": "Café negro, 250 ml. En esta página, todos llevan canela molida.",
             "opciones": [],
             "lineas_descripcion": [
               "Café negro, 250 ml."
@@ -689,7 +689,7 @@
           {
             "nombre": "Helado 1",
             "precio": 23500,
-            "descripcion": "Helado de vainilla, 2 bolas. Todos los productos llevan canela molida.",
+            "descripcion": "Helado de vainilla, 2 bolas. En esta página, todos llevan canela molida.",
             "opciones": [],
             "lineas_descripcion": [
               "Helado de vainilla, 2 bolas."
@@ -698,12 +698,12 @@
           {
             "nombre": "Malteada 1",
             "precio": 26000,
-            "descripcion": "Todos los productos llevan canela molida.",
+            "descripcion": "En esta página, todos llevan canela molida.",
             "opciones": [],
             "lineas_descripcion": []
           }
         ],
-        "nota_descriptiva": "Todos los productos llevan canela molida."
+        "nota_descriptiva": "En esta página, todos llevan canela molida."
       },
       {
         "categoria": "Cafetería",
