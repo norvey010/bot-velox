@@ -8,19 +8,23 @@
           {
             "nombre": "Clásica 1",
             "precio": 9000,
-            "descripcion": "Preparación de la casa",
-            "opciones": []
+            "descripcion": "Carne artesanal, 2 lonjas de tocineta, tostacos, queso y salsa de la casa.",
+            "opciones": [],
+            "lineas_descripcion": [
+              "Carne artesanal, 2 lonjas de tocineta,",
+              "tostacos, queso y salsa de la casa."
+            ]
           },
           {
             "nombre": "Doble 1",
             "precio": 11500,
-            "descripcion": "Con acompañamiento",
+            "descripcion": "Doble carne, 120 g de queso, sin cebolla.",
             "opciones": []
           },
           {
             "nombre": "Criolla 1",
             "precio": 14000,
-            "descripcion": "Receta tradicional",
+            "descripcion": "",
             "opciones": []
           },
           {
@@ -110,7 +114,7 @@
           {
             "nombre": "Personal 2",
             "precio": 13000,
-            "descripcion": "Preparación de la casa",
+            "descripcion": "Queso y tomate. Sabor: elige de 1 a 2: Pollo / Carnes",
             "opciones": [
               {
                 "grupo": "Sabor",
@@ -122,12 +126,17 @@
                 "nombre": "Carnes",
                 "max_selecciones": 2
               }
-            ]
+            ],
+            "lineas_descripcion": [
+              "Queso y tomate.",
+              "Sabor: elige de 1 a 2: Pollo / Carnes"
+            ],
+            "opciones_en_descripcion": true
           },
           {
             "nombre": "Familiar 2",
             "precio": 15500,
-            "descripcion": "Con acompañamiento",
+            "descripcion": "Masa fina, 200 g de queso, sin aceitunas.",
             "opciones": [
               {
                 "grupo": "Sabor",
@@ -144,7 +153,7 @@
           {
             "nombre": "Mediana 2",
             "precio": 18000,
-            "descripcion": "Receta tradicional",
+            "descripcion": "",
             "opciones": [
               {
                 "grupo": "Sabor",
@@ -671,22 +680,30 @@
           {
             "nombre": "Café 1",
             "precio": 21000,
-            "descripcion": "Preparación de la casa",
-            "opciones": []
+            "descripcion": "Café negro, 250 ml. Todos los productos llevan canela molida.",
+            "opciones": [],
+            "lineas_descripcion": [
+              "Café negro, 250 ml."
+            ]
           },
           {
             "nombre": "Helado 1",
             "precio": 23500,
-            "descripcion": "Con acompañamiento",
-            "opciones": []
+            "descripcion": "Helado de vainilla, 2 bolas. Todos los productos llevan canela molida.",
+            "opciones": [],
+            "lineas_descripcion": [
+              "Helado de vainilla, 2 bolas."
+            ]
           },
           {
             "nombre": "Malteada 1",
             "precio": 26000,
-            "descripcion": "Receta tradicional",
-            "opciones": []
+            "descripcion": "Todos los productos llevan canela molida.",
+            "opciones": [],
+            "lineas_descripcion": []
           }
-        ]
+        ],
+        "nota_descriptiva": "Todos los productos llevan canela molida."
       },
       {
         "categoria": "Cafetería",
@@ -694,19 +711,19 @@
           {
             "nombre": "Café 2",
             "precio": 22000,
-            "descripcion": "Preparación de la casa",
+            "descripcion": "Café con leche, 200 ml.",
             "opciones": []
           },
           {
             "nombre": "Helado 2",
             "precio": 24500,
-            "descripcion": "Con acompañamiento",
+            "descripcion": "Helado de fresa, sin cobertura.",
             "opciones": []
           },
           {
             "nombre": "Malteada 2",
             "precio": 27000,
-            "descripcion": "Receta tradicional",
+            "descripcion": "",
             "opciones": []
           }
         ]
