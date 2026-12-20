@@ -11,7 +11,11 @@ const os = require('node:os');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '../..');
-const fixtures = require('./vision-cases.json');
+const diversityBlock = Number(process.env.VELOX_QA_DIVERSITY_BLOCK ?? -1);
+assert(Number.isInteger(diversityBlock) && diversityBlock >= -1 && diversityBlock < 27,'Invalid diversity block');
+const diversity = diversityBlock >= 0;
+const corpus = require('./generate-diversity.cjs');
+const fixtures = diversity ? corpus.selectBlock(corpus.build(),diversityBlock).map(d=>({id:d.id,paginas:d.pages})) : require('./vision-cases.json');
 const source = fs.readFileSync(path.join(root, 'index.js'), 'utf8');
 function section(start, end) {
   const a = source.indexOf(start);
@@ -52,7 +56,7 @@ function compare(c, actual) {
 async function main() {
   const mode = process.argv[2];
   if (mode === '--check') {
-    console.log(JSON.stringify({mode:'check-only',realCalls:0,roundsPlanned:2,pageCount,productCount,plannedCalls}));
+    console.log(JSON.stringify({mode:'check-only',realCalls:0,roundsPlanned:2,diversityBlock,pageCount,productCount,plannedCalls}));
     return;
   }
   assert.equal(mode, '--real', 'Use --check or explicitly opt in with --real');
@@ -88,7 +92,8 @@ async function main() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),'velox-real-qa-'));
   const results=[];
   try {
-    const generated = spawnSync(process.execPath,[path.join(__dirname,'generate-vision.cjs'),dir],
+    const generatorArgs=diversity ? [path.join(__dirname,'generate-diversity.cjs'),'--render',dir,String(diversityBlock)] : [path.join(__dirname,'generate-vision.cjs'),dir];
+    const generated = spawnSync(process.execPath,generatorArgs,
       {cwd:root,stdio:'inherit',env:{PATH:process.env.PATH || '',SystemRoot:process.env.SystemRoot || ''}});
     assert.equal(generated.status,0,'Fixture generation failed');
     for (let round=1; round<=2; round++) {
@@ -108,7 +113,7 @@ async function main() {
       }
     }
     const passed=results.length===2*fixtures.length && results.every(r=>r.errors.length===0) && calls===plannedCalls;
-    console.log(JSON.stringify({type:'real-summary',passed,roundsCompleted:2,realCalls:calls,totalTokens,results,
+    console.log(JSON.stringify({type:'real-summary',passed,diversityBlock,roundsCompleted:2,realCalls:calls,totalTokens,results,
       scope:'Synthetic images through actual transcription and preference audit; includes explicit combo category oracle; excludes photo generation, DB, WhatsApp and browser'}));
     if (!passed) process.exitCode=1;
   } finally {
