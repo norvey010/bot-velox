@@ -428,7 +428,7 @@ function renderizarProductos(listaProds, mensajeVacio = 'Aún no hay productos e
 
     var html = '';
     for (const [categoria, lista] of productosPorCategoria) {
-        lista.sort(compararPreciosMenu);
+        if (!window.VELOX_VISTA_BORRADOR) lista.sort(compararPreciosMenu);
         const claseAnimacion = direccionAnimacionMenu === 'previous' ? 'menu-category-enter-previous' : 'menu-category-enter-next';
         html += `<div class="mb-8 ${claseAnimacion}"><h2 class="text-2xl md:text-3xl font-extrabold text-white border-b border-slate-800 pb-3 mb-5 tracking-tight"><span class="text-white">✦</span> ${escaparHtml(categoria)}</h2>`;
         html += '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-5">';
