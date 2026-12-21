@@ -1,0 +1,19 @@
+name: Panel sin parpadeo - navegador
+on:
+  push:
+    branches: [fix/panel-sin-parpadeo]
+permissions:
+  contents: read
+jobs:
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: node tests/panel-sin-parpadeo.cjs
