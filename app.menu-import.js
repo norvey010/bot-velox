@@ -443,9 +443,10 @@ function pendientesRevisionBorrador() {
 }
 
 function actualizarResumenRevision() {
-  // La revisión ocurre al tocar “Publicar carta”; el pie queda despejado.
-  document.getElementById('revision-resumen').hidden = true;
-  document.getElementById('revision-resumen').textContent = '';
+  const cantidad = (borradorMenu?.productos || []).filter(p => { const precio = Number(p.precio); return !Number.isSafeInteger(precio) || precio <= 0 || precio > 100000000; }).length;
+  const aviso = document.getElementById('revision-resumen');
+  aviso.hidden = cantidad === 0 || indiceRevisionActual !== null;
+  aviso.textContent = cantidad ? `${cantidad} ${cantidad === 1 ? 'producto con precio pendiente' : 'productos con precio pendiente'}. Completa ${cantidad === 1 ? 'su precio' : 'sus precios'} antes de publicar.` : '';
   document.getElementById('revision-bloqueos').hidden = true;
   document.getElementById('revision-bloqueos').textContent = '';
   document.getElementById('revision-siguiente').hidden = true;
