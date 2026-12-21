@@ -617,13 +617,13 @@
       </div>
       <button type="button" onclick="if (!generandoFotoBorradorMenu && !publicandoMenu) document.getElementById('revision-carta-ampliada').close()" class="min-h-11 min-w-11 shrink-0 px-2 text-lg" aria-label="Cerrar revisión" title="Cerrar" autofocus><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </header>
+    <p id="revision-resumen" class="shrink-0 px-3 py-2 text-xs font-semibold text-[#78451F] bg-[#FFF4DF]" role="status" aria-live="polite" hidden></p>
     <iframe id="revision-carta-frame" title="Carta del borrador tal como la ven los clientes" sandbox="allow-scripts allow-same-origin"></iframe>
     <section id="revision-edicion" class="min-h-0 flex-1 space-y-3 overflow-auto p-3" aria-label="Edición del producto" hidden>
       <p id="revision-producto-status" class="hidden rounded-lg border px-3 py-2 text-sm" role="status" aria-live="polite"></p>
       <div id="revision-menu-lista"></div>
     </section>
     <footer class="shrink-0 border-t border-slate-700 bg-slate-900 p-3">
-      <p id="revision-resumen" class="text-sm font-semibold" aria-live="polite"></p>
       <p id="revision-bloqueos" class="text-xs text-amber-300" hidden></p>
       <button id="revision-siguiente" type="button" onclick="revisarSiguienteProducto()" class="velox-volver min-h-10 text-sm" hidden>Revisar pendientes</button>
       <p id="revision-accion-status" class="mb-2 hidden rounded-lg border px-3 py-2 text-sm" role="status" aria-live="polite"></p>
@@ -2396,7 +2396,7 @@
     // Inicializar al cargar la página
     inicializarDashboard();
   </script>
-  <script src="/app.menu-import.js?v=renovar-fotos-20261213"></script>
+  <script src="/app.menu-import.js?v=orden-borrador-20261221"></script>
 <dialog id="desactivar-domiciliario-dialogo" aria-labelledby="desactivar-domiciliario-titulo" class="m-auto w-[90%] max-w-sm rounded-xl bg-slate-800 p-5 text-white backdrop:bg-black/60">
 <h3 id="desactivar-domiciliario-titulo" class="text-lg font-bold text-center"></h3>
 <form method="dialog" onsubmit="event.preventDefault(); this.closest('dialog').close(event.submitter.value);" class="mt-4 grid grid-cols-2 gap-2">
