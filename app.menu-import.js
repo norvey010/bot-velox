@@ -1068,69 +1068,6 @@ window.addEventListener('message', event => {
 document.getElementById('menuFile').addEventListener('change', () => actualizarResumenFotosMenu(true));
 document.getElementById('menu-file-preview').addEventListener('toggle',renderizarVistaPreviaArchivosMenu);
 
-const editorMenu = document.getElementById('editar-menu');
-const barraCategoriasEditor = document.getElementById('productos-editor-categorias');
-const etiquetaBuscadorEditor = editorMenu.querySelector('label[for="buscar-producto"]');
-const botonAgregarProducto = editorMenu.querySelector('button[onclick="nuevoProducto()"]');
-barraCategoriasEditor.after(etiquetaBuscadorEditor, document.getElementById('buscar-producto'));
-document.getElementById('productos-editor-mas').after(botonAgregarProducto.parentElement);
-
-const ICONOS_VELOX = {
-  carta: 'M5 3h11l3 3v15H5z M8 9h8m-8 4h8m-8 4h5',
-  pedido: 'M12 3l9 5v8l-9 5-9-5V8z M3 8l9 5 9-5m-9 5v8M7.5 5.5l9 5',
-  ajustes: 'M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10M10 4h4v4h-4z M15 10h4v4h-4z M6 16h4v4H6z',
-  editar: 'M4 16 16 4l4 4L8 20H4z m10-10 4 4M12 20h8',
-  escanear: 'M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M3 12h18m-12-3 3-3 3 3m-6 6 3 3 3-3',
-  negocio: 'M3 9l3-5h12l3 5v3H3z M5 12v8h14v-8m-9 8v-5h4v5',
-  imprimir: 'M7 8V4h10v4M6 17H3V9h18v8h-3M7 14h10v6H7z m10-2h1',
-  telefono: 'M7 3h8l2 2v16H7z m4 15h2',
-  reloj: 'M12 3l7 3 2 6-2 6-7 3-7-3-2-6 2-6z m0 4v5l3 2',
-  agregar: 'M12 5v14M5 12h14'
-};
-
-function iconoVelox(nombre) {
-  return `<svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="${ICONOS_VELOX[nombre]}"/></svg>`;
-}
-
-function aplicarIconosVelox(raiz, controles) {
-  for (const [selector, nombre, simbolo] of controles) {
-    for (const elemento of raiz.querySelectorAll(selector)) {
-      if (elemento.firstElementChild?.classList.contains('velox-icono')) continue;
-      const texto = [...elemento.childNodes].find(nodo => nodo.nodeType === 3 && nodo.nodeValue.trimStart().startsWith(simbolo));
-      if (!texto) continue;
-      texto.nodeValue = texto.nodeValue.trimStart().slice(simbolo.length).trimStart();
-      elemento.insertAdjacentHTML('afterbegin', iconoVelox(nombre) + ' ');
-      elemento.classList.add('velox-con-icono');
-    }
-  }
-}
-
-function prepararCentroVelox() {
-  document.getElementById('nombre-restaurante-header').previousSibling.nodeValue = 'Velox Bot ';
-  document.querySelector('header nav').setAttribute('aria-label', 'Secciones de Velox Bot');
-  document.querySelector('#ajustes-inicio h2 + p').textContent = 'Administra tu negocio y la operación de Velox Bot.';
-  document.querySelector('#printer-width-preview > div:first-child').textContent = 'Velox Bot · Comanda';
-
-  const controles = [
-    ['#tab-menu', 'carta', '🍽️'], ['#tab-pedidos', 'pedido', '📦'],
-    ['#tab-configuracion, #ajustes-inicio h2', 'ajustes', '⚙️'],
-    ['#editar-menu-acceso-titulo', 'editar', '✏️'],
-    ['#cargar-carta-titulo, #btn-foto-ia-editor', 'escanear', '✨'],
-    ['#ajustes-inicio button > span:first-child, #ajustes-opciones button > span:first-child', 'negocio', '🏪'],
-    ['#ajustes-opciones button > span:first-child', 'telefono', '📲'],
-    ['#ajustes-opciones button > span:first-child', 'reloj', '🕒'],
-    ['#ajustes-inicio button > span:first-child, #ajustes-opciones button > span:first-child', 'imprimir', '🧾'],
-    ['[data-print-order]', 'imprimir', '🖨️'],
-    ['#editar-menu button[onclick="nuevoProducto()"] > span', 'agregar', '＋']
-  ];
-  aplicarIconosVelox(document, controles);
-  const iconosDinamicos = new MutationObserver(() => aplicarIconosVelox(document, controles));
-  for (const id of ['cargar-carta-titulo', 'btn-foto-ia-editor', 'pedidos-body', 'pedidos-cards', 'ajustes-opciones']) {
-    iconosDinamicos.observe(document.getElementById(id), { childList: true });
-  }
-}
-
-window.addEventListener('DOMContentLoaded', prepararCentroVelox, { once: true });
 window.addEventListener('pagehide', guardarEdicionBorradorMenu);
 window.addEventListener('beforeunload', event => {
   if (subiendoArchivosMenu || fotosBorradorMenu.size || generandoFotoBorradorMenu || completandoFotosMenu || (borradorMenu && !borradorMenu.lectura_id)) {
