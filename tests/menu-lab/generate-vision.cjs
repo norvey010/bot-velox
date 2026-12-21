@@ -4,13 +4,16 @@ async function generateDiverse(out) {
  const assert=require('node:assert/strict');
  const palettes=[['#fff8e8','#422c20'],['#ffffff','#111111'],['#17212b','#ffffff'],['#f2f7ee','#173d29'],['#fff0f0','#702030']];
  const fonts=['sans-serif','serif','monospace'];
+ const families=[["Arepas","Arepa de choclo","Queso fresco, 2 porciones.","Arepa de huevo","Sin salsa."],["Tacos","Taco al pastor","Cerdo, piña y cilantro.","Taco de hongos","Hongos, cebolla y limón."],["Ramen","Shoyu ramen","Caldo de soja, fideos y huevo.","Miso ramen","Tofu, maíz y 150 g de fideos."],["Falafel","Falafel clásico","Garbanzos, perejil y comino.","Falafel al plato","6 unidades, sin tahini."],["Mariscos","Ceviche de camarón","Camarón, limón y cebolla.","Pulpo a la plancha","180 g de pulpo."],["Panadería","Pan de masa madre","Harina, agua y sal.","Croissant","Mantequilla, 80 g."],["Ensaladas","Ensalada de quinoa","Quinoa, pepino y tomate.","Ensalada verde","Sin nueces."],["Pastas","Ravioli de ricota","Ricota y espinaca.","Penne arrabbiata","Tomate y ají."],["Postres","Flan de coco","Leche de coco y caramelo.","Tarta de limón","Sin merengue."],["Bebidas","Limonada de hierbabuena","350 ml, sin azúcar.","Té frío","500 ml."]];
+ const novel=Array.from({length:25},(_,i)=>{const f=families[i%families.length],v=Math.floor(i/families.length);return {id:'novel-'+(i+1),paginas:[{categoria:f[0],productos:[{nombre:f[1]+(v===1?' grande':v===2?' personal':''),precio:7500+i*700,descripcion:f[2],opciones:[]},{nombre:f[3],precio:11000+i*900,descripcion:f[4],opciones:[]},{nombre:'Especial '+f[0],precio:18000+i*500,descripcion:v===1?'':f[2]+' '+f[4],opciones:[]}]}]};});
+ const diverseCases=[...cases,...novel];
  const manifest=[];
  for(let n=0;n<300;n++){
-  const c=cases[n%cases.length], style=Math.floor(n/cases.length);
+  const c=diverseCases[n%diverseCases.length], style=Math.floor(n/diverseCases.length);
   const id='diverse-'+String(n+1).padStart(3,'0');
   const dir=path.join(out,id);fs.mkdirSync(dir,{recursive:true});
   const palette=palettes[style%5],font=fonts[Math.floor(style/5)%3];
-  const layout=Math.floor(style/15)%4;
+  const layout=style%4;
   const degradation=(style+Math.floor(style/5))%3;
   for(const [i,p] of c.paginas.entries()){
    const width=layout===3?1200:1000,height=1200;
