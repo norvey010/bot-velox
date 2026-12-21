@@ -442,11 +442,22 @@ function pendientesRevisionBorrador() {
   });
 }
 
+let ultimoPendienteBorrador = -1;
+function indicesPendientesBorrador() {
+  return (borradorMenu?.productos || []).flatMap((p,i) => productoBloqueaPublicacion(p) || p.revision_opciones || opcionesBorradorIncompletas(p) ? [i] : []);
+}
+function irPendienteBorrador() {
+  const indices = indicesPendientesBorrador();
+  if (!indices.length) return;
+  ultimoPendienteBorrador = indices.find(i => i > ultimoPendienteBorrador) ?? indices[0];
+  document.getElementById('revision-carta-frame').contentWindow?.postMessage({tipo:'velox-ir-pendiente',indice:ultimoPendienteBorrador},window.location.origin);
+}
 function actualizarResumenRevision() {
-  const cantidad = (borradorMenu?.productos || []).filter(p => { const precio = Number(p.precio); return !Number.isSafeInteger(precio) || precio <= 0 || precio > 100000000; }).length;
+  const cantidad = indicesPendientesBorrador().length;
   const aviso = document.getElementById('revision-resumen');
   aviso.hidden = cantidad === 0 || indiceRevisionActual !== null;
-  aviso.textContent = cantidad ? `${cantidad} ${cantidad === 1 ? 'producto con precio pendiente' : 'productos con precio pendiente'}. Completa ${cantidad === 1 ? 'su precio' : 'sus precios'} antes de publicar.` : '';
+  document.getElementById('revision-resumen-texto').textContent = cantidad ? `${cantidad} ${cantidad === 1 ? 'producto por revisar' : 'productos por revisar'}` : '';
+  if (!cantidad) ultimoPendienteBorrador = -1;
   document.getElementById('revision-bloqueos').hidden = true;
   document.getElementById('revision-bloqueos').textContent = '';
   document.getElementById('revision-siguiente').hidden = true;
