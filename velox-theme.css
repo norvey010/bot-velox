@@ -72,7 +72,7 @@ body :where(.velox-volver) {
   color: var(--velox-focus);
 }
 body :is(.velox-acceso, .velox-registro) :is(input, select),
-body:has(#tab-menu) :is(input:not([type=checkbox]):not([type=file]):not([type=hidden]), select, textarea),
+body:is(.velox-dashboard, :has(#tab-menu)) :is(input:not([type=checkbox]):not([type=file]):not([type=hidden]), select, textarea),
 #form-confirmar-pedido :is(input, select, textarea) {
   border-color: var(--velox-border);
   border-radius: var(--velox-radius-control);
@@ -80,7 +80,7 @@ body:has(#tab-menu) :is(input:not([type=checkbox]):not([type=file]):not([type=hi
   min-height: 2.75rem;
 }
 body :is(.velox-acceso, .velox-registro) :is(input, select):focus,
-body:has(#tab-menu) :is(input:not([type=checkbox]):not([type=file]):not([type=hidden]), select, textarea):focus,
+body:is(.velox-dashboard, :has(#tab-menu)) :is(input:not([type=checkbox]):not([type=file]):not([type=hidden]), select, textarea):focus,
 #form-confirmar-pedido :is(input, select, textarea):focus {
   border-color: var(--velox-focus);
   box-shadow: 0 0 0 3px rgb(165 61 36 / 14%);
@@ -161,7 +161,7 @@ body:has(#tab-menu) :is(input:not([type=checkbox]):not([type=file]):not([type=hi
   letter-spacing: .15em;
   text-transform: uppercase;
 }
-.velox-marca, body:has(#tab-menu) > header > div:first-child > div:first-child {
+.velox-marca, body:is(.velox-dashboard, :has(#tab-menu)) > header > div:first-child > div:first-child {
   background: linear-gradient(145deg, #A53D24, #84301C 76%);
   border: 1px solid rgb(170 105 73 / 45%);
   border-radius: var(--velox-radius-card);
@@ -209,12 +209,12 @@ body:has(#tab-menu) :is(input:not([type=checkbox]):not([type=file]):not([type=hi
 }
 
 /* Panel y navegación compartida con la carta */
-body:has(#tab-menu) > header, body:has(#contenedor-menu) > header {
+body:is(.velox-dashboard, :has(#tab-menu)) > header, body:has(#contenedor-menu) > header {
   background: linear-gradient(125deg, rgb(255 251 245 / 97%), rgb(246 239 229 / 96%) 65%);
   border-color: var(--velox-border);
   box-shadow: 0 10px 36px rgb(97 59 32 / 14%);
 }
-body:has(#tab-menu) > header::before, body:has(#contenedor-menu) > header::before {
+body:is(.velox-dashboard, :has(#tab-menu)) > header::before, body:has(#contenedor-menu) > header::before {
   content: "";
   position: absolute;
   inset: 0 0 auto;
@@ -222,14 +222,14 @@ body:has(#tab-menu) > header::before, body:has(#contenedor-menu) > header::befor
   background: linear-gradient(90deg, transparent, rgb(165 61 36 / 52%), transparent 78%);
   pointer-events: none;
 }
-body:has(#tab-menu) > header {
+body:is(.velox-dashboard, :has(#tab-menu)) > header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   padding-inline: max(1rem, calc((100% - 80rem) / 2));
 }
-body:has(#tab-menu) > header > div:first-child { min-width: 0; gap: .7rem; }
-body:has(#tab-menu) > header > div:last-child { justify-content: end; gap: .55rem; }
-body:has(#tab-menu) > header h1 {
+body:is(.velox-dashboard, :has(#tab-menu)) > header > div:first-child { min-width: 0; gap: .7rem; }
+body:is(.velox-dashboard, :has(#tab-menu)) > header > div:last-child { justify-content: end; gap: .55rem; }
+body:is(.velox-dashboard, :has(#tab-menu)) > header h1 {
   min-width: 0;
   font: 700 .75rem/1.1 var(--velox-font-display);
   letter-spacing: .06em;
@@ -241,23 +241,23 @@ body:has(#tab-menu) > header h1 {
   font: 700 clamp(.9rem, 1.5vw, 1.12rem)/1.15 var(--velox-font-display);
   letter-spacing: -.025em;
 }
-body:has(#tab-menu) > header nav {
+body:is(.velox-dashboard, :has(#tab-menu)) > header nav {
   background: var(--velox-inset);
   border: 1px solid var(--velox-border);
   border-radius: var(--velox-radius-card);
   corner-shape: round bevel;
   scrollbar-width: none;
 }
-body:has(#tab-menu) > header nav button {
+body:is(.velox-dashboard, :has(#tab-menu)) > header nav button {
   min-height: 2.5rem;
   border: 1px solid transparent;
   border-radius: var(--velox-radius-control);
   font-weight: 650;
   white-space: nowrap;
 }
-body:has(#tab-menu) > header nav button.bg-red-600 { border-color: rgb(165 61 36 / 35%); }
+body:is(.velox-dashboard, :has(#tab-menu)) > header nav button.bg-red-600 { border-color: rgb(165 61 36 / 35%); }
 #connection-status { font-variant-numeric: tabular-nums; }
-body:has(#tab-menu) > main { padding-block-start: clamp(1rem, 3vw, 2.4rem); }
+body:is(.velox-dashboard, :has(#tab-menu)) > main { padding-block-start: clamp(1rem, 3vw, 2.4rem); }
 #sec-configuracion { width: 100%; }
 :is(#resumen-pedidos, #sec-menu-ia > div, #sec-configuracion > div, #editor-producto, #carta-ampliada, #revision-carta-ampliada) {
   border-radius: var(--velox-radius-panel);
@@ -356,8 +356,8 @@ body:has(#tab-menu) > main { padding-block-start: clamp(1rem, 3vw, 2.4rem); }
 }
 
 @media (max-width: 900px) {
-  body:has(#tab-menu) > header { grid-template-columns: minmax(0, 1fr) auto; }
-  body:has(#tab-menu) > header > nav {
+  body:is(.velox-dashboard, :has(#tab-menu)) > header { grid-template-columns: minmax(0, 1fr) auto; }
+  body:is(.velox-dashboard, :has(#tab-menu)) > header > nav {
     grid-column: 1 / -1;
     grid-row: 2;
     display: grid;
@@ -366,13 +366,13 @@ body:has(#tab-menu) > main { padding-block-start: clamp(1rem, 3vw, 2.4rem); }
   }
 }
 @media (max-width: 480px) {
-  body:has(#tab-menu) > header { padding: .65rem .75rem; }
-  body:has(#tab-menu) > header > div:first-child { gap: .45rem; }
-  body:has(#tab-menu) > header > div:first-child > div:first-child { width: 2.05rem; height: 2.05rem; font-size: .9rem; }
-  body:has(#tab-menu) > header > div:last-child { gap: .3rem; }
-  body:has(#tab-menu) > header nav button { padding-inline: .2rem; font-size: .77rem; }
+  body:is(.velox-dashboard, :has(#tab-menu)) > header { padding: .65rem .75rem; }
+  body:is(.velox-dashboard, :has(#tab-menu)) > header > div:first-child { gap: .45rem; }
+  body:is(.velox-dashboard, :has(#tab-menu)) > header > div:first-child > div:first-child { width: 2.05rem; height: 2.05rem; font-size: .9rem; }
+  body:is(.velox-dashboard, :has(#tab-menu)) > header > div:last-child { gap: .3rem; }
+  body:is(.velox-dashboard, :has(#tab-menu)) > header nav button { padding-inline: .2rem; font-size: .77rem; }
   #connection-status { padding-inline: .4rem; font-size: .625rem; }
-  body:has(#tab-menu) > header button[onclick="cerrarSesion()"] { padding-inline: .45rem; min-height: 2.5rem; }
+  body:is(.velox-dashboard, :has(#tab-menu)) > header button[onclick="cerrarSesion()"] { padding-inline: .45rem; min-height: 2.5rem; }
 }
 
 /* Carta pública, personalización y confirmación */
@@ -492,7 +492,7 @@ body:has(#contenedor-menu) > header {
 @media (prefers-reduced-motion: reduce) {
   body :is(button, a, summary), body .menu-product-reveal { transition: none; }
   body .animate-pulse { animation: none; }
-  body:has(#tab-menu) button:hover:not(:disabled) { transform: none; }
+  body:is(.velox-dashboard, :has(#tab-menu)) button:hover:not(:disabled) { transform: none; }
 }
 
 /* Señales de actividad, acciones y etapas de la carga de carta. */
@@ -690,7 +690,7 @@ body :is(.text-red-200, .text-red-300, .text-red-400) { color: var(--velox-prima
 body .hover\:bg-slate-600:hover, body .hover\:bg-slate-700:hover { background-color: #E9D5C3; }
 body .hover\:text-white:hover { color: var(--velox-text); }
 
-body:has(#tab-menu) > header > div:first-child > div:first-child { color: #fff; }
+body:is(.velox-dashboard, :has(#tab-menu)) > header > div:first-child > div:first-child { color: #fff; }
 
 
 /* Acciones de foto destacadas en Editar carta y en el borrador de IA. */
