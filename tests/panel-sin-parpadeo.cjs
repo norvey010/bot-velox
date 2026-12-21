@@ -22,19 +22,22 @@ const server = http.createServer((req,res)=>{
         const page=await browser.newPage({viewport:{width,height:850}});
         const errors=[];
         page.on('pageerror',e=>errors.push(e.message));
-        let release;const gate=new Promise(r=>release=r);
+        let release, reached;const gate=new Promise(r=>release=r);const pending=new Promise(r=>reached=r);
         await page.route('**/*',async route=>{
           const u=route.request().url();
           if(u.startsWith(url)){
-            if(u.includes('/app.menu-import.js'))await gate;
-            return route.continue();
+            if(u.includes('/app.menu-import.js')){reached();await gate;}
+            const path=new URL(u);
+            if(!path.pathname.startsWith('/'+version+'/'))path.pathname='/'+version+path.pathname;
+            return route.continue({url:path.href});
           }
-          if(u.includes('cdn.jsdelivr.net/npm/@supabase/'))return route.fulfill({contentType:'application/javascript',body:'window.supabase={createClient:()=>({auth:{getUser:()=>new Promise(()=>{})}})};'});
+          if(u.includes('cdn.jsdelivr.net/npm/@supabase/'))return route.fulfill({contentType:'application/javascript',body:'window.supabase={createClient:()=>({auth:{getUser:()=>new Promise(()=>{}),getSession:()=>new Promise(()=>{})}})};'});
           if(u.startsWith('https://cdn.tailwindcss.com'))return route.continue();
           return route.abort();
         });
         await page.goto(url+'/'+version+'/dashboard.html',{waitUntil:'commit'});
-        await page.locator('#menu-acceso-editar').waitFor({state:'attached'});
+        await Promise.race([pending,new Promise((_,reject)=>setTimeout(()=>reject(Error('No llegó el script retrasado')),30000))]);
+        await page.locator('#productos-editor-mas').waitFor({state:'attached'});
         const snapshot=()=>page.evaluate(()=>{
           const ids=['tab-menu','tab-pedidos','tab-configuracion','cargar-carta-titulo','editar-menu-acceso-titulo'];
           return {icons:ids.map(id=>document.getElementById(id).querySelectorAll('svg.velox-icono').length),
