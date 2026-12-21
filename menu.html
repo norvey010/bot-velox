@@ -1218,7 +1218,11 @@ function eliminarItemCarrito(index) {
             const whatsapp = document.getElementById('pedido-whatsapp');
             whatsapp.hidden = !telefonoNegocio;
             if (telefonoNegocio) whatsapp.href = 'https://wa.me/' + telefonoNegocio + '?text=' + encodeURIComponent(mensajeWhatsapp);
-            document.getElementById('pedido-recibido').showModal();
+            if (telefonoNegocio) {
+                window.location.assign(whatsapp.href);
+            } else {
+                document.getElementById('pedido-recibido').showModal();
+            }
         } catch (err) {
             console.error('Error inesperado al confirmar pedido:', err);
             alert('No se pudo registrar el pedido. Revisa tu conexión e inténtalo de nuevo.');
