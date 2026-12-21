@@ -152,7 +152,7 @@
     .velox-ejemplo-dialogo::backdrop { background:#0009; }
     .velox-ejemplo-dialogo .velox-ejemplo-carta-real { width:100%;height:100%; }
   </style>
-    <link rel="stylesheet" href="/velox-theme.css?v=editor-carta-20261123">
+    <link rel="stylesheet" href="/velox-theme.css?v=panel-estable-20261221">
 <style>
 #lista-domiciliarios .velox-courier-summary{display:flex!important;align-items:center;gap:8px;list-style:none;padding:6px 0!important;min-height:0!important;margin:0!important}
 #lista-domiciliarios .velox-courier-summary::-webkit-details-marker{display:none}
@@ -195,22 +195,22 @@
 #lista-domiciliarios .velox-courier-payment strong{display:block;font-size:14px;margin-top:3px;overflow-wrap:anywhere}
 #lista-domiciliarios .velox-courier-history>summary{background:#f0e5d8;border-radius:8px;padding:8px!important}
 </style></head>
-<body class="text-slate-100 min-h-screen font-sans">
+<body class="velox-dashboard text-slate-100 min-h-screen font-sans">
 
   <!-- Header -->
   <header class="bg-[#F6EFE5]/95 border-b border-red-950/80 px-3 md:px-5 py-3 flex flex-col md:flex-row justify-between items-center gap-2 md:gap-3 sticky top-0 z-40 shadow-lg shadow-black/20 backdrop-blur-xl">
     <div class="flex items-center gap-3">
       <div class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center text-white font-black text-lg shadow-lg shadow-red-950/40">V</div>
   <h1 class="text-lg font-extrabold tracking-wide text-white">
-    VELOX <span id="nombre-restaurante-header" class="text-white">Cargando...</span>
+    Velox Bot <span id="nombre-restaurante-header" class="text-white">Cargando...</span>
 </h1>
   </div>
     
     <!-- Pestañas de Navegación -->
-    <nav aria-label="Secciones de Velox" class="max-w-full flex gap-1 overflow-x-auto bg-[#F6EFE5] p-1 rounded-xl border border-slate-800">
-      <button onclick="cambiarSeccion('menu')" id="tab-menu" class="px-3 py-2 rounded-lg text-sm font-bold bg-red-600 text-white whitespace-nowrap">🍽️ Mi carta</button>
-      <button onclick="cambiarSeccion('pedidos')" id="tab-pedidos" class="px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap">📦 Pedidos</button>
-      <button onclick="cambiarSeccion('configuracion')" id="tab-configuracion" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white whitespace-nowrap">⚙️ Ajustes</button>
+    <nav aria-label="Secciones de Velox Bot" class="max-w-full flex gap-1 overflow-x-auto bg-[#F6EFE5] p-1 rounded-xl border border-slate-800">
+      <button onclick="cambiarSeccion('menu')" id="tab-menu" class="px-3 py-2 rounded-lg text-sm font-bold bg-red-600 text-white whitespace-nowrap velox-con-icono"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M5 3h11l3 3v15H5z M8 9h8m-8 4h8m-8 4h5"/></svg> Mi carta</button>
+      <button onclick="cambiarSeccion('pedidos')" id="tab-pedidos" class="px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap velox-con-icono"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M12 3l9 5v8l-9 5-9-5V8z M3 8l9 5 9-5m-9 5v8M7.5 5.5l9 5"/></svg> Pedidos</button>
+      <button onclick="cambiarSeccion('configuracion')" id="tab-configuracion" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white whitespace-nowrap velox-con-icono"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10M10 4h4v4h-4z M15 10h4v4h-4z M6 16h4v4H6z"/></svg> Ajustes</button>
     </nav>
 
     <div class="flex items-center gap-4 text-sm text-slate-300">
@@ -343,13 +343,13 @@
           <div class="space-y-2">
             <button id="menu-acceso-importar" type="button" onclick="mostrarPantallaMenu('importar-menu-fotos')" aria-controls="importar-menu-fotos" class="flex min-h-16 w-full items-center gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-left hover:border-red-500">
               <span class="min-w-0 flex-1">
-                <strong id="cargar-carta-titulo" class="block text-sm text-white">✨ Crear carta con IA</strong>
+                <strong id="cargar-carta-titulo" class="block text-sm text-white velox-con-icono"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M3 12h18m-12-3 3-3 3 3m-6 6 3 3 3-3"/></svg> Crear carta con IA</strong>
                 <small id="cargar-carta-ayuda" class="block text-xs text-slate-400" aria-live="polite"></small>
               </span>
               <span class="text-lg text-slate-400" aria-hidden="true">›</span>
             </button>
             <button id="menu-acceso-editar" type="button" onclick="mostrarPantallaMenu('editar-menu')" aria-controls="editar-menu" class="flex min-h-16 w-full items-center gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-left hover:border-red-500">
-              <span class="min-w-0 flex-1"><strong id="editar-menu-acceso-titulo" class="text-sm text-white">✏️ Editar menú</strong></span>
+              <span class="min-w-0 flex-1"><strong id="editar-menu-acceso-titulo" class="text-sm text-white velox-con-icono"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M4 16 16 4l4 4L8 20H4z m10-10 4 4M12 20h8"/></svg> Editar menú</strong></span>
               <span class="text-lg text-slate-400" aria-hidden="true">›</span>
             </button>
           </div>
@@ -408,18 +408,18 @@
           <button type="button" onclick="mostrarPantallaMenu('menu-inicio')" class="velox-volver mb-2">‹ Mi carta</button>
           <h2 id="menu-editar-titulo" class="text-lg font-bold text-white" tabindex="-1">Editar menú</h2>
           <div class="mt-4 space-y-4">
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="nuevoProducto()" aria-haspopup="dialog" class="min-h-11 rounded-lg border border-slate-700 bg-slate-700 px-3 py-1.5 text-sm font-semibold text-white hover:border-red-400"><span aria-hidden="true" class="mr-1 text-red-400">＋</span>Agregar producto</button>
-            </div>
+            <nav id="productos-editor-categorias" aria-label="Categorías del menú" class="relative flex w-full gap-2 overflow-x-auto whitespace-nowrap p-1" hidden></nav>
             <label for="buscar-producto" class="sr-only">Buscar producto</label>
             <input id="buscar-producto" type="search" oninput="buscarProductoMenu()" placeholder="Buscar producto" class="w-full rounded-lg border border-slate-700 bg-slate-900 p-3 text-white focus:border-red-400">
-            <nav id="productos-editor-categorias" aria-label="Categorías del menú" class="relative flex w-full gap-2 overflow-x-auto whitespace-nowrap p-1" hidden></nav>
             <p id="productos-editor-resumen" hidden class="text-xs text-slate-400" role="status" aria-live="polite"></p>
             <p id="editor-menu-status" class="hidden rounded-lg border p-3 text-sm" role="status" aria-live="polite"></p>
             <p id="producto-save-status" class="mt-3 hidden rounded-lg border px-3 py-2 text-sm" role="status" aria-live="polite"></p>
             <button id="reintentar-productos" type="button" onclick="cargarProductos()" hidden class="min-h-11 rounded-lg border border-slate-600 px-4 py-2 text-sm font-semibold text-white">Reintentar</button>
             <div id="productos-body" class="grid touch-pan-y grid-cols-1 gap-3"><p class="text-sm text-slate-400">Tus productos aparecerán aquí.</p></div>
             <button type="button" id="productos-editor-mas" onclick="mostrarMasProductos()" class="min-h-11 rounded-lg border border-slate-600 px-3 py-2 text-sm text-white" hidden>Mostrar más</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="nuevoProducto()" aria-haspopup="dialog" class="min-h-11 rounded-lg border border-slate-700 bg-slate-700 px-3 py-1.5 text-sm font-semibold text-white hover:border-red-400"><span aria-hidden="true" class="mr-1 text-red-400 velox-con-icono"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span>Agregar producto</button>
+            </div>
 
           </div>
         </section>
@@ -429,18 +429,18 @@
     <section id="sec-configuracion" class="hidden max-w-2xl mx-auto space-y-3">
       <div class="rounded-xl border border-slate-700 bg-slate-800 p-3 sm:p-4 shadow-lg">
         <div id="ajustes-inicio">
-          <h2 class="text-lg font-bold text-white">⚙️ Ajustes</h2>
-          <p class="mt-1 mb-3 text-xs text-slate-400">Administra tu negocio y la operación de Velox.</p>
+          <h2 class="text-lg font-bold text-white velox-con-icono"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10M10 4h4v4h-4z M15 10h4v4h-4z M6 16h4v4H6z"/></svg> Ajustes</h2>
+          <p class="mt-1 mb-3 text-xs text-slate-400">Administra tu negocio y la operación de Velox Bot.</p>
           <p id="ajustes-inicio-status" class="mb-3 hidden rounded-lg border px-3 py-2 text-sm" role="status" aria-live="polite"></p>
           <div class="space-y-2">
             <button type="button" onclick="abrirCategoriaAjustes('negocio')" class="flex min-h-16 w-full items-center gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-left hover:border-red-500">
-              <span class="text-xl" aria-hidden="true">🏪</span><span class="min-w-0 flex-1"><strong class="block text-sm text-white">Datos del negocio</strong><small class="text-xs text-slate-400">Nombre, WhatsApp y horario</small></span><span class="text-lg text-slate-400" aria-hidden="true">›</span>
+              <span class="text-xl velox-con-icono" aria-hidden="true"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M3 9l3-5h12l3 5v3H3z M5 12v8h14v-8m-9 8v-5h4v5"/></svg></span><span class="min-w-0 flex-1"><strong class="block text-sm text-white">Datos del negocio</strong><small class="text-xs text-slate-400">Nombre, WhatsApp y horario</small></span><span class="text-lg text-slate-400" aria-hidden="true">›</span>
             </button>
             <button type="button" onclick="cambiarSeccion('domiciliarios')" aria-controls="sec-domiciliarios" class="flex min-h-16 w-full items-center gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-left hover:border-red-500">
               <svg class="h-6 w-6 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M5 15h7l3-8h4m-4 0-1-3h-3M19 15l-3-8M8 15l-2-5h5l2 3M3 7h5v5H3z"/></svg><span class="min-w-0 flex-1"><strong class="block text-sm text-white">Domiciliarios</strong><small class="text-xs text-slate-400">Invitaciones y personas vinculadas</small></span><span class="text-lg text-slate-400" aria-hidden="true">›</span>
             </button>
             <button type="button" onclick="abrirCategoriaAjustes('impresion')" class="flex min-h-16 w-full items-center gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-left hover:border-red-500">
-              <span class="text-xl" aria-hidden="true">🧾</span><span class="min-w-0 flex-1"><strong class="block text-sm text-white">Pedidos e impresión</strong><small class="text-xs text-slate-400">Tamaño del papel de tus comandas</small></span><span class="text-lg text-slate-400" aria-hidden="true">›</span>
+              <span class="text-xl velox-con-icono" aria-hidden="true"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M7 8V4h10v4M6 17H3V9h18v8h-3M7 14h10v6H7z m10-2h1"/></svg></span><span class="min-w-0 flex-1"><strong class="block text-sm text-white">Pedidos e impresión</strong><small class="text-xs text-slate-400">Tamaño del papel de tus comandas</small></span><span class="text-lg text-slate-400" aria-hidden="true">›</span>
             </button>
           </div>
         </div>
@@ -488,7 +488,7 @@
             <p class="text-xs text-slate-400">Elige el ancho del rollo que usa tu impresora.</p>
             <div class="rounded-lg border border-slate-700 bg-slate-900/70 p-3">
               <div class="mb-2 flex items-center justify-between text-xs text-slate-400"><span>Vista previa de la comanda</span><span id="printer-width-label" class="font-semibold text-slate-200">80 mm</span></div>
-              <div class="mx-auto max-w-xs rounded-md bg-white p-2 text-center font-mono text-[9px] text-slate-900 shadow-sm transition-all duration-200" id="printer-width-preview"><div class="border-b border-dashed border-slate-400 pb-1 font-bold">VELOX · COMANDA</div><div class="py-1 text-left">1 × Producto de ejemplo</div><div class="border-t border-dashed border-slate-400 pt-1 text-right font-bold">TOTAL: $25.000</div></div>
+              <div class="mx-auto max-w-xs rounded-md bg-white p-2 text-center font-mono text-[9px] text-slate-900 shadow-sm transition-all duration-200" id="printer-width-preview"><div class="border-b border-dashed border-slate-400 pb-1 font-bold">Velox Bot · Comanda</div><div class="py-1 text-left">1 × Producto de ejemplo</div><div class="border-t border-dashed border-slate-400 pt-1 text-right font-bold">TOTAL: $25.000</div></div>
             </div>
             <button type="submit" class="w-full rounded-lg bg-red-600 py-2.5 text-sm font-bold text-white hover:bg-red-700">Guardar tamaño de impresión</button>
           </form>
@@ -644,6 +644,23 @@
 
   <script src="/app.menu-categorias.js?v=borrador-personalizacion-20261122"></script>
   <script>
+    const ICONOS_VELOX = {
+      carta: 'M5 3h11l3 3v15H5z M8 9h8m-8 4h8m-8 4h5',
+      pedido: 'M12 3l9 5v8l-9 5-9-5V8z M3 8l9 5 9-5m-9 5v8M7.5 5.5l9 5',
+      ajustes: 'M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10M10 4h4v4h-4z M15 10h4v4h-4z M6 16h4v4H6z',
+      editar: 'M4 16 16 4l4 4L8 20H4z m10-10 4 4M12 20h8',
+      escanear: 'M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M3 12h18m-12-3 3-3 3 3m-6 6 3 3 3-3',
+      negocio: 'M3 9l3-5h12l3 5v3H3z M5 12v8h14v-8m-9 8v-5h4v5',
+      imprimir: 'M7 8V4h10v4M6 17H3V9h18v8h-3M7 14h10v6H7z m10-2h1',
+      telefono: 'M7 3h8l2 2v16H7z m4 15h2',
+      reloj: 'M12 3l7 3 2 6-2 6-7 3-7-3-2-6 2-6z m0 4v5l3 2',
+      agregar: 'M12 5v14M5 12h14'
+    };
+    
+    function iconoVelox(nombre) {
+      return `<svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="${ICONOS_VELOX[nombre]}"/></svg>`;
+    }
+
     let RESTAURANTE_ID = null;
     let ANCHO_PAPEL_IMPRESORA = 80;
     let CONFIGURACION_ACTUAL = {};
@@ -906,16 +923,16 @@
       document.getElementById('sec-domiciliarios').classList.add('hidden');
       document.getElementById('sec-configuracion').classList.add('hidden');
 
-      document.getElementById('tab-pedidos').className = "px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap";
-      document.getElementById('tab-menu').className = "px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap";
-      document.getElementById('tab-configuracion').className = "px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap";
+      document.getElementById('tab-pedidos').className = "px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap velox-con-icono";
+      document.getElementById('tab-menu').className = "px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap velox-con-icono";
+      document.getElementById('tab-configuracion').className = "px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap velox-con-icono";
 
       if (seccion === 'menu') {
         document.getElementById('sec-menu-ia').classList.remove('hidden');
       } else {
         document.getElementById(`sec-${seccion}`).classList.remove('hidden');
       }
-      document.getElementById(`tab-${seccion === 'domiciliarios' ? 'configuracion' : seccion}`).className = "px-3 py-2 rounded-lg text-sm font-bold bg-red-600 text-white whitespace-nowrap";
+      document.getElementById(`tab-${seccion === 'domiciliarios' ? 'configuracion' : seccion}`).className = "px-3 py-2 rounded-lg text-sm font-bold bg-red-600 text-white whitespace-nowrap velox-con-icono";
 
       if (seccion === 'domiciliarios') cargarDomiciliarios();
 
@@ -945,17 +962,17 @@
       const descripcion = esNegocio ? 'Toca un dato para consultarlo o cambiarlo.' : 'Configura cómo salen las comandas del restaurante.';
       const opciones = esNegocio
         ? [
-            ['nombre', 'Nombre del negocio', CONFIGURACION_ACTUAL.nombre_restaurante || 'Sin configurar', '🏪'],
-            ['telefono', 'Número para recibir pedidos', CONFIGURACION_ACTUAL.telefono || 'Sin configurar', '📲'],
-            ['horario', 'Horario de atención', CONFIGURACION_ACTUAL.horario_atencion?.usar_horario ? 'Horario semanal activo' : 'Sin horario automático', '🕒']
+            ['nombre', 'Nombre del negocio', CONFIGURACION_ACTUAL.nombre_restaurante || 'Sin configurar', 'negocio'],
+            ['telefono', 'Número para recibir pedidos', CONFIGURACION_ACTUAL.telefono || 'Sin configurar', 'telefono'],
+            ['horario', 'Horario de atención', CONFIGURACION_ACTUAL.horario_atencion?.usar_horario ? 'Horario semanal activo' : 'Sin horario automático', 'reloj']
           ]
-        : [['impresion', 'Tamaño del papel', `${Number(CONFIGURACION_ACTUAL.printer_paper_width) === 58 ? 58 : 80} mm`, '🧾']];
+        : [['impresion', 'Tamaño del papel', `${Number(CONFIGURACION_ACTUAL.printer_paper_width) === 58 ? 58 : 80} mm`, 'imprimir']];
       document.getElementById('ajustes-categoria-titulo').textContent = titulo;
       document.getElementById('ajustes-categoria-descripcion').textContent = descripcion;
       document.getElementById('ajustes-status').classList.add('hidden');
       document.getElementById('ajustes-opciones').innerHTML = opciones.map(([id, nombre, resumen, icono]) => `
         <button type="button" onclick="abrirEditorAjustes('${id}')" class="flex min-h-16 w-full items-center gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-left hover:border-red-500">
-          <span class="text-lg" aria-hidden="true">${icono}</span><span class="min-w-0 flex-1"><strong class="block text-sm text-white">${nombre}</strong><small class="block truncate text-xs text-slate-400">${escaparHtmlUI(resumen)}</small></span><span class="text-lg text-slate-400" aria-hidden="true">›</span>
+          <span class="text-lg velox-con-icono" aria-hidden="true">${iconoVelox(icono)}</span><span class="min-w-0 flex-1"><strong class="block text-sm text-white">${nombre}</strong><small class="block truncate text-xs text-slate-400">${escaparHtmlUI(resumen)}</small></span><span class="text-lg text-slate-400" aria-hidden="true">›</span>
         </button>`).join('');
       document.getElementById('ajustes-inicio').classList.add('hidden');
       document.getElementById('ajustes-editor').classList.add('hidden');
@@ -1145,7 +1162,7 @@
         const detalle = escaparHtmlUI(detalleTexto);
         const direccion = escaparHtmlUI(p.direccion || 'Sin dirección');
         const total = Number(p.total) || 0;
-        const botonImprimir = `<button type="button" data-print-order="${escaparHtmlUI(pedidoId)}" class="rounded-md bg-slate-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-600" aria-label="Imprimir pedido">🖨️ Imprimir</button>`;
+        const botonImprimir = `<button type="button" data-print-order="${escaparHtmlUI(pedidoId)}" class="rounded-md bg-slate-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-600 velox-con-icono" aria-label="Imprimir pedido">${iconoVelox("imprimir")} Imprimir</button>`;
 
         filas.push(`
           <tr class="hover:bg-slate-750 transition">
@@ -2396,7 +2413,7 @@
     // Inicializar al cargar la página
     inicializarDashboard();
   </script>
-  <script src="/app.menu-import.js?v=navegar-pendientes-20261221"></script>
+  <script src="/app.menu-import.js?v=panel-estable-20261221"></script>
 <dialog id="desactivar-domiciliario-dialogo" aria-labelledby="desactivar-domiciliario-titulo" class="m-auto w-[90%] max-w-sm rounded-xl bg-slate-800 p-5 text-white backdrop:bg-black/60">
 <h3 id="desactivar-domiciliario-titulo" class="text-lg font-bold text-center"></h3>
 <form method="dialog" onsubmit="event.preventDefault(); this.closest('dialog').close(event.submitter.value);" class="mt-4 grid grid-cols-2 gap-2">
