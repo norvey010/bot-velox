@@ -463,8 +463,15 @@ function renderizarProductos(listaProds, mensajeVacio = 'Aún no hay productos e
                 ? `<button type="button" data-editar-borrador="${escaparHtml(producto.id)}" class="tarjeta-borrador-editar" aria-label="Editar ${nombre}"></button>`
                 : '';
             const precioPendiente = !Number.isSafeInteger(Number(producto.precio)) || Number(producto.precio) <= 0 || Number(producto.precio) > 100000000;
+            const alertaPendiente = texto => `<span role="status" style="display:inline-flex;align-items:center;gap:5px;align-self:flex-start;width:fit-content;background:#FFF0D6;color:#8A4B10;border:1px solid #E8C58E;border-radius:6px;padding:4px 7px;font-size:12px;font-weight:600;line-height:1.3"><span aria-hidden="true">⚠</span>${texto}</span>`;
+            const pendientes = window.VELOX_EDICION_BORRADOR ? [
+                !String(producto.nombre || '').trim() && 'Nombre pendiente',
+                !String(producto.categoria || '').trim() && 'Categoría pendiente',
+                (producto.revision_opciones || (producto.opciones || []).some(o => !String(o.grupo || '').trim() || !String(o.nombre || '').trim())) && 'Opciones por revisar'
+            ].filter(Boolean).map(alertaPendiente).join('') : '';
             const precio = window.VELOX_VISTA_BORRADOR && precioPendiente
-                ? 'Precio pendiente' : `$${Number(producto.precio).toLocaleString('es-CO')}`;
+                ? (window.VELOX_EDICION_BORRADOR ? alertaPendiente('Precio pendiente') : 'Precio pendiente')
+                : `<span class="font-bold text-white text-base sm:text-xl">${Number(producto.precio).toLocaleString('es-CO')}</span>`;
 
             html += `
                 <div data-animacion-scroll class="${editar ? 'tarjeta-borrador-editable ' : ''}menu-product-reveal group bg-[#FFFBF5] rounded-2xl overflow-hidden border border-slate-800 hover:border-red-900/80 shadow-lg shadow-black/20 transition duration-200 hover:-translate-y-0.5 flex flex-row sm:flex-col">
@@ -475,7 +482,8 @@ function renderizarProductos(listaProds, mensajeVacio = 'Aún no hay productos e
                             <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">${producto.descripcion ? escaparHtml(formatoVisualMenu(producto.descripcion)) : ''}</p>
                         </div>
                         <div class="mt-2 sm:mt-5 flex flex-col gap-2 sm:gap-3">
-                            <span class="font-bold text-white text-base sm:text-xl">${precio}</span>
+                            ${precio}
+                            ${pendientes}
                             ${accionHtml}
                         </div>
                     </div>
