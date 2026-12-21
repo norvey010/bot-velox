@@ -1229,8 +1229,21 @@ function eliminarItemCarrito(index) {
             confirmar.textContent = 'Vista previa';
             window.addEventListener('message', event => {
                 const datos = event.data;
-                if (event.source !== window.parent || event.origin !== window.location.origin
-                    || datos?.tipo !== 'velox-borrador-carta' || !Array.isArray(datos.productos)) return;
+                if (event.source !== window.parent || event.origin !== window.location.origin) return;
+                if (datos?.tipo === 'velox-ir-pendiente' && window.VELOX_EDICION_BORRADOR) {
+                    const producto = todosLosProductos.find(p => p.id === `borrador-${datos.indice}`);
+                    if (!producto) return;
+                    document.getElementById('buscar-plato-carta').value = '';
+                    filtrarCategoria(producto.categoria);
+                    requestAnimationFrame(() => {
+                        const boton = [...document.querySelectorAll('[data-editar-borrador]')].find(b => b.dataset.editarBorrador === producto.id);
+                        if (!boton) return;
+                        boton.scrollIntoView({behavior:'smooth',block:'center'});
+                        boton.animate?.([{outline:'3px solid #A16C42'},{outline:'3px solid transparent'}],{duration:2400});
+                    });
+                    return;
+                }
+                if (datos?.tipo !== 'velox-borrador-carta' || !Array.isArray(datos.productos)) return;
 
                 window.VELOX_EDICION_BORRADOR = datos.editable === true;
                 window.VELOX_EDITAR_PERSONALIZACION = datos.editarPersonalizacion === true;
