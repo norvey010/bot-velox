@@ -2353,6 +2353,11 @@ app.post('/api/pedidos', async (req, res) => {
             .maybeSingle();
         if (errorRestaurante) throw errorRestaurante;
         if (!restaurante) return res.status(404).json({ error: 'No encontramos este restaurante.' });
+        let telefonoPedido = String(restaurante.telefono || '').replace(/\D/g, '');
+        if (telefonoPedido.length === 10) telefonoPedido = '57' + telefonoPedido;
+        if (!/^[1-9]\d{7,14}$/.test(telefonoPedido)) {
+            return res.status(400).json({ error: 'Este restaurante no tiene un número de WhatsApp válido para recibir pedidos.' });
+        }
         const responderPedido = (guardado, codigo = 200) => res.status(codigo).json({
             success: true, pedido_id: guardado.id, detalle: guardado.detalle || guardado.items,
             total: Number(guardado.total), nombre_restaurante: restaurante.nombre_restaurante || 'Restaurante',
@@ -2374,9 +2379,6 @@ app.post('/api/pedidos', async (req, res) => {
         }
         const disponibilidadMenu = evaluarDisponibilidadMenu(restaurante);
         if (!disponibilidadMenu.disponible) return res.status(409).json({ error: disponibilidadMenu.motivo });
-        if (!String(restaurante.telefono || '').replace(/\D/g, '')) {
-            return res.status(400).json({ error: 'Este restaurante todavía no tiene un WhatsApp configurado para recibir pedidos.' });
-        }
 
         const idsProductos = [...new Set(itemsSolicitados.map(item => String(item?.id || '').trim()))];
         if (idsProductos.some(id => !id || id.length > 80)) {
