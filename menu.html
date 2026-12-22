@@ -259,12 +259,6 @@
     </div>
 </div>
 
-    <dialog id="pedido-recibido" aria-labelledby="pedido-recibido-titulo" class="m-auto w-[90%] max-w-sm rounded-xl bg-[#FFFBF5] p-5 text-[#2B211B] backdrop:bg-black/60">
-        <h2 id="pedido-recibido-titulo" class="text-xl font-bold">Pedido recibido</h2>
-        <p id="pedido-referencia" class="mt-2 break-all text-sm"></p>
-        <a id="pedido-whatsapp" class="mt-3 block text-red-400 underline">Abrir WhatsApp para hablar con el restaurante</a>
-        <form method="dialog" class="mt-4"><button class="min-h-11 rounded-lg bg-red-600 px-4 text-white">Listo</button></form>
-    </dialog>
 
     <script src="/app.menu-categorias.js?v=botones-aplicar-personalizacion"></script>
     <script>
@@ -1200,6 +1194,11 @@ function eliminarItemCarrito(index) {
             var telefonoNegocio = String(telefonoCrudo).replace(/\D/g, '');
             if (telefonoNegocio.length === 10) telefonoNegocio = '57' + telefonoNegocio;
 
+            if (!/^[1-9]\d{7,14}$/.test(telefonoNegocio)) {
+                alert('El restaurante no tiene un número de WhatsApp válido.');
+                return;
+            }
+
             var mensajeWhatsapp = `*NUEVO PEDIDO - ${nombreNegocio}*\n\n` +
                 `• *Dirección:* ${direccion}\n` +
                 `• *Pedido:* ${detallePedido}\n` +
@@ -1214,15 +1213,7 @@ function eliminarItemCarrito(index) {
             if (typeof actualizarBarraCarrito === 'function') actualizarBarraCarrito();
             if (typeof cerrarModalPedido === 'function') cerrarModalPedido();
 
-            document.getElementById('pedido-referencia').textContent = 'Referencia: ' + resultado.pedido_id;
-            const whatsapp = document.getElementById('pedido-whatsapp');
-            whatsapp.hidden = !telefonoNegocio;
-            if (telefonoNegocio) whatsapp.href = 'https://wa.me/' + telefonoNegocio + '?text=' + encodeURIComponent(mensajeWhatsapp);
-            if (telefonoNegocio) {
-                window.location.assign(whatsapp.href);
-            } else {
-                document.getElementById('pedido-recibido').showModal();
-            }
+            window.location.assign('https://wa.me/' + telefonoNegocio + '?text=' + encodeURIComponent(mensajeWhatsapp));
         } catch (err) {
             console.error('Error inesperado al confirmar pedido:', err);
             alert('No se pudo registrar el pedido. Revisa tu conexión e inténtalo de nuevo.');
