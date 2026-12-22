@@ -1199,13 +1199,15 @@ function eliminarItemCarrito(index) {
                 return;
             }
 
-            var mensajeWhatsapp = `*NUEVO PEDIDO - ${nombreNegocio}*\n\n` +
-                `• *Dirección:* ${direccion}\n` +
-                `• *Pedido:* ${detallePedido}\n` +
-                `• *Total:* $ ${total.toLocaleString('es-CO')}\n` +
-                `• *Pago:* ${metodoPago}\n` +
-                (notas ? `• *Notas:* ${notas}\n` : '') +
-                `\n*Referencia Velox Bot:* ${resultado.pedido_id}`;
+            const separadorTicket = '────────────────';
+            const productosTicket = String(detallePedido || '').split(/,\s*(?=\d+\s*x\s)/i).map(linea => linea.replace(/^(\d+)\s*x\s/i, '$1 × ')).join('\n');
+            var mensajeWhatsapp = `*${nombreNegocio}*\n_TICKET DE PEDIDO_\n${separadorTicket}\n` +
+                `*PRODUCTOS*\n${productosTicket}\n${separadorTicket}\n` +
+                `*TOTAL: $${total.toLocaleString('es-CO')}*\n${separadorTicket}\n` +
+                `*DATOS DE ENTREGA*\nDirección: ${direccion}\nPago: ${metodoPago}\n` +
+                (notas ? `Notas: ${notas}\n` : '') +
+                `${separadorTicket}\n_Pedido generado con Velox Bot_\n` +
+                `Referencia Velox Bot: ${resultado.pedido_id}`;
 
             intentoPedidoActual = null;
             try { sessionStorage.removeItem('velox-intento-pedido'); } catch {}
