@@ -194,6 +194,21 @@
 #lista-domiciliarios .velox-courier-payment span{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
 #lista-domiciliarios .velox-courier-payment strong{display:block;font-size:14px;margin-top:3px;overflow-wrap:anywhere}
 #lista-domiciliarios .velox-courier-history>summary{background:#f0e5d8;border-radius:8px;padding:8px!important}
+
+/* Keep connection messages from squeezing the restaurant identity. */
+body.velox-dashboard > header > div:first-child { min-width:0; }
+body.velox-dashboard > header > div:first-child > div:first-child { flex-shrink:0; }
+body.velox-dashboard > header h1 { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#nombre-restaurante-header { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important; }
+#connection-status { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media(max-width:767px){
+ body.velox-dashboard > header { display:grid!important; grid-template-columns:minmax(0,1fr) auto!important; }
+ body.velox-dashboard > header > div:first-child { grid-column:1;grid-row:1; }
+ body.velox-dashboard > header > div:last-child { grid-column:2;grid-row:1; }
+ body.velox-dashboard > header > nav { grid-column:1/-1;grid-row:2; }
+ #connection-status { max-width: min(32vw,140px); padding:6px 8px!important; font-size:11px!important; }
+}
 </style></head>
 <body class="velox-dashboard text-slate-100 min-h-screen font-sans">
 
@@ -214,7 +229,7 @@
     </nav>
 
     <div class="flex items-center gap-4 text-sm text-slate-300">
-      <span id="connection-status" aria-live="polite" class="bg-slate-900 text-slate-300 px-3 py-1.5 rounded-full border border-slate-700 text-xs whitespace-nowrap">● Conectando pedidos…</span>
+      <span id="connection-status" aria-live="polite" class="bg-slate-900 text-slate-300 px-3 py-1.5 rounded-full border border-slate-700 text-xs whitespace-nowrap">● Conectando…</span>
       
       <button onclick="cerrarSesion()" class="rounded-lg border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-300 hover:border-red-500 hover:text-white whitespace-nowrap">Salir</button>
     </div>
@@ -2345,15 +2360,16 @@
       const conectado = estado === 'SUBSCRIBED';
       const mensajes = {
         SUBSCRIBED: '● Pedidos en vivo',
-        CHANNEL_ERROR: '● Reconectando · respaldo cada 15 s',
-        TIMED_OUT: '● Conexión lenta · respaldo cada 15 s',
-        CLOSED: '● Reconectando · respaldo cada 15 s',
-        OFFLINE: '● Sin internet · reconexión automática',
-        REFRESH_ERROR: '● No se pudieron actualizar los pedidos',
-        FALLBACK_OK: '● Pedidos actualizados · respaldo cada 15 s',
-        AUTH_ERROR: '● Sesión vencida · vuelve a ingresar'
+        CHANNEL_ERROR: '● Reconectando',
+        TIMED_OUT: '● Conexión lenta',
+        CLOSED: '● Reconectando',
+        OFFLINE: '● Sin internet',
+        REFRESH_ERROR: '● Sin actualizar',
+        FALLBACK_OK: '● Actualizados',
+        AUTH_ERROR: '● Sesión vencida'
       };
-      indicador.textContent = mensajes[estado] || '● Conectando pedidos…';
+      indicador.textContent = mensajes[estado] || '● Conectando…';
+      indicador.title = ['CHANNEL_ERROR','TIMED_OUT','CLOSED','FALLBACK_OK'].includes(estado) ? 'Actualización de respaldo cada 15 segundos' : indicador.textContent;
       indicador.className = `px-3 py-1.5 rounded-full border text-xs whitespace-nowrap ${conectado ? 'bg-emerald-950/50 text-emerald-300 border-emerald-800' : ['OFFLINE', 'AUTH_ERROR', 'REFRESH_ERROR'].includes(estado) ? 'bg-red-950/50 text-red-300 border-red-800' : 'bg-amber-950/50 text-amber-300 border-amber-800'}`;
     }
 
