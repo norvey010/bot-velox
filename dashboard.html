@@ -1075,7 +1075,7 @@
       const horario=CONFIGURACION_ACTUAL.horario_atencion;
       if (!horario?.usar_horario) return hoy;
       const inicio=Date.parse(hoy.desde), ahora=Date.now();
-      const dias=['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
+      const dias=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
       function intervalo(base) {
         const dia=dias[new Date(base-5*3600000).getUTCDay()];
         const h=horario.dias?.[dia];
