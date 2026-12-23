@@ -1945,20 +1945,30 @@ app.post('/webhook', async (req, res) => {
                     .replace(/[*_~`]/g, '')
                     .replace(/[\u200B-\u200D\uFEFF]/g, '')
                     .replace(/[‐‑‒–—]/g, '-');
-                if (/\bReferencia Velox(?:\s+Bot)?\s*:/i.test(textoSinFormatoWhatsApp)) {
+                const ticketCorto = textoSinFormatoWhatsApp.match(/^TICKET DE PEDIDO\s*·\s*#([a-f0-9]{12})\s*$/im);
+                if (ticketCorto || /^TICKET DE PEDIDO\s*·\s*#/im.test(textoSinFormatoWhatsApp) || /\bReferencia Velox(?:\s+Bot)?\s*:/i.test(textoSinFormatoWhatsApp)) {
                     const referencia = textoSinFormatoWhatsApp.match(/\bReferencia Velox(?:\s+Bot)?\s*:\s*([a-z0-9-]{8,80})\b/i)?.[1];
-                    if (!referencia) {
+                    if (!referencia && !ticketCorto) {
                         await enviarTextoWhatsApp(phoneNumberId, numeroRemitente,
                             'No pude leer la referencia del pedido. No creé otra comanda; por favor vuelve a abrir el pedido desde el menú.');
                         return res.sendStatus(200);
                     }
 
-                    const { data: pedidoDeMenu, error: errorPedidoDeMenu } = await supabaseAdmin
-                        .from('pedidos')
+                    let consultaPedido = supabaseAdmin.from('pedidos')
                         .select('id, total, whatsapp_message_id')
-                        .eq('id', referencia)
-                        .eq('restaurante_id', restauranteIdActual)
-                        .maybeSingle();
+                        .eq('restaurante_id', restauranteIdActual);
+                    if (referencia) {
+                        consultaPedido = consultaPedido.eq('id', referencia);
+                    } else {
+                        const codigo = ticketCorto[1].toLowerCase();
+                        const prefijo = codigo.slice(0, 8) + '-' + codigo.slice(8);
+                        consultaPedido = consultaPedido
+                            .gte('id', prefijo + '-0000-0000-000000000000')
+                            .lte('id', prefijo + '-ffff-ffff-ffffffffffff')
+                            .limit(2);
+                    }
+                    const { data: coincidencias, error: errorPedidoDeMenu } = await consultaPedido;
+                    const pedidoDeMenu = coincidencias?.length === 1 ? coincidencias[0] : null;
                     if (errorPedidoDeMenu) throw errorPedidoDeMenu;
                     if (!pedidoDeMenu) {
                         await enviarTextoWhatsApp(phoneNumberId, numeroRemitente,
