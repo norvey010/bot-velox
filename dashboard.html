@@ -209,7 +209,7 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
  body.velox-dashboard > header > nav { grid-column:1/-1;grid-row:2; }
  #connection-status { max-width: min(32vw,140px); padding:6px 8px!important; font-size:11px!important; }
 }
-</style></head>
+</style><style>.velox-turno-desplegable > summary{list-style:none;display:flex;align-items:center;justify-content:space-between}.velox-turno-desplegable > summary::-webkit-details-marker{display:none}.velox-turno-desplegable[open] > summary .velox-turno-chevron,#turno-toggle-pagos[aria-expanded="true"] .velox-turno-chevron{transform:rotate(180deg)}#turno-toggle-pagos{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center}#turno-toggle-pagos.hidden{display:none}</style></head>
 <body class="velox-dashboard text-slate-100 min-h-screen font-sans">
 
   <!-- Header -->
@@ -245,7 +245,7 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
         <button id="vista-historial" type="button" aria-pressed="false" onclick="cambiarVistaPedidos('historial')" class="rounded-lg border border-slate-700 bg-slate-800 p-3 font-semibold">Historial</button>
       </div>
       <section id="resumen-pedidos" aria-labelledby="resumen-pedidos-titulo" class="space-y-3 rounded-xl border border-slate-700 bg-slate-800 p-3 sm:p-4">
-        <div><h2 id="resumen-pedidos-titulo" class="text-lg font-bold text-white">Turno de hoy</h2></div>
+        <div class="flex items-center justify-between"><h2 id="resumen-pedidos-titulo" class="text-lg font-bold text-white">Turno de hoy</h2><button id="turno-toggle-pagos" type="button" aria-label="Mostrar métodos de pago" aria-expanded="false" aria-controls="turno-metodos-integrados" class="p-2" onclick="alternarPagosTurno()"><svg class="velox-turno-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
       <div id="filtros-historial-pedidos" class="hidden flex flex-wrap items-end gap-2">
         <label for="pedidos-periodo" class="w-full text-xs font-semibold text-slate-300 sm:w-auto">Período
           <select id="pedidos-periodo" class="mt-1 block min-h-11 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-red-400">
@@ -260,7 +260,7 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
         </label>
       </div>
       <p id="pedidos-periodo-resumen" class="text-xs font-semibold text-slate-300">Resumen de hoy</p>
-      <div id="turno-metodos-integrados" class="space-y-3"><h3 class="font-bold">Métodos de pago registrados</h3><p class="text-xs text-slate-400">Valores de pedidos, no cobros confirmados.</p><div id="turno-pagos" class="space-y-3" aria-live="polite">Cargando…</div></div>
+      <div id="turno-metodos-integrados" class="hidden space-y-3"><h3 class="font-bold">Métodos de pago registrados</h3><p class="text-xs text-slate-400">Valores de pedidos, no cobros confirmados.</p><div id="turno-pagos" class="space-y-3" aria-live="polite">Cargando…</div></div>
       <div class="grid grid-cols-2 gap-2 sm:gap-3">
         <div class="bg-slate-800 p-2.5 sm:p-3.5 rounded-xl border border-slate-700 shadow-lg">
           <p class="text-[10px] sm:text-xs text-slate-400 font-medium leading-tight">Pedidos recibidos</p>
@@ -280,8 +280,8 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
 
       <div id="detalle-turno-pedidos" class="space-y-3">
         
-        <section class="rounded-xl border border-slate-700 bg-slate-800 p-4 space-y-2"><h3 class="font-bold">Control de domicilios</h3><div class="flex justify-between text-sm"><span>Pedidos del turno entregados</span><strong id="turno-entregados">—</strong></div><button type="button" onclick="cambiarSeccion('domiciliarios')" class="w-full rounded-lg border border-slate-700 p-2 text-sm font-semibold">Domiciliarios y liquidaciones</button></section>
-        <details class="rounded-xl border border-slate-700 bg-slate-800 p-4"><summary class="cursor-pointer font-bold">Resumen de cierre</summary><p class="mt-2 text-xs text-slate-400">Consulta del turno, sin cerrar caja ni confirmar cobros.</p><div id="turno-cierre" class="mt-2 text-sm"></div></details>
+        <details class="velox-turno-desplegable rounded-xl border border-slate-700 bg-slate-800 p-4 space-y-2"><summary class="cursor-pointer font-bold flex items-center justify-between">Control de domicilios<svg class="velox-turno-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="flex justify-between text-sm"><span>Pedidos del turno entregados</span><strong id="turno-entregados">—</strong></div><button type="button" onclick="cambiarSeccion('domiciliarios')" class="w-full rounded-lg border border-slate-700 p-2 text-sm font-semibold">Domiciliarios y liquidaciones</button></details>
+        <details class="velox-turno-desplegable rounded-xl border border-slate-700 bg-slate-800 p-4"><summary class="cursor-pointer font-bold flex items-center justify-between">Resumen de cierre<svg class="velox-turno-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p class="mt-2 text-xs text-slate-400">Consulta del turno, sin cerrar caja ni confirmar cobros.</p><div id="turno-cierre" class="mt-2 text-sm"></div></details>
       </div>
       <section id="registro-pedidos" aria-labelledby="registro-pedidos-titulo" class="space-y-3">
         <div><h2 id="registro-pedidos-titulo" class="text-lg font-bold text-white">Registro de pedidos</h2></div>
@@ -1063,12 +1063,14 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
       return { desde: new Date(inicio).toISOString(), hasta: new Date(inicio + 86400000).toISOString() };
     }
 
+    function alternarPagosTurno(){const b=document.getElementById('turno-toggle-pagos');const abierto=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(abierto));b.setAttribute('aria-label',abierto?'Ocultar métodos de pago':'Mostrar métodos de pago');document.getElementById('turno-metodos-integrados').classList.toggle('hidden',!abierto);}
     let vistaPedidos = 'turno';
     function cambiarVistaPedidos(vista) {
       vistaPedidos = vista === 'historial' ? 'historial' : 'turno';
       const turno = vistaPedidos === 'turno';
       document.getElementById('detalle-turno-pedidos').classList.toggle('hidden', !turno);
-      document.getElementById('turno-metodos-integrados').classList.toggle('hidden', !turno);
+      document.getElementById('turno-toggle-pagos').classList.toggle('hidden', !turno);
+      document.getElementById('turno-metodos-integrados').classList.toggle('hidden', !turno || document.getElementById('turno-toggle-pagos').getAttribute('aria-expanded') !== 'true');
       document.getElementById('filtros-historial-pedidos').classList.toggle('hidden', turno);
       document.getElementById('resumen-pedidos-titulo').textContent = turno ? 'Turno de hoy' : 'Resumen del historial';
       for (const v of ['turno','historial']) {
