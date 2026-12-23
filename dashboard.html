@@ -225,9 +225,13 @@
 
     <!-- SECCIÓN 1: PEDIDOS -->
     <section id="sec-pedidos" class="hidden space-y-4">
+      <div class="grid grid-cols-2 gap-2" aria-label="Vista de pedidos">
+        <button id="vista-turno" type="button" aria-pressed="true" onclick="cambiarVistaPedidos('turno')" class="rounded-lg border border-slate-700 bg-red-600 text-white p-3 font-semibold">Mi turno</button>
+        <button id="vista-historial" type="button" aria-pressed="false" onclick="cambiarVistaPedidos('historial')" class="rounded-lg border border-slate-700 bg-slate-800 p-3 font-semibold">Historial</button>
+      </div>
       <section id="resumen-pedidos" aria-labelledby="resumen-pedidos-titulo" class="space-y-3 rounded-xl border border-slate-700 bg-slate-800 p-3 sm:p-4">
-        <div><h2 id="resumen-pedidos-titulo" class="text-lg font-bold text-white">Resumen de pedidos</h2><p class="mt-1 text-xs text-slate-400">Elige un período o una fecha para ver sus cifras y pedidos.</p></div>
-      <div class="flex flex-wrap items-end gap-2">
+        <div><h2 id="resumen-pedidos-titulo" class="text-lg font-bold text-white">Turno de hoy</h2></div>
+      <div id="filtros-historial-pedidos" class="hidden flex flex-wrap items-end gap-2">
         <label for="pedidos-periodo" class="w-full text-xs font-semibold text-slate-300 sm:w-auto">Período
           <select id="pedidos-periodo" class="mt-1 block min-h-11 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-red-400">
             <option value="hoy">Hoy</option>
@@ -241,7 +245,7 @@
         </label>
       </div>
       <p id="pedidos-periodo-resumen" class="text-xs font-semibold text-slate-300">Resumen de hoy</p>
-      <div class="grid grid-cols-3 gap-2 sm:gap-3">
+      <div class="grid grid-cols-2 gap-2 sm:gap-3">
         <div class="bg-slate-800 p-2.5 sm:p-3.5 rounded-xl border border-slate-700 shadow-lg">
           <p class="text-[10px] sm:text-xs text-slate-400 font-medium leading-tight">Pedidos recibidos</p>
           <h3 id="total-pedidos-count" class="text-lg sm:text-2xl font-bold text-white mt-1">0</h3>
@@ -250,7 +254,7 @@
           <p class="text-[10px] sm:text-xs text-slate-400 font-medium leading-tight">Valor de pedidos</p>
           <h3 id="total-ventas-sum" class="text-base sm:text-2xl font-bold text-white mt-1 whitespace-nowrap">$0</h3>
         </div>
-        <div class="bg-slate-800 p-2.5 sm:p-3.5 rounded-xl border border-slate-700 shadow-lg">
+        <div class="hidden bg-slate-800 p-2.5 sm:p-3.5 rounded-xl border border-slate-700 shadow-lg">
           <p class="text-[10px] sm:text-xs text-slate-400 font-medium leading-tight">Promedio por pedido</p>
           <h3 id="total-pedidos-hoy" class="text-lg sm:text-2xl font-bold text-white mt-1">0</h3>
         </div>
@@ -258,8 +262,13 @@
 
       </section>
 
+      <div id="detalle-turno-pedidos" class="space-y-3">
+        <section class="rounded-xl border border-slate-700 bg-slate-800 p-4 space-y-3"><h3 class="font-bold">Métodos de pago registrados</h3><p class="text-xs text-slate-400">Valores de pedidos, no cobros confirmados.</p><div id="turno-pagos" class="space-y-3" aria-live="polite">Cargando…</div></section>
+        <section class="rounded-xl border border-slate-700 bg-slate-800 p-4 space-y-2"><h3 class="font-bold">Control de domicilios</h3><div class="flex justify-between text-sm"><span>Pedidos del turno entregados</span><strong id="turno-entregados">—</strong></div><button type="button" onclick="cambiarSeccion('domiciliarios')" class="w-full rounded-lg border border-slate-700 p-2 text-sm font-semibold">Consultar liquidaciones</button></section>
+        <details class="rounded-xl border border-slate-700 bg-slate-800 p-4"><summary class="cursor-pointer font-bold">Resumen de cierre</summary><p class="mt-2 text-xs text-slate-400">Consulta del turno, sin cerrar caja ni confirmar cobros.</p><div id="turno-cierre" class="mt-2 text-sm"></div></details>
+      </div>
       <section id="registro-pedidos" aria-labelledby="registro-pedidos-titulo" class="space-y-3">
-        <div><h2 id="registro-pedidos-titulo" class="text-lg font-bold text-white">Registro de pedidos</h2><p class="mt-1 text-xs text-slate-400">Pedidos del período seleccionado, del más reciente al más antiguo.</p></div>
+        <div><h2 id="registro-pedidos-titulo" class="text-lg font-bold text-white">Registro de pedidos</h2></div>
       <!-- Búsqueda dentro del registro -->
       <div class="bg-slate-800 p-3 rounded-xl border border-slate-700 flex flex-col sm:flex-row gap-2 items-center justify-between">
         <div class="w-full sm:flex-1">
@@ -268,7 +277,7 @@
 
         </div>
         <div class="flex w-full sm:w-auto">
-          <button id="btn-actualizar-pedidos" onclick="actualizarPedidosManual()" class="w-full rounded-lg bg-slate-700 px-4 py-2.5 text-sm text-white transition hover:bg-slate-600 sm:w-auto">Actualizar pedidos</button>
+          <button id="btn-actualizar-pedidos" onclick="actualizarPedidosManual()" class="w-full rounded-lg bg-slate-700 px-4 py-2.5 text-sm text-white transition hover:bg-slate-600 sm:w-auto" aria-label="Actualizar pedidos" title="Actualizar pedidos">↻</button>
         </div>
         <p id="pedidos-refresh-status" class="hidden w-full text-xs sm:text-right" role="status" aria-live="polite"></p>
       </div>
@@ -756,6 +765,7 @@
       // 3. Asignar ID global y en el DOM de forma segura
       RESTAURANTE_ID = restaurante.id;
       configurarVistaPreviaCarta(restaurante.slug, restaurante.nombre_restaurante);
+      CONFIGURACION_ACTUAL = restaurante;
       cargarConfiguracion();
       if (!document.getElementById('sec-menu-ia').classList.contains('hidden')) cargarProductos();
       if (typeof recuperarLecturaMenu === 'function' && !document.getElementById('sec-menu-ia').classList.contains('hidden')) recuperarLecturaMenu();
@@ -1040,13 +1050,52 @@
       return { desde: new Date(inicio).toISOString(), hasta: new Date(inicio + 86400000).toISOString() };
     }
 
+    let vistaPedidos = 'turno';
+    function cambiarVistaPedidos(vista) {
+      vistaPedidos = vista === 'historial' ? 'historial' : 'turno';
+      const turno = vistaPedidos === 'turno';
+      document.getElementById('detalle-turno-pedidos').classList.toggle('hidden', !turno);
+      document.getElementById('filtros-historial-pedidos').classList.toggle('hidden', turno);
+      document.getElementById('resumen-pedidos-titulo').textContent = turno ? 'Turno de hoy' : 'Resumen del historial';
+      for (const v of ['turno','historial']) {
+        const b = document.getElementById('vista-'+v);
+        b.setAttribute('aria-pressed', String(v===vistaPedidos));
+        b.classList.toggle('bg-red-600',v===vistaPedidos);
+        b.classList.toggle('bg-slate-800',v!==vistaPedidos);
+        b.classList.toggle('text-white',v===vistaPedidos);
+      }
+      document.getElementById('pedidos-periodo').value = turno ? 'hoy' : '7dias';
+      document.getElementById('pedidos-fecha-control').classList.add('hidden');
+      document.getElementById('input-search').value = '';
+      paginaActual=0;
+      cargarPedidos();
+    }
+    function rangoTurnoPedidos() {
+      const hoy=obtenerRangoPeriodoPedidos('hoy');
+      const horario=CONFIGURACION_ACTUAL.horario_atencion;
+      if (!horario?.usar_horario) return hoy;
+      const inicio=Date.parse(hoy.desde), ahora=Date.now();
+      const dias=['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
+      function intervalo(base) {
+        const dia=dias[new Date(base-5*3600000).getUTCDay()];
+        const h=horario.dias?.[dia];
+        if (!h?.abierto || !/^\d{2}:\d{2}$/.test(h.desde)||!/^\d{2}:\d{2}$/.test(h.hasta)) return null;
+        const ms=t=>{const [a,b]=t.split(':').map(Number);return (a*60+b)*60000;};
+        const d=ms(h.desde), f=ms(h.hasta);
+        if(d===f)return null;
+        return {desde:new Date(base+d).toISOString(),hasta:new Date(base+f+(f<d?86400000:0)).toISOString()};
+      }
+      const anterior=intervalo(inicio-86400000);
+      if(anterior && ahora<Date.parse(anterior.hasta)&&ahora>=Date.parse(anterior.desde))return anterior;
+      return intervalo(inicio)||hoy;
+    }
     let revisionCargaPedidos = 0;
     async function cargarPedidos(opciones = {}) {
       if (!RESTAURANTE_ID) return false;
       const revision = ++revisionCargaPedidos;
       const periodo = document.getElementById('pedidos-periodo').value;
       const fecha = periodo === 'fecha' ? document.getElementById('input-fecha-pedido').value : '';
-      const rango = obtenerRangoFechaPedido(fecha) || obtenerRangoPeriodoPedidos(periodo);
+      const rango = vistaPedidos === 'turno' ? rangoTurnoPedidos() : obtenerRangoFechaPedido(fecha) || obtenerRangoPeriodoPedidos(periodo);
       // Evita que caracteres de sintaxis del filtro PostgREST alteren la consulta.
       const busqueda = document.getElementById('input-search').value
         .slice(0, 80)
@@ -1203,11 +1252,13 @@
       let desde = 0;
       let cantidad = 0;
       let total = 0;
+      let entregados = 0;
+      const pagos = { Efectivo:0, Transferencia:0, 'Datáfono':0, 'Otros / sin registrar':0 };
 
       while (true) {
         const { data, error } = await supabaseClient
           .from('pedidos')
-          .select('total')
+          .select('total,metodo_pago,estado,domiciliario_id')
           .eq('restaurante_id', RESTAURANTE_ID)
           .gte('created_at', rango.desde)
           .lt('created_at', rango.hasta)
@@ -1217,16 +1268,23 @@
         if (error) throw error;
         const pedidos = data || [];
         cantidad += pedidos.length;
+        for(const p of pedidos){const m=String(p.metodo_pago||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const k=/efectivo/.test(m)?'Efectivo':/transferencia|nequi|daviplata/.test(m)?'Transferencia':/datafono|tarjeta/.test(m)?'Datáfono':'Otros / sin registrar';pagos[k]+=Number(p.total)||0;if(p.domiciliario_id&&String(p.estado).toLowerCase()==='entregado')entregados++;}
         total += pedidos.reduce((suma, pedido) => suma + (Number(pedido.total) || 0), 0);
         if (pedidos.length < tamanoPagina) break;
         desde += tamanoPagina;
       }
 
-      return { cantidad, total };
+      return { cantidad, total, pagos, entregados };
     }
 
     function calcularMetricas(metricas, periodo, fecha = '') {
       const cantidad = metricas.cantidad;
+      if(vistaPedidos==='turno'){
+        const dinero=n=>'$'+Number(n||0).toLocaleString('es-CO');
+        document.getElementById('turno-pagos').innerHTML=Object.entries(metricas.pagos).map(([k,v])=>'<div class="flex justify-between text-sm"><span>'+k+'</span><strong>'+dinero(v)+'</strong></div><div class="h-1 rounded bg-slate-700"><div class="h-1 rounded bg-[#a53d24]" style="width:'+Math.max(0,Math.min(100,metricas.total?v/metricas.total*100:0))+'%"></div></div>').join('');
+        document.getElementById('turno-entregados').textContent=metricas.entregados;
+        document.getElementById('turno-cierre').textContent=cantidad+' pedidos · '+dinero(metricas.total)+' registrados · '+metricas.entregados+' entregados';
+      }
       const totalPeriodo = metricas.total;
       const promedio = cantidad ? Math.round(totalPeriodo / cantidad) : 0;
       const fechaLegible = fecha ? (() => {
