@@ -448,7 +448,7 @@ app.post('/api/domiciliarios/yo/ofertas/:id/responder', autenticarUsuarioVelox, 
 
 app.post('/api/domiciliarios/yo/:id/pedidos/:pedidoId/entregado', autenticarUsuarioVelox, async (req, res) => {
     try {
-        const { data, error } = await supabaseAdmin.rpc('velox_marcar_entrega_domicilio', {
+        const { data, error } = await supabaseAdmin.rpc(req.body?.pago_confirmado === true ? 'velox_confirmar_entrega_pago' : 'velox_marcar_entrega_domicilio', {
             p_domiciliario_id: req.params.id, p_usuario_id: req.usuarioVelox.id, p_pedido_id: req.params.pedidoId
         });
         if (error) throw error;
