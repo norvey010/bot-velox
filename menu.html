@@ -1199,16 +1199,15 @@ function eliminarItemCarrito(index) {
                 return;
             }
 
-            const separadorTicket = '────────────────';
             const productosTicket = String(detallePedido || '').split(/,\s*(?=\d+\s*x\s)/i).map(linea => linea.replace(/^(\d+)\s*x\s/i, '$1 × ')).join('\n');
             const idPedido = String(resultado.pedido_id || '');
             const codigoPedido = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(idPedido) ? idPedido.replace(/-/g, '').slice(0, 12).toUpperCase() : null;
-            var mensajeWhatsapp = `*${nombreNegocio}*\n_TICKET DE PEDIDO${codigoPedido ? ' · #' + codigoPedido : ''}_\n${separadorTicket}\n` +
-                `*PRODUCTOS*\n${productosTicket}\n${separadorTicket}\n` +
-                `*TOTAL: $${total.toLocaleString('es-CO')}*\n${separadorTicket}\n` +
-                `*DATOS DE ENTREGA*\nDirección: ${direccion}\nPago: ${metodoPago}\n` +
+            var mensajeWhatsapp = `*${nombreNegocio}*\n_TICKET DE PEDIDO${codigoPedido ? ' · #' + codigoPedido : ''}_\n` +
+                `\n▤ *Pedido*\n${productosTicket}\n\n` +
+                `◈ *Total: $${total.toLocaleString('es-CO')}*\nPago: ${metodoPago}\n\n` +
+                `◎ *Entrega*\n${direccion}\n` +
                 (notas ? `Notas: ${notas}\n` : '') +
-                `${separadorTicket}\n_Pedido generado con Velox Bot_` +
+                `\nϟ *V E L O X*` +
                 (codigoPedido ? '' : `\nReferencia Velox Bot: ${idPedido}`);
 
             intentoPedidoActual = null;
