@@ -264,7 +264,7 @@
 
       <div id="detalle-turno-pedidos" class="space-y-3">
         <section class="rounded-xl border border-slate-700 bg-slate-800 p-4 space-y-3"><h3 class="font-bold">Métodos de pago registrados</h3><p class="text-xs text-slate-400">Valores de pedidos, no cobros confirmados.</p><div id="turno-pagos" class="space-y-3" aria-live="polite">Cargando…</div></section>
-        <section class="rounded-xl border border-slate-700 bg-slate-800 p-4 space-y-2"><h3 class="font-bold">Control de domicilios</h3><div class="flex justify-between text-sm"><span>Pedidos del turno entregados</span><strong id="turno-entregados">—</strong></div><button type="button" onclick="cambiarSeccion('domiciliarios')" class="w-full rounded-lg border border-slate-700 p-2 text-sm font-semibold">Consultar liquidaciones</button></section>
+        <section class="rounded-xl border border-slate-700 bg-slate-800 p-4 space-y-2"><h3 class="font-bold">Control de domicilios</h3><div class="flex justify-between text-sm"><span>Pedidos del turno entregados</span><strong id="turno-entregados">—</strong></div><button type="button" onclick="cambiarSeccion('domiciliarios')" class="w-full rounded-lg border border-slate-700 p-2 text-sm font-semibold">Domiciliarios y liquidaciones</button></section>
         <details class="rounded-xl border border-slate-700 bg-slate-800 p-4"><summary class="cursor-pointer font-bold">Resumen de cierre</summary><p class="mt-2 text-xs text-slate-400">Consulta del turno, sin cerrar caja ni confirmar cobros.</p><div id="turno-cierre" class="mt-2 text-sm"></div></details>
       </div>
       <section id="registro-pedidos" aria-labelledby="registro-pedidos-titulo" class="space-y-3">
@@ -319,7 +319,7 @@
     </section>
 
     <section id="sec-domiciliarios" class="hidden space-y-4">
-      <button type="button" onclick="cambiarSeccion('configuracion')" class="velox-volver mb-2">‹ Ajustes</button>
+      <button type="button" onclick="cambiarSeccion('pedidos')" class="velox-volver mb-2">‹ Pedidos</button>
       <div class="rounded-xl border border-slate-700 bg-slate-800 p-4 sm:p-5">
         <div class="flex items-center justify-between gap-3"><h3 class="font-bold text-white">Domiciliarios e invitaciones</h3><button type="button" onclick="cargarDomiciliarios()" class="rounded-lg border border-slate-600 px-3 py-2 text-sm text-white" aria-label="Actualizar domiciliarios" title="Actualizar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5 9a8 8 0 0 1 13-4l2 3M4 16l2 3a8 8 0 0 0 13-4"/></svg></button></div>
         <div id="lista-domiciliarios" class="mt-3 space-y-2"><p class="text-sm text-slate-400">Carga la lista para ver su estado.</p></div>
@@ -444,9 +444,6 @@
           <div class="space-y-2">
             <button type="button" onclick="abrirCategoriaAjustes('negocio')" class="flex min-h-16 w-full items-center gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-left hover:border-red-500">
               <span class="text-xl velox-con-icono" aria-hidden="true"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M3 9l3-5h12l3 5v3H3z M5 12v8h14v-8m-9 8v-5h4v5"/></svg></span><span class="min-w-0 flex-1"><strong class="block text-sm text-white">Datos del negocio</strong><small class="text-xs text-slate-400">Nombre, WhatsApp y horario</small></span><span class="text-lg text-slate-400" aria-hidden="true">›</span>
-            </button>
-            <button type="button" onclick="cambiarSeccion('domiciliarios')" aria-controls="sec-domiciliarios" class="flex min-h-16 w-full items-center gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-left hover:border-red-500">
-              <svg class="h-6 w-6 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M5 15h7l3-8h4m-4 0-1-3h-3M19 15l-3-8M8 15l-2-5h5l2 3M3 7h5v5H3z"/></svg><span class="min-w-0 flex-1"><strong class="block text-sm text-white">Domiciliarios</strong><small class="text-xs text-slate-400">Invitaciones y personas vinculadas</small></span><span class="text-lg text-slate-400" aria-hidden="true">›</span>
             </button>
             <button type="button" onclick="abrirCategoriaAjustes('impresion')" class="flex min-h-16 w-full items-center gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-left hover:border-red-500">
               <span class="text-xl velox-con-icono" aria-hidden="true"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M7 8V4h10v4M6 17H3V9h18v8h-3M7 14h10v6H7z m10-2h1"/></svg></span><span class="min-w-0 flex-1"><strong class="block text-sm text-white">Pedidos e impresión</strong><small class="text-xs text-slate-400">Tamaño del papel de tus comandas</small></span><span class="text-lg text-slate-400" aria-hidden="true">›</span>
@@ -942,7 +939,7 @@
       } else {
         document.getElementById(`sec-${seccion}`).classList.remove('hidden');
       }
-      document.getElementById(`tab-${seccion === 'domiciliarios' ? 'configuracion' : seccion}`).className = "px-3 py-2 rounded-lg text-sm font-bold bg-red-600 text-white whitespace-nowrap velox-con-icono";
+      document.getElementById(`tab-${seccion === 'domiciliarios' ? 'pedidos' : seccion}`).className = "px-3 py-2 rounded-lg text-sm font-bold bg-red-600 text-white whitespace-nowrap velox-con-icono";
 
       if (seccion === 'domiciliarios') cargarDomiciliarios();
 
@@ -951,7 +948,7 @@
         cargarProductos();
         recuperarLecturaMenu();
       }
-      if (seccion === 'pedidos') cargarConfiguracion();
+      if (seccion === 'pedidos') cargarConfiguracion().then(() => cargarPedidos());
       if (seccion === 'configuracion') {
         mostrarInicioAjustes();
         mostrarAviso(document.getElementById('ajustes-inicio-status'), 'Cargando ajustes…', 'info');
