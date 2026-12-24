@@ -1,3 +1,4 @@
+const rechazosLocales=new Map();
 const SUPABASE_URL = 'https://ozailviyimrjmebrilbp.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im96YWlsdml5aW1yam1lYnJpbGJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUxMTA5MTEsImV4cCI6MjEwMDY4NjkxMX0.rkWEtTGV4uFB_w62sC-vygZoLbfEgx_KKTSd9oS-5CM';
 const auth = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -58,18 +59,29 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('/domiciliari
 function actualizarContadoresOferta(){document.querySelectorAll('[data-vence]').forEach(el=>{const segundos=Math.max(0,Math.ceil((Date.parse(el.dataset.vence)-Date.now())/1000))||0;el.querySelector('[data-restante]').textContent=Math.floor(segundos/60)+':'+String(segundos%60).padStart(2,'0');el.querySelector('[data-progreso]').value=segundos;el.querySelector('[data-restante]').style.color=segundos<=20?'#c43c32':'';const b=el.closest('article')?.querySelector('[data-aceptar="true"]');if(b&&segundos===0)b.disabled=true;});}setInterval(actualizarContadoresOferta,250);
 
 
+
+
 async function prepararRechazo(id){
- const b=Array.from(document.querySelectorAll('[data-responder]')).find(b=>b.dataset.responder===id&&b.dataset.aceptar==='false');if(b)b.disabled=true;
- try{const r=await api('/api/domiciliarios/yo/ofertas/'+encodeURIComponent(id)+'/responder',{method:'POST',body:JSON.stringify({aceptar:false})});const o=(datosActuales?.ofertas||[]).find(o=>o.id===id);if(o)o.rechazo_hasta=r.rechazo_hasta;mostrarRechazosPendientes();}catch(e){mensaje(e.message,true);await cargar();}finally{if(b)b.disabled=false;}
+ if(rechazosLocales.has(id))return;
+ rechazosLocales.set(id,{esperando:true});mostrarRechazosPendientes();
+ try{
+ const r=await api('/api/domiciliarios/yo/ofertas/'+encodeURIComponent(id)+'/responder',{method:'POST',body:JSON.stringify({aceptar:false})});
+ if(!r.rechazo_hasta)throw new Error('El servidor no devolvió el plazo de recuperación.');
+ rechazosLocales.set(id,{hasta:r.rechazo_hasta});
+ mostrarRechazosPendientes();
+ }catch(e){rechazosLocales.delete(id);mensaje(e.message,true);await cargar();}
 }
 function mostrarRechazosPendientes(){
  for(const o of datosActuales?.ofertas||[]){
- if(!o.rechazo_hasta||o.estado!=='pendiente')continue;
- const b=Array.from(document.querySelectorAll('[data-responder]')).find(b=>b.dataset.responder===o.id);
+ if(o.estado!=='pendiente'){rechazosLocales.delete(o.id);continue;}
+ const local=rechazosLocales.get(o.id);
+ const hasta=local?.hasta||o.rechazo_hasta;
+ if(!local&&!hasta)continue;
+ const b=Array.from(document.querySelectorAll('[data-responder],[data-recuperar]')).find(b=>(b.dataset.responder||b.dataset.recuperar)===o.id);
  if(!b)continue;const acciones=b.closest('.actions');if(!acciones)continue;
- acciones.innerHTML='<div style="width:100%"><p role="status">Rechazo pendiente · <strong data-rechazo-tiempo></strong></p><button class="secondary full" data-recuperar="'+escapeHtml(o.id)+'" data-limite="'+escapeHtml(o.rechazo_hasta)+'">Recuperar y aceptar pedido</button></div>';
+ acciones.innerHTML='<div style="width:100%;padding:12px;border:1px solid #b9826d;border-radius:12px"><strong>¿Rechazaste por error?</strong><p role="status" style="margin:6px 0">Tiempo para recuperar: <strong data-rechazo-tiempo></strong></p><button class="secondary full" data-recuperar="'+escapeHtml(o.id)+'" data-limite="'+escapeHtml(hasta||'')+'" '+(!hasta?'disabled':'')+'>Recuperar y aceptar pedido</button></div>';
  }actualizarRechazosPendientes();
 }
-function actualizarRechazosPendientes(){document.querySelectorAll('[data-recuperar]').forEach(b=>{const n=Math.max(0,Math.ceil((Date.parse(b.dataset.limite)-Date.now())/1000));b.parentElement.querySelector('[data-rechazo-tiempo]').textContent=n+' s';if(!n)b.disabled=true;});}
-$('ofertas').addEventListener('click',async e=>{const b=e.target.closest('[data-recuperar]');if(!b||b.disabled)return;b.disabled=true;try{await api('/api/domiciliarios/yo/ofertas/'+encodeURIComponent(b.dataset.recuperar)+'/responder',{method:'POST',body:JSON.stringify({aceptar:true})});mensaje('Pedido recuperado y aceptado.');}catch(err){mensaje(err.message,true);}finally{await cargar();}});
+function actualizarRechazosPendientes(){document.querySelectorAll('[data-recuperar]').forEach(b=>{const t=b.parentElement.querySelector('[data-rechazo-tiempo]');if(!b.dataset.limite){t.textContent='Confirmando…';return;}const n=Math.max(0,Math.ceil((Date.parse(b.dataset.limite)-Date.now())/1000));t.textContent=n+' s';if(!n)b.disabled=true;});}
+$('ofertas').addEventListener('click',async e=>{const b=e.target.closest('[data-recuperar]');if(!b||b.disabled)return;b.disabled=true;try{await api('/api/domiciliarios/yo/ofertas/'+encodeURIComponent(b.dataset.recuperar)+'/responder',{method:'POST',body:JSON.stringify({aceptar:true})});rechazosLocales.delete(b.dataset.recuperar);mensaje('Pedido recuperado y aceptado.');}catch(err){mensaje(err.message,true);}finally{await cargar();}});
 setInterval(actualizarRechazosPendientes,200);
