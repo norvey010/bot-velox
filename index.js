@@ -352,7 +352,7 @@ app.get('/api/domiciliarios/yo', autenticarUsuarioVelox, async (req, res) => {
         let ofertas = [];
         if (ids.length) {
             const { data, error: errorOfertas } = await supabaseAdmin.from('pedido_domiciliario_ofertas')
-                .select('id,pedido_id,domiciliario_id,estado,vence_en,rechazo_hasta,creada_en,pedidos(cliente_nombre,cliente_telefono,direccion,detalle,items,total,metodo_pago,notas,created_at,estado)')
+                .select('id,pedido_id,domiciliario_id,estado,vence_en,rechazo_hasta,creada_en,pedidos(cliente_nombre,cliente_telefono,direccion,detalle,items,total,metodo_pago,notas,inconveniente_domicilio,created_at,estado)')
                 .in('domiciliario_id', ids).in('estado', ['pendiente','aceptada']).order('creada_en', { ascending: false });
             if (errorOfertas) throw errorOfertas;
             ofertas = data || [];
@@ -448,8 +448,8 @@ app.post('/api/domiciliarios/yo/ofertas/:id/responder', autenticarUsuarioVelox, 
 
 app.post('/api/domiciliarios/yo/:id/pedidos/:pedidoId/entregado', autenticarUsuarioVelox, async (req, res) => {
     try {
-        const { data, error } = await supabaseAdmin.rpc(req.body?.pago_confirmado === true ? 'velox_confirmar_entrega_pago' : 'velox_marcar_entrega_domicilio', {
-            p_domiciliario_id: req.params.id, p_usuario_id: req.usuarioVelox.id, p_pedido_id: req.params.pedidoId
+        const { data, error } = await supabaseAdmin.rpc(req.body?.pago_confirmado === true ? (req.body?.metodo_pago ? 'velox_confirmar_entrega_pago_real' : 'velox_confirmar_entrega_pago') : 'velox_marcar_entrega_domicilio', {
+            p_domiciliario_id: req.params.id, p_usuario_id: req.usuarioVelox.id, p_pedido_id: req.params.pedidoId, ...(req.body?.pago_confirmado === true && req.body?.metodo_pago ? {p_metodo:req.body.metodo_pago}: {})
         });
         if (error) throw error;
         if (data?.error === 'sin_permiso') return res.sendStatus(403);
@@ -462,6 +462,7 @@ app.post('/api/domiciliarios/yo/:id/pedidos/:pedidoId/entregado', autenticarUsua
     }
 });
 
+app.post('/api/domiciliarios/yo/:id/pedidos/:pedidoId/inconveniente', autenticarUsuarioVelox, async(req,res)=>{try{const {data,error}=await supabaseAdmin.rpc('velox_reportar_inconveniente',{p_domiciliario_id:req.params.id,p_usuario_id:req.usuarioVelox.id,p_pedido_id:req.params.pedidoId,p_motivo:String(req.body?.motivo||'')});if(error)throw error;if(!data?.ok)return res.status(409).json({error:'No se pudo registrar el inconveniente.'});return res.json({ok:true});}catch(e){return res.status(503).json({error:'No se pudo registrar el inconveniente.'});}});
 setInterval(procesarOfertasVencidas, 8000).unref();
 
 app.get('/api/domiciliarios/invitaciones/:token', async (req, res) => {
