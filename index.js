@@ -331,11 +331,11 @@ async function ofrecerColaRestaurante(restauranteId) {
 async function procesarOfertasVencidas() {
     if (!supabaseAdmin) return;
     const { data: vencidas, error } = await supabaseAdmin.from('pedido_domiciliario_ofertas')
-        .select('id,pedido_id').eq('estado', 'pendiente').lte('vence_en', new Date().toISOString()).limit(50);
+        .select('id,pedido_id,rechazo_hasta').eq('estado', 'pendiente').or(`vence_en.lte.${new Date().toISOString()},rechazo_hasta.lte.${new Date().toISOString()}`).limit(50);
     if (error) { console.error('No se pudieron consultar ofertas vencidas:', error.message); return; }
     for (const oferta of vencidas || []) {
         const { data, error: errorActualizar } = await supabaseAdmin.from('pedido_domiciliario_ofertas')
-            .update({ estado: 'vencida', respondida_en: new Date().toISOString() }).eq('id', oferta.id).eq('estado', 'pendiente').select('pedido_id').maybeSingle();
+            .update({ estado: oferta.rechazo_hasta ? 'rechazada' : 'vencida', respondida_en: new Date().toISOString() }).eq('id', oferta.id).eq('estado', 'pendiente').or(`vence_en.lte.${new Date().toISOString()},rechazo_hasta.lte.${new Date().toISOString()}`).select('pedido_id').maybeSingle();
         if (!errorActualizar && data) await ofrecerPedidoADomiciliario(data.pedido_id);
     }
 }
@@ -352,7 +352,7 @@ app.get('/api/domiciliarios/yo', autenticarUsuarioVelox, async (req, res) => {
         let ofertas = [];
         if (ids.length) {
             const { data, error: errorOfertas } = await supabaseAdmin.from('pedido_domiciliario_ofertas')
-                .select('id,pedido_id,domiciliario_id,estado,vence_en,creada_en,pedidos(cliente_nombre,cliente_telefono,direccion,detalle,items,total,metodo_pago,notas,created_at,estado)')
+                .select('id,pedido_id,domiciliario_id,estado,vence_en,rechazo_hasta,creada_en,pedidos(cliente_nombre,cliente_telefono,direccion,detalle,items,total,metodo_pago,notas,created_at,estado)')
                 .in('domiciliario_id', ids).in('estado', ['pendiente','aceptada']).order('creada_en', { ascending: false });
             if (errorOfertas) throw errorOfertas;
             ofertas = data || [];
@@ -438,8 +438,8 @@ app.post('/api/domiciliarios/yo/ofertas/:id/responder', autenticarUsuarioVelox, 
         if (error) throw error;
         if (data?.error === 'sin_permiso') return res.sendStatus(403);
         if (data?.error) return res.status(409).json({ error: data.error === 'oferta_vencida' ? 'Esta oferta ya venció o fue tomada.' : 'No pudimos procesar la respuesta.' });
-        if (!aceptar) await ofrecerPedidoADomiciliario(data.pedido_id);
-        return res.json({ ok: true, estado: data.estado });
+        if (!aceptar && data.estado !== 'rechazo_provisional') await ofrecerPedidoADomiciliario(data.pedido_id);
+        return res.json({ ok: true, estado: data.estado, rechazo_hasta: data.rechazo_hasta });
     } catch (error) {
         console.error('No se pudo responder oferta de domicilio:', error.message);
         return res.status(503).json({ error: 'No se pudo responder la oferta.' });
