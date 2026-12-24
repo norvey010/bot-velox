@@ -267,7 +267,7 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
           <h3 id="total-pedidos-count" class="text-lg sm:text-2xl font-bold text-white mt-1">0</h3>
         </div>
         <div class="bg-slate-800 p-2.5 sm:p-3.5 rounded-xl border border-slate-700 shadow-lg">
-          <p class="text-[10px] sm:text-xs text-slate-400 font-medium leading-tight">Valor total</p>
+          <p class="text-[10px] sm:text-xs text-slate-400 font-medium leading-tight">Total cobrado</p>
           <h3 id="total-ventas-sum" class="text-base sm:text-2xl font-bold text-white mt-1 whitespace-nowrap">$0</h3>
         </div>
         <div class="hidden bg-slate-800 p-2.5 sm:p-3.5 rounded-xl border border-slate-700 shadow-lg">
@@ -1264,33 +1264,24 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
     }
 
     async function obtenerMetricasPedidosPeriodo(rango) {
-      const tamanoPagina = 1000;
-      let desde = 0;
-      let cantidad = 0;
-      let total = 0;
-      let entregados = 0;
       const pagos = { Efectivo:0, Transferencia:0, 'Datáfono':0, 'Otros / sin registrar':0 };
-
-      while (true) {
-        const { data, error } = await supabaseClient
-          .from('pedidos')
-          .select('total,metodo_pago,estado,domiciliario_id')
-          .eq('restaurante_id', RESTAURANTE_ID)
-          .gte('created_at', rango.desde)
-          .lt('created_at', rango.hasta)
-          .order('created_at', { ascending: true })
-          .order('id', { ascending: true })
-          .range(desde, desde + tamanoPagina - 1);
-        if (error) throw error;
-        const pedidos = data || [];
-        cantidad += pedidos.length;
-        for(const p of pedidos){const m=String(p.metodo_pago||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const k=/efectivo/.test(m)?'Efectivo':/transferencia|nequi|daviplata/.test(m)?'Transferencia':/datafono|tarjeta/.test(m)?'Datáfono':'Otros / sin registrar';pagos[k]+=Number(p.total)||0;if(p.domiciliario_id&&String(p.estado).toLowerCase()==='entregado')entregados++;}
-        total += pedidos.reduce((suma, pedido) => suma + (Number(pedido.total) || 0), 0);
-        if (pedidos.length < tamanoPagina) break;
-        desde += tamanoPagina;
+      const contar = supabaseClient.from('pedidos').select('id',{count:'exact',head:true}).eq('restaurante_id',RESTAURANTE_ID).gte('created_at',rango.desde).lt('created_at',rango.hasta);
+      const resultado = await contar;
+      if(resultado.error) throw resultado.error;
+      let total=0, desde=0, entregados=0;
+      while(true){
+        const {data,error}=await supabaseClient.from('pedidos').select('total,metodo_pago,estado,domiciliario_id').eq('restaurante_id',RESTAURANTE_ID).gte('pago_confirmado_en',rango.desde).lt('pago_confirmado_en',rango.hasta).order('pago_confirmado_en').order('id').range(desde,desde+999);
+        if(error) throw error;
+        for(const p of data||[]){
+          const m=String(p.metodo_pago||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+          const k=/efectivo/.test(m)?'Efectivo':/transferencia|nequi|daviplata/.test(m)?'Transferencia':/datafono|tarjeta/.test(m)?'Datáfono':'Otros / sin registrar';
+          const valor=Number(p.total)||0; pagos[k]+=valor; total+=valor;
+          if(p.domiciliario_id&&String(p.estado).toLowerCase()==='entregado')entregados++;
+        }
+        if((data||[]).length<1000)break;
+        desde+=1000;
       }
-
-      return { cantidad, total, pagos, entregados };
+      return {cantidad:resultado.count||0,total,pagos,entregados};
     }
 
     function calcularMetricas(metricas, periodo, fecha = '') {
