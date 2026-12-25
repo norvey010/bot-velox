@@ -1,0 +1,21 @@
+name: QA operativo
+on:
+  push:
+    branches: ['qa/**', main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  operativo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check index.js
+      - run: node --check app.domiciliario.js
+      - run: node --test tests/domicilios-worker.test.cjs tests/pedidos-fiabilidad.test.cjs
