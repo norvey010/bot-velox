@@ -609,7 +609,7 @@ app.get('/api/domiciliarios', autenticarUsuarioVelox, async (req, res) => {
         const cuentas=await Promise.all(idsDomiciliarios.map(id=>cuentasDomiciliario(restaurante.id,id,turno,false)));
         const entregas=cuentas.flatMap(c=>c.entregas);
         const liquidaciones=[];
-        const agotados=await supabaseAdmin.rpc('velox_domicilios_agotados',{p_restaurante:restaurante.id});if(agotados.error)throw agotados.error;
+        const agotados=await supabaseAdmin.rpc('velox_domicilios_alerta_final',{p_restaurante:restaurante.id});if(agotados.error)throw agotados.error;
         return res.json({ invitaciones: invitaciones.data || [], domiciliarios: domiciliarios.data || [], pedidos_asignados: pedidosAsignados, turno, entregas, liquidaciones, pedidos_agotados:(agotados.data||[]).filter(a=>!a.esperando_segunda_ronda) });
     } catch (error) {
         console.error('No se pudo cargar domiciliarios:', error.message);
