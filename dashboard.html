@@ -283,6 +283,10 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
         <section class="rounded-xl border border-slate-700 bg-slate-800 p-4 space-y-2"><button type="button" onclick="cambiarSeccion('domiciliarios')" class="w-full flex items-center justify-between text-left font-bold" aria-label="Abrir control de domicilios y liquidaciones">Control de domicilios<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></section>
         
       </div>
+      <details id="velox-incidencias" hidden class="rounded-xl border border-amber-500/40 bg-slate-800 p-3">
+        <summary class="cursor-pointer font-semibold text-amber-400"><span id="velox-incidencias-titulo">Inconvenientes activos</span></summary>
+        <div id="velox-incidencias-lista" class="mt-3 space-y-2"></div>
+      </details>
       <section id="registro-pedidos" aria-labelledby="registro-pedidos-titulo" class="space-y-3">
         <div><h2 id="registro-pedidos-titulo" class="text-lg font-bold text-white">Registro de pedidos</h2></div>
       <!-- Búsqueda dentro del registro -->
@@ -1107,6 +1111,14 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
       if(anterior && ahora<Date.parse(anterior.hasta)&&ahora>=Date.parse(anterior.desde))return anterior;
       return intervalo(inicio)||hoy;
     }
+    function renderIncidenciasActivas(resultado) {
+      const panel=document.getElementById('velox-incidencias'), lista=document.getElementById('velox-incidencias-lista');
+      if(resultado.error){panel.hidden=false;document.getElementById('velox-incidencias-titulo').textContent='No se pudieron consultar los inconvenientes';lista.textContent='Actualiza los pedidos para volver a consultar.';return;}
+      const casos=resultado.data||[], total=resultado.count??casos.length;
+      panel.hidden=!total;
+      document.getElementById('velox-incidencias-titulo').textContent=total+' '+(total===1?'inconveniente activo':'inconvenientes activos');
+      lista.innerHTML=casos.map(p=>`<article class="rounded-lg border border-slate-700 p-3"><div class="flex justify-between gap-2"><strong>${escaparHtmlUI(p.cliente_nombre||'Cliente')}</strong><strong>${(Number(p.total)||0).toLocaleString('es-CO')}</strong></div><p class="text-xs text-slate-400">Pedido ${escaparHtmlUI(String(p.id).slice(0,8))} · Reportado por domiciliario</p><p class="mt-2 whitespace-normal">${escaparHtmlUI(p.inconveniente_domicilio)}</p><p class="mt-2 text-xs text-slate-400">Pedido activo · Consulta informativa</p></article>`).join('')+(total>casos.length?'<p class="text-xs">Se muestran los 50 casos más recientes.</p>':'');
+    }
     let revisionCargaPedidos = 0;
     async function cargarPedidos(opciones = {}) {
       if (!RESTAURANTE_ID) return false;
@@ -1133,12 +1145,13 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
 
         if (busqueda) queryPedidos = queryPedidos.or(`cliente_nombre.ilike.%${busqueda}%,cliente_telefono.ilike.%${busqueda}%`);
 
-        const [resultadoPedidos, resultadoMetricas] = await Promise.all([
-          queryPedidos, obtenerMetricasPedidosPeriodo(rango)
+        const [resultadoPedidos, resultadoMetricas, resultadoIncidencias] = await Promise.all([
+          queryPedidos, obtenerMetricasPedidosPeriodo(rango), supabaseClient.from('pedidos').select('id,cliente_nombre,total,inconveniente_domicilio',{count:'exact'}).eq('restaurante_id',RESTAURANTE_ID).ilike('estado','pendiente').not('inconveniente_domicilio','is',null).neq('inconveniente_domicilio','').order('created_at',{ascending:false}).limit(50)
         ]);
         if (revision !== revisionCargaPedidos) return true;
         if (resultadoPedidos.error) throw resultadoPedidos.error;
 
+        renderIncidenciasActivas(resultadoIncidencias);
         renderTablaPedidos(resultadoPedidos.data);
         actualizarPaginacion(resultadoPedidos.count || 0);
         calcularMetricas(resultadoMetricas, periodo, fecha);
