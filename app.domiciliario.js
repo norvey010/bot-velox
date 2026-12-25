@@ -48,7 +48,7 @@ async function cargar() {
     $('activar-push').hidden=!datosActuales.push_configurada||!supported||Notification.permission==='denied';
     $('activar-push').textContent=active?'Enviar notificación de prueba':'Activar notificaciones';
     $('activar-push').setAttribute('aria-label',$('activar-push').textContent);
-    $('push-help').textContent=active?'Notificaciones registradas.':!datosActuales.push_configurada?'Notificaciones aún no configuradas.':!supported?'Este navegador no admite notificaciones.':Notification.permission==='denied'?'Permite las notificaciones en los ajustes del navegador y del teléfono.':'Recibe avisos de nuevos pedidos.';
+    $('push-help').textContent=active?'Notificaciones registradas. Si no llegan, permite las notificaciones de Chrome en Ajustes del teléfono.':!datosActuales.push_configurada?'Notificaciones aún no configuradas.':!supported?'Este navegador no admite notificaciones.':Notification.permission==='denied'?'Permite las notificaciones en los ajustes del navegador y del teléfono.':'Recibe avisos de nuevos pedidos.';
     $('push-help').style.color=active?'#216347':'';
 
   } catch (e) { mensaje(e.message, true); }
@@ -64,7 +64,8 @@ async function sincronizarPush(prueba){
  const tarea=async()=>{
  const config=await fetch('/api/domiciliarios/configuracion-push').then(r=>r.json());
  if(!config.publicKey)throw Error('Notificaciones no configuradas.');
- await navigator.serviceWorker.register('/domiciliario-sw.js');
+ const registroPush=await navigator.serviceWorker.register('/domiciliario-sw.js');
+ await registroPush.update().catch(()=>{});
  const registration=await navigator.serviceWorker.ready;
  const base=config.publicKey.replace(/-/g,'+').replace(/_/g,'/');
  const key=Uint8Array.from(atob(base.padEnd(Math.ceil(base.length/4)*4,'=')),c=>c.charCodeAt(0));
