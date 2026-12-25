@@ -362,7 +362,8 @@ app.get('/api/domiciliarios/yo', autenticarUsuarioVelox, async (req, res) => {
             if(error) throw error;
             const turno=turnoResumenDomicilios(config.horario_atencion);
             const cuentas=await cuentasDomiciliario(v.restaurante_id,v.id,turno);
-            return { domiciliario_id:v.id, restaurante:v.restaurantes?.nombre_restaurante, turno, ...cuentas };
+            const entregas_turno=await entregasTurnoDomiciliarios(v.restaurante_id,[v.id],turno);
+            return { domiciliario_id:v.id, restaurante:v.restaurantes?.nombre_restaurante, turno, ...cuentas, entregas_turno };
         }));
         return res.json({ vinculos: vinculos || [], ofertas, resumenes, push_configurada: Boolean(vapidPublicKey && process.env.VAPID_PRIVATE_KEY) });
     } catch (error) {
