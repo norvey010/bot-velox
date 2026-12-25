@@ -463,6 +463,9 @@ app.post('/api/domiciliarios/yo/:id/pedidos/:pedidoId/entregado', autenticarUsua
 });
 
 app.post('/api/domiciliarios/yo/:id/pedidos/:pedidoId/inconveniente', autenticarUsuarioVelox, async(req,res)=>{try{const {data,error}=await supabaseAdmin.rpc('velox_resolver_incidencia',{p_domiciliario_id:req.params.id,p_usuario_id:req.usuarioVelox.id,p_pedido_id:req.params.pedidoId,p_tipo:req.body?.tipo||'otro',p_detalle:String(req.body?.detalle||req.body?.motivo||''),p_devuelto:req.body?.devuelto===true,p_sin_pago:req.body?.sin_pago===true});if(error)throw error;if(!data?.ok)return res.status(409).json({error:'No se pudo registrar el inconveniente.'});if(['cancelado','reasignar'].includes(data.accion))await ofrecerColaRestaurante(data.restaurante_id).catch(e=>console.error(e.message));return res.json({ok:true,accion:data.accion});}catch(e){return res.status(503).json({error:'No se pudo registrar el inconveniente.'});}});
+let procesandoSegundasRondas=false;
+async function procesarSegundasRondas(){if(procesandoSegundasRondas||!supabaseAdmin)return;procesandoSegundasRondas=true;try{const {data,error}=await supabaseAdmin.rpc('velox_segundas_rondas_pendientes');if(error)throw error;for(const id of data||[]){const {data:ofertas,error:e}=await supabaseAdmin.rpc('velox_segunda_ronda',{p_pedido:id});if(e){console.error(e.message);continue;}if(!ofertas?.length)continue;const {data:rest}=await supabaseAdmin.from('restaurantes').select('nombre_restaurante').eq('id',ofertas[0].restaurante_id).maybeSingle();await Promise.allSettled(ofertas.map(o=>notificarDomiciliario({...o,restaurante:rest?.nombre_restaurante})));}}catch(e){console.error('Segunda ronda:',e.message);}finally{procesandoSegundasRondas=false;}}
+setInterval(procesarSegundasRondas,8000).unref();
 setInterval(procesarOfertasVencidas, 8000).unref();
 
 app.get('/api/domiciliarios/invitaciones/:token', async (req, res) => {
@@ -607,7 +610,7 @@ app.get('/api/domiciliarios', autenticarUsuarioVelox, async (req, res) => {
         const entregas=cuentas.flatMap(c=>c.entregas);
         const liquidaciones=[];
         const agotados=await supabaseAdmin.rpc('velox_domicilios_agotados',{p_restaurante:restaurante.id});if(agotados.error)throw agotados.error;
-        return res.json({ invitaciones: invitaciones.data || [], domiciliarios: domiciliarios.data || [], pedidos_asignados: pedidosAsignados, turno, entregas, liquidaciones, pedidos_agotados:agotados.data||[] });
+        return res.json({ invitaciones: invitaciones.data || [], domiciliarios: domiciliarios.data || [], pedidos_asignados: pedidosAsignados, turno, entregas, liquidaciones, pedidos_agotados:(agotados.data||[]).filter(a=>!a.esperando_segunda_ronda) });
     } catch (error) {
         console.error('No se pudo cargar domiciliarios:', error.message);
         return res.status(503).json({ error: 'No se pudo cargar la lista de domiciliarios.' });
