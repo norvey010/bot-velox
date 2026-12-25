@@ -297,7 +297,7 @@ async function notificarDomiciliario(oferta) {
                 title: `Nuevo domicilio · ${oferta.restaurante || 'Velox Bot'}`,
                 body: `Pedido ${String(oferta.detalle || '').slice(0, 120)} · ${oferta.direccion || 'Ver dirección'}`,
                 oferta_id: oferta.oferta_id, url: '/domiciliario.html'
-            }), { TTL: 45, urgency: 'high' });
+            }), { TTL: 300, urgency: 'high' });
         } catch (err) {
             if ([404, 410].includes(err.statusCode)) await supabaseAdmin.from('domiciliario_push_subscriptions').delete().eq('id', sub.id);
             else console.error('No se pudo enviar alerta al domiciliario:', err.message);
@@ -423,7 +423,12 @@ app.post('/api/domiciliarios/yo/push', autenticarUsuarioVelox, async (req, res) 
             }, { onConflict: 'domiciliario_id,endpoint' });
             if (errorGuardar) throw errorGuardar;
         }
-        return res.json({ ok: true });
+        let prueba=null;
+        if(req.body?.prueba===true){
+            try { await webpush.sendNotification({endpoint,keys:{p256dh,auth}},JSON.stringify({title:'Velox Repartidor',body:'Notificación de prueba. Tu dispositivo está conectado.',oferta_id:'velox-prueba',url:'/domiciliario.html'}),{TTL:300,urgency:'high'}); prueba='enviada'; }
+            catch(e){prueba=[404,410].includes(e.statusCode)?'vencida':'fallida';if(prueba==='vencida')await supabaseAdmin.from('domiciliario_push_subscriptions').delete().in('domiciliario_id',vinculos.map(v=>v.id)).eq('endpoint',endpoint);console.error('Prueba push:',e.statusCode||e.message);}
+        }
+        return res.json({ ok: true, prueba });
     } catch (error) {
         console.error('No se pudo guardar suscripción de notificaciones:', error.message);
         return res.status(503).json({ error: 'No se pudieron activar las notificaciones.' });
