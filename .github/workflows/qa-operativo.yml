@@ -16,6 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: npm ci --ignore-scripts
       - run: node --check index.js
       - run: node --check app.domiciliario.js
       - run: node --test tests/domicilios-worker.test.cjs tests/pedidos-fiabilidad.test.cjs
