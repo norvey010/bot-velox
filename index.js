@@ -606,13 +606,15 @@ app.get('/api/domiciliarios', autenticarUsuarioVelox, async (req, res) => {
         const cuentas=await Promise.all(idsDomiciliarios.map(id=>cuentasDomiciliario(restaurante.id,id,turno,false)));
         const entregas=cuentas.flatMap(c=>c.entregas);
         const liquidaciones=[];
-        return res.json({ invitaciones: invitaciones.data || [], domiciliarios: domiciliarios.data || [], pedidos_asignados: pedidosAsignados, turno, entregas, liquidaciones });
+        const agotados=await supabaseAdmin.rpc('velox_domicilios_agotados',{p_restaurante:restaurante.id});if(agotados.error)throw agotados.error;
+        return res.json({ invitaciones: invitaciones.data || [], domiciliarios: domiciliarios.data || [], pedidos_asignados: pedidosAsignados, turno, entregas, liquidaciones, pedidos_agotados:agotados.data||[] });
     } catch (error) {
         console.error('No se pudo cargar domiciliarios:', error.message);
         return res.status(503).json({ error: 'No se pudo cargar la lista de domiciliarios.' });
     }
 });
 
+app.post('/api/domiciliarios/reofrecer/:id', autenticarUsuarioVelox, async(req,res)=>{try{const restaurante=await obtenerRestaurantePropietario(req,String(req.body?.restaurante_id||''));if(!restaurante)return res.sendStatus(404);const {data,error}=await supabaseAdmin.rpc('velox_reofrecer_domicilio',{p_restaurante:restaurante.id,p_pedido:req.params.id});if(error)throw error;if(!data)return res.status(409).json({error:'El pedido ya cambió de estado o no hay domiciliarios disponibles.'});const oferta=await ofrecerPedidoADomiciliario(req.params.id);return res.json({ok:true,oferta_enviada:!!oferta});}catch(e){return res.status(503).json({error:'No se pudo volver a ofrecer el pedido.'});}});
 app.post('/api/domiciliarios/invitaciones', autenticarUsuarioVelox, async (req, res) => {
     const restauranteId = String(req.body?.restaurante_id || '');
     const nombre = String(req.body?.nombre || '').trim().replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 100);
