@@ -286,25 +286,28 @@ if (vapidPublicKey && process.env.VAPID_PRIVATE_KEY) {
     webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:soporte@velox.bot', vapidPublicKey, process.env.VAPID_PRIVATE_KEY);
 }
 
+function firmaPush(id,exp){return crypto.createHmac('sha256',supabaseAdminKey).update(id+'|'+exp).digest('hex');}
+function diagnosticoPush(){const id=crypto.randomUUID(),exp=Date.now()+86400000;return {id,exp,firma:firmaPush(id,exp)};}
+app.post('/api/domiciliarios/push-recibido',(req,res)=>{
+ const {id,exp,firma}=req.body||{};
+ if(typeof id!=='string'||!/^[a-f0-9-]{36}$/.test(id)||!Number.isSafeInteger(exp)||exp<Date.now()||exp>Date.now()+86400000||typeof firma!=='string'||!/^[a-f0-9]{64}$/.test(firma))return res.sendStatus(400);
+ if(!crypto.timingSafeEqual(Buffer.from(firma,'hex'),Buffer.from(firmaPush(id,exp),'hex')))return res.sendStatus(403);
+ console.info('VELOX_PUSH mostrado',id);return res.sendStatus(204);
+});
 async function notificarDomiciliario(oferta) {
-    if (!vapidPublicKey || !process.env.VAPID_PRIVATE_KEY) return;
-    const { data: subs, error } = await supabaseAdmin.from('domiciliario_push_subscriptions')
-        .select('id,endpoint,p256dh,auth').eq('domiciliario_id', oferta.domiciliario_id);
-    if (error) throw error;
-    await Promise.all((subs || []).map(async sub => {
-        try {
-            await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, JSON.stringify({
-                title: `Nuevo domicilio · ${oferta.restaurante || 'Velox Bot'}`,
-                body: `Pedido ${String(oferta.detalle || '').slice(0, 120)} · ${oferta.direccion || 'Ver dirección'}`,
-                oferta_id: oferta.oferta_id, url: '/domiciliario.html'
-            }), { TTL: 300, urgency: 'high' });
-        } catch (err) {
-            if ([404, 410].includes(err.statusCode)) await supabaseAdmin.from('domiciliario_push_subscriptions').delete().eq('id', sub.id);
-            else console.error('No se pudo enviar alerta al domiciliario:', err.message);
-        }
-    }));
+ if (!vapidPublicKey || !process.env.VAPID_PRIVATE_KEY){console.warn('VELOX_PUSH sin_configuracion',oferta.oferta_id);return;}
+ const {data:subs,error}=await supabaseAdmin.from('domiciliario_push_subscriptions').select('id,endpoint,p256dh,auth').eq('domiciliario_id',oferta.domiciliario_id);
+ if(error){console.error('VELOX_PUSH consulta_fallida',oferta.oferta_id);throw error;}
+ if(!subs?.length)console.warn('VELOX_PUSH sin_suscripcion',oferta.oferta_id);
+ await Promise.all((subs||[]).map(async sub=>{
+ const diagnostico=diagnosticoPush();
+ console.info('VELOX_PUSH intento',diagnostico.id,oferta.oferta_id);
+ try{
+ await webpush.sendNotification({endpoint:sub.endpoint,keys:{p256dh:sub.p256dh,auth:sub.auth}},JSON.stringify({title:'Nuevo domicilio · '+(oferta.restaurante||'Velox Bot'),body:'Tienes un pedido por aceptar.',oferta_id:oferta.oferta_id,url:'/domiciliario.html',diagnostico}),{TTL:300,urgency:'high'});
+ console.info('VELOX_PUSH aceptado',diagnostico.id);
+ }catch(err){console.warn('VELOX_PUSH rechazado',diagnostico.id,err.statusCode||'error_red');if([404,410].includes(err.statusCode))await supabaseAdmin.from('domiciliario_push_subscriptions').delete().eq('id',sub.id);}
+ }));
 }
-
 async function ofrecerPedidoADomiciliario(pedidoId) {
     try {
         const { data, error } = await supabaseAdmin.rpc('velox_ofrecer_siguiente_domicilio', { p_pedido_id: pedidoId });
@@ -425,7 +428,8 @@ app.post('/api/domiciliarios/yo/push', autenticarUsuarioVelox, async (req, res) 
         }
         let prueba=null;
         if(req.body?.prueba===true){
-            try { await webpush.sendNotification({endpoint,keys:{p256dh,auth}},JSON.stringify({title:'Velox Repartidor',body:'Notificación de prueba. Tu dispositivo está conectado.',oferta_id:'velox-prueba',url:'/domiciliario.html'}),{TTL:300,urgency:'high'}); prueba='enviada'; }
+            const diagnostico=diagnosticoPush(); console.info('VELOX_PUSH prueba_intento',diagnostico.id);
+            try { await webpush.sendNotification({endpoint,keys:{p256dh,auth}},JSON.stringify({title:'Velox Repartidor',body:'Notificación de prueba. Tu dispositivo está conectado.',oferta_id:'velox-prueba',url:'/domiciliario.html',diagnostico}),{TTL:300,urgency:'high'}); prueba='enviada';console.info('VELOX_PUSH aceptado',diagnostico.id); }
             catch(e){prueba=[404,410].includes(e.statusCode)?'vencida':'fallida';if(prueba==='vencida')await supabaseAdmin.from('domiciliario_push_subscriptions').delete().in('domiciliario_id',vinculos.map(v=>v.id)).eq('endpoint',endpoint);console.error('Prueba push:',e.statusCode||e.message);}
         }
         return res.json({ ok: true, prueba });
