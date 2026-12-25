@@ -40,19 +40,16 @@ async function cargar() {
     const offers = datosActuales.ofertas || [];
     $('ofertas').innerHTML = offers.length ? offers.map(o => { const p=o.pedidos||{}, pending=o.estado==='pendiente'; return `<article class="offer"><div class="row"><h3>${pending ? 'Nueva oferta de domicilio' : 'Pedido asignado'}</h3>${pending?'':'<span style="color:#28734c;font-size:.8rem;white-space:nowrap">En entrega</span>'}</div>${pending?'':`<p style="margin:0 0 12px;font-size:.85rem">${escapeHtml((datosActuales.vinculos||[]).find(v=>v.id===o.domiciliario_id)?.restaurantes?.nombre_restaurante||'Restaurante')}</p>`}${pending ? `<div data-vence="${escapeHtml(o.vence_en)}" style="margin:10px 0"><div style="display:flex;justify-content:space-between"><span>Tiempo para responder</span><strong data-restante>--:--</strong></div><progress data-progreso max="300" value="0" style="width:100%;accent-color:#a53d24"></progress></div>` : ''}<p style="display:flex;align-items:center;gap:9px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a83d24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> ${escapeHtml(p.direccion || 'Sin dirección')}</p><p style="display:flex;align-items:center;gap:9px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a83d24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="m3 7 9-4 9 4v10l-9 4-9-4Z M3 7l9 5 9-5 M12 12v9"/></svg> ${escapeHtml(p.detalle || p.items || 'Sin detalle')}</p><p><strong>Total:</strong> $${Number(p.total||0).toLocaleString('es-CO')} · ${escapeHtml(p.metodo_pago || '')}</p>${p.cliente_telefono && p.cliente_telefono!=='Sin teléfono' ? `<p style="display:flex;align-items:center;gap:9px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a83d24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.7 3a2 2 0 0 1-.6 2l-1.3 1.3a16 16 0 0 0 6.1 6.1l1.3-1.3a2 2 0 0 1 2-.6l3 .7a2 2 0 0 1 1.7 2Z"/></svg><a style="color:#a83d24" href="tel:${escapeHtml(p.cliente_telefono)}">Contactar cliente</a></p>`:''}${p.notas ? `<p><strong>Notas:</strong> ${escapeHtml(p.notas)}</p>`:''}${pending ? `<div class="actions"><button data-responder="${o.id}" data-aceptar="true">Aceptar</button><button class="secondary" data-responder="${o.id}" data-aceptar="false">Rechazar</button></div>` : `<div style="border-top:1px solid #ddc9b4;padding-top:12px"><strong>Método de pago recibido</strong>${['Efectivo','Transferencia','Datáfono'].map(m=>'<label style="display:flex;align-items:center;gap:9px;margin:8px 0"><input style="width:20px;height:20px;accent-color:#a83d24" type="radio" name="pago-'+escapeHtml(o.id)+'" data-pago-pedido="'+escapeHtml(o.pedido_id)+'" value="'+m+'" '+((pagosElegidos.get(o.pedido_id)||p.metodo_pago||'') .toLowerCase()===m.toLowerCase()?'checked':'')+'>'+m+'</label>').join('')}</div><button class="full" data-entregado="${o.domiciliario_id}" data-pedido="${o.pedido_id}">Confirmar entrega y pago</button><button class="secondary full" data-inconveniente="${o.domiciliario_id}" data-pedido="${o.pedido_id}">Reportar inconveniente</button>${p.inconveniente_domicilio?'<p role="status">Inconveniente registrado: '+escapeHtml(p.inconveniente_domicilio)+'</p>':''}`}</article>`; }).join('') : '<p>No tienes ofertas ni pedidos asignados ahora.</p>';
     mostrarRechazosPendientes(); try { renderResumenes(datosActuales.resumenes); } catch(e) { console.error(e); }
-    const supported = 'serviceWorker' in navigator && 'PushManager' in window && typeof Notification !== 'undefined';
-    const registration = supported ? await navigator.serviceWorker.getRegistration('/domiciliario.html').catch(() => null) : null;
-    const subscription = registration ? await registration.pushManager.getSubscription().catch(() => null) : null;
-    const active = !!(datosActuales.push_configurada && supported && Notification.permission === 'granted' && subscription);
-    $('activar-push').hidden = !datosActuales.push_configurada || !supported || active || Notification.permission === 'denied';
-    $('push-help').textContent = active ? 'Notificaciones activadas. ' : !datosActuales.push_configurada ? 'Las notificaciones del dispositivo se están configurando.' : !supported ? 'Este navegador no admite notificaciones.' : Notification.permission === 'denied' ? 'Las notificaciones están bloqueadas. Habilítalas en los ajustes del dispositivo.' : 'Recibe avisos de nuevos pedidos.';
-    $('push-help').style.color = '';
-    if (active) {
-      const status = document.createElement('strong');
-      status.style.color = '#216347';
-      status.textContent = 'Notificaciones activadas.';
-      $('push-help').replaceChildren(status, document.createTextNode(' Recibirás nuevas ofertas aunque no tengas esta pantalla abierta.'));
+    const supported='serviceWorker' in navigator && 'PushManager' in window && typeof Notification!=='undefined';
+    let active=false;
+    if(datosActuales.push_configurada&&supported&&Notification.permission==='granted'){
+      try{await sincronizarPush(false);active=true;}catch(e){console.warn('Push:',e.message);}
     }
+    $('activar-push').hidden=!datosActuales.push_configurada||!supported||Notification.permission==='denied';
+    $('activar-push').textContent=active?'Probar notificaciones':'Activar notificaciones';
+    $('push-help').textContent=active?'Notificaciones registradas. Puedes comprobar que llegan.':!datosActuales.push_configurada?'Notificaciones aún no configuradas.':!supported?'Este navegador no admite notificaciones.':Notification.permission==='denied'?'Permite las notificaciones en los ajustes del navegador y del teléfono.':'Recibe avisos de nuevos pedidos.';
+    $('push-help').style.color=active?'#216347':'';
+
   } catch (e) { mensaje(e.message, true); }
 }
 $('form-login').addEventListener('submit', async e => { e.preventDefault(); $('login-msg').textContent=''; const { data, error } = await auth.auth.signInWithPassword({ email:$('email').value.trim(), password:$('password').value }); if (error) { $('login-msg').textContent=error.message; return; } session=data.session; await cargar(); timer=setInterval(cargar,12000); });
@@ -60,7 +57,30 @@ $('salir').addEventListener('click', async () => { clearInterval(timer); await a
 $('actualizar').addEventListener('click', cargar);
 $('vinculos').addEventListener('click', async e => { const b=e.target.closest('[data-presencia]'); if(!b)return; b.disabled=true; try { await api(`/api/domiciliarios/yo/${b.dataset.presencia}/disponibilidad`,{method:'PATCH',body:JSON.stringify({disponible:b.dataset.next==='true'})}); mensaje(b.dataset.next==='true'?'Ya estás disponible para recibir ofertas.':'Quedaste en pausa.'); await cargar(); } catch(err){mensaje(err.message,true);} finally{b.disabled=false;} });
 $('ofertas').addEventListener('click', async e => { const b=e.target.closest('[data-responder],[data-entregado]'); if(!b)return; if(b.dataset.responder && b.dataset.aceptar==='false'){prepararRechazo(b.dataset.responder);return;} if(b.dataset.entregado && !b.closest('article').querySelector('input[type=radio]:checked')){mensaje('Selecciona el método de pago recibido.',true);return;} if(b.dataset.entregado && !confirm('¿Confirmas que entregaste el pedido y recibiste el pago completo o verificaste su pago anticipado?'))return; b.disabled=true; try { if(b.dataset.responder) await api(`/api/domiciliarios/yo/ofertas/${b.dataset.responder}/responder`,{method:'POST',body:JSON.stringify({aceptar:b.dataset.aceptar==='true'})}); else await api(`/api/domiciliarios/yo/${b.dataset.entregado}/pedidos/${b.dataset.pedido}/entregado`,{method:'POST',body:JSON.stringify({pago_confirmado:true,metodo_pago:b.closest('article').querySelector('input[type=radio]:checked').value})}); mensaje('Listo, actualizamos el pedido.'); await cargar(); } catch(err){mensaje(err.message,true);await cargar();} });
-$('activar-push').addEventListener('click', async e => { const b=e.currentTarget; b.disabled=true; try { if(!('serviceWorker' in navigator)||!('PushManager' in window)) throw new Error('Este navegador no admite notificaciones push.'); const config=await fetch('/api/domiciliarios/configuracion-push').then(r=>r.json()); if(!config.publicKey) throw new Error('Las notificaciones aún no están listas.'); const permission=await Notification.requestPermission(); if(permission!=='granted') throw new Error('Permite las notificaciones en el navegador para recibir ofertas.'); const registration=await navigator.serviceWorker.register('/domiciliario-sw.js'); const key=Uint8Array.from(atob(config.publicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)); const subscription=await registration.pushManager.getSubscription() || await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key}); await api('/api/domiciliarios/yo/push',{method:'POST',body:JSON.stringify(subscription)}); mensaje('Notificaciones activadas.'); await cargar(); } catch(err){mensaje(err.message,true);} finally{b.disabled=false;} });
+let pushSync=null,pushUltima='',pushHora=0;
+async function sincronizarPush(prueba){
+ if(pushSync){await pushSync;if(!prueba)return;}
+ const tarea=async()=>{
+ const config=await fetch('/api/domiciliarios/configuracion-push').then(r=>r.json());
+ if(!config.publicKey)throw Error('Notificaciones no configuradas.');
+ await navigator.serviceWorker.register('/domiciliario-sw.js');
+ const registration=await navigator.serviceWorker.ready;
+ const base=config.publicKey.replace(/-/g,'+').replace(/_/g,'/');
+ const key=Uint8Array.from(atob(base.padEnd(Math.ceil(base.length/4)*4,'=')),c=>c.charCodeAt(0));
+ let sub=await registration.pushManager.getSubscription();
+ if(sub?.options?.applicationServerKey&&Array.from(new Uint8Array(sub.options.applicationServerKey)).join(',')!==Array.from(key).join(',')){await sub.unsubscribe();sub=null;}
+ if(!sub)sub=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+ const enviar=()=>api('/api/domiciliarios/yo/push',{method:'POST',body:JSON.stringify({...sub.toJSON(),prueba})});
+ const firma=session.user.id+'|'+sub.endpoint+'|'+(datosActuales?.vinculos||[]).map(v=>v.id).sort().join(',');
+ if(!prueba&&firma===pushUltima&&Date.now()-pushHora<300000)return;
+ let r=await enviar();
+ if(r.prueba==='vencida'){await sub.unsubscribe();sub=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});r=await enviar();}
+ if(prueba&&r.prueba!=='enviada')throw Error('No se pudo enviar la prueba. Intenta nuevamente.');
+ pushUltima=session.user.id+'|'+sub.endpoint+'|'+(datosActuales?.vinculos||[]).map(v=>v.id).sort().join(',');pushHora=Date.now();
+ };
+ pushSync=tarea();try{await pushSync;}finally{pushSync=null;}
+}
+$('activar-push').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{if(await Notification.requestPermission()!=='granted')throw Error('Permite las notificaciones en los ajustes.');await sincronizarPush(true);mensaje('Prueba enviada. Comprueba si aparece en tu teléfono.');await cargar();}catch(err){mensaje(err.message,true);}finally{b.disabled=false;}});
 auth.auth.getSession().then(async ({data})=>{ if(data.session){session=data.session;await cargar();timer=setInterval(cargar,12000);} });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/domiciliario-sw.js').catch(()=>{});
 
