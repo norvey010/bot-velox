@@ -338,7 +338,7 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
       <button type="button" onclick="cambiarSeccion('pedidos')" class="velox-volver mb-2">‹ Pedidos</button>
       <div class="rounded-xl border border-slate-700 bg-slate-800 p-4 sm:p-5">
         <div class="flex items-center justify-between gap-3"><h3 class="font-bold text-white">Domiciliarios e invitaciones</h3><button type="button" onclick="cargarDomiciliarios()" class="rounded-lg border border-slate-600 px-3 py-2 text-sm text-white" aria-label="Actualizar domiciliarios" title="Actualizar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5 9a8 8 0 0 1 13-4l2 3M4 16l2 3a8 8 0 0 0 13-4"/></svg></button></div>
-        <div id="lista-domiciliarios" class="mt-3 space-y-2"><p class="text-sm text-slate-400">Carga la lista para ver su estado.</p></div>
+        <div id="domicilios-agotados" class="mt-3 space-y-2" aria-live="polite"></div><div id="lista-domiciliarios" class="mt-3 space-y-2"><p class="text-sm text-slate-400">Carga la lista para ver su estado.</p></div>
       </div>
       <details class="rounded-xl border border-slate-700 bg-slate-800 p-3" id="velox-invitar-panel"><summary class="velox-invite-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v8M15 12h8"/></svg>Invitar nuevo domiciliario</summary>
         
@@ -819,6 +819,8 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
       if (!lista.children.length) lista.innerHTML = '<p class="text-sm text-slate-400">Cargando…</p>';
       try {
         const datos = await solicitarApiDomiciliarios(`/api/domiciliarios?restaurante_id=${encodeURIComponent(RESTAURANTE_ID)}`);
+        const agotados=document.getElementById('domicilios-agotados');agotados.innerHTML=(datos.pedidos_agotados||[]).map(p=>`<div class="rounded-lg border border-amber-700 p-3"><div class="flex justify-between gap-2"><strong class="text-amber-400">Pedido sin domiciliario</strong><strong>$${Number(p.total||0).toLocaleString('es-CO')}</strong></div><p class="text-xs mt-1">${escaparHtmlUI(p.direccion||'')} · ${escaparHtmlUI(p.detalle||'')}</p><p class="text-xs mt-1">Ningún domiciliario disponible aceptó.</p><button type="button" data-reofrecer="${escaparHtmlUI(p.id)}" class="mt-2 w-full rounded-lg border border-amber-600 p-2 text-sm font-semibold">Volver a ofrecer pedido</button></div>`).join('');
+        agotados.onclick=async e=>{const b=e.target.closest('[data-reofrecer]');if(!b)return;b.disabled=true;try{const r=await solicitarApiDomiciliarios('/api/domiciliarios/reofrecer/'+encodeURIComponent(b.dataset.reofrecer),{method:'POST',body:JSON.stringify({restaurante_id:RESTAURANTE_ID})});if(!r.oferta_enviada)alert('Pedido en espera de un domiciliario disponible.');await cargarDomiciliarios();}catch(err){alert(err.message);b.disabled=false;}};
         const filas = [];
         const pedidoPorDomiciliario = new Map((datos.pedidos_asignados || []).map(p => [p.domiciliario_id, p]));
         for (const persona of datos.domiciliarios || []) {
