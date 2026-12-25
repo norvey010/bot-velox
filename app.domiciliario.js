@@ -46,8 +46,9 @@ async function cargar() {
       try{await sincronizarPush(false);active=true;}catch(e){console.warn('Push:',e.message);}
     }
     $('activar-push').hidden=!datosActuales.push_configurada||!supported||Notification.permission==='denied';
-    $('activar-push').textContent=active?'Probar notificaciones':'Activar notificaciones';
-    $('push-help').textContent=active?'Notificaciones registradas. Puedes comprobar que llegan.':!datosActuales.push_configurada?'Notificaciones aún no configuradas.':!supported?'Este navegador no admite notificaciones.':Notification.permission==='denied'?'Permite las notificaciones en los ajustes del navegador y del teléfono.':'Recibe avisos de nuevos pedidos.';
+    $('activar-push').textContent=active?'Enviar notificación de prueba':'Activar notificaciones';
+    $('activar-push').setAttribute('aria-label',$('activar-push').textContent);
+    $('push-help').textContent=active?'Notificaciones registradas.':!datosActuales.push_configurada?'Notificaciones aún no configuradas.':!supported?'Este navegador no admite notificaciones.':Notification.permission==='denied'?'Permite las notificaciones en los ajustes del navegador y del teléfono.':'Recibe avisos de nuevos pedidos.';
     $('push-help').style.color=active?'#216347':'';
 
   } catch (e) { mensaje(e.message, true); }
@@ -80,7 +81,7 @@ async function sincronizarPush(prueba){
  };
  pushSync=tarea();try{await pushSync;}finally{pushSync=null;}
 }
-$('activar-push').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{if(await Notification.requestPermission()!=='granted')throw Error('Permite las notificaciones en los ajustes.');await sincronizarPush(true);mensaje('Prueba enviada. Comprueba si aparece en tu teléfono.');await cargar();}catch(err){mensaje(err.message,true);}finally{b.disabled=false;}});
+$('activar-push').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{if(await Notification.requestPermission()!=='granted')throw Error('Permite las notificaciones en los ajustes.');await sincronizarPush(true);await cargar();$('push-help').textContent='Prueba enviada. Revisa las notificaciones de tu teléfono.';mensaje('Prueba enviada. Comprueba si aparece en tu teléfono.');}catch(err){mensaje(err.message,true);}finally{b.disabled=false;}});
 auth.auth.getSession().then(async ({data})=>{ if(data.session){session=data.session;await cargar();timer=setInterval(cargar,12000);} });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/domiciliario-sw.js').catch(()=>{});
 
