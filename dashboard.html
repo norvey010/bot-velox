@@ -1224,7 +1224,7 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
         const cliente = escaparHtmlUI(p.cliente_nombre || 'Cliente');
         const telefono = escaparHtmlUI(p.cliente_telefono || 'Sin teléfono');
         const detalleTexto = limpiarDetallePedidoParaVista(p.items || p.detalle || 'Sin detalle');
-        const detalle = escaparHtmlUI(detalleTexto);
+        const detalle = escaparHtmlUI(detalleTexto); const avisoIncidencia = p.inconveniente_domicilio ? `<div class="mt-1 text-xs text-amber-400 whitespace-normal">Incidencia: ${escaparHtmlUI(p.inconveniente_domicilio)}</div>` : "";
         const direccion = escaparHtmlUI(p.direccion || 'Sin dirección');
         const total = Number(p.total) || 0;
         const botonImprimir = `<button type="button" data-print-order="${escaparHtmlUI(pedidoId)}" class="rounded-md bg-slate-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-600 velox-con-icono" aria-label="Imprimir pedido">${iconoVelox("imprimir")} Imprimir</button>`;
@@ -1236,7 +1236,7 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
               <div class="font-medium text-white">${cliente}</div>
               <div class="text-xs text-slate-400">${escaparHtmlUI(p.cliente_telefono || '')}</div>
             </td>
-            <td class="p-2.5 sm:p-4 max-w-xs truncate text-xs text-slate-300" title="${detalle}">${detalle}</td>
+            <td class="p-2.5 sm:p-4 max-w-xs truncate text-xs text-slate-300" title="${detalle}">${detalle}${avisoIncidencia}</td>
             <td class="p-2.5 sm:p-4 max-w-xs truncate text-xs text-slate-300" title="${direccion}">${direccion}</td>
             <td class="p-2.5 sm:p-4 font-bold text-sm text-white">$${total.toLocaleString('es-CO')}</td>
             <td class="p-2.5 sm:p-4 text-center">${botonImprimir}</td>
@@ -1248,7 +1248,7 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
               <div class="min-w-0"><p class="truncate text-sm font-semibold text-white">${cliente}</p><p class="text-[11px] text-slate-400">${fecha}</p></div>
               <p class="shrink-0 text-sm font-bold text-white">$${total.toLocaleString('es-CO')}</p>
             </div>
-            <p class="pedido-resumen-movil mt-2 text-xs leading-relaxed text-slate-300">${detalle}</p>
+            <p class="pedido-resumen-movil mt-2 text-xs leading-relaxed text-slate-300">${detalle}</p>${avisoIncidencia}
             <div class="mt-2 flex items-center justify-between gap-2 border-t border-slate-700 pt-2">
               <details class="min-w-0 flex-1 text-xs">
                 <summary class="cursor-pointer font-medium text-slate-200">Ver detalles</summary>
