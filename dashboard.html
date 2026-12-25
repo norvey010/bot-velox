@@ -302,8 +302,9 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
         <p id="pedidos-refresh-status" class="hidden w-full text-xs sm:text-right" role="status" aria-live="polite"></p>
       </div>
 
+      <div id="historial-turnos-lista" class="space-y-3" hidden></div>
       <!-- Tabla de Pedidos -->
-      <div class="bg-slate-800 rounded-xl border border-slate-700 shadow-lg overflow-hidden">
+      <div id="tabla-pedidos-normal" class="bg-slate-800 rounded-xl border border-slate-700 shadow-lg overflow-hidden">
         <div id="pedidos-cards" class="space-y-2 p-2 sm:hidden" aria-label="Lista compacta de pedidos">
           <p class="p-5 text-center text-sm text-slate-400">Cargando pedidos...</p>
         </div>
@@ -1074,11 +1075,13 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
     function cambiarVistaPedidos(vista) {
       vistaPedidos = vista === 'historial' ? 'historial' : 'turno';
       const turno = vistaPedidos === 'turno';
+      document.getElementById('historial-turnos-lista').hidden=turno;
+      document.getElementById('tabla-pedidos-normal').hidden=!turno;
       document.getElementById('detalle-turno-pedidos').classList.toggle('hidden', !turno);
       document.getElementById('turno-toggle-pagos').classList.toggle('hidden', !turno);
       document.getElementById('turno-metodos-integrados').classList.toggle('hidden', !turno || document.getElementById('turno-toggle-pagos').getAttribute('aria-expanded') !== 'true');
       document.getElementById('filtros-historial-pedidos').classList.toggle('hidden', turno);
-      document.getElementById('resumen-pedidos-titulo').textContent = turno ? 'Turno de hoy' : 'Resumen del historial';
+      document.getElementById('resumen-pedidos-titulo').textContent = turno ? 'Turno de hoy' : 'Historial de turnos';
       for (const v of ['turno','historial']) {
         const b = document.getElementById('vista-'+v);
         b.setAttribute('aria-pressed', String(v===vistaPedidos));
@@ -1119,6 +1122,44 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
       document.getElementById('velox-incidencias-titulo').textContent=total+' '+(total===1?'inconveniente activo':'inconvenientes activos');
       lista.innerHTML=casos.map(p=>`<article class="rounded-lg border border-slate-700 p-3"><div class="flex justify-between gap-2"><strong>${escaparHtmlUI(p.cliente_nombre||'Cliente')}</strong><strong>${(Number(p.total)||0).toLocaleString('es-CO')}</strong></div><p class="text-xs text-slate-400">Pedido ${escaparHtmlUI(String(p.id).slice(0,8))} · Reportado por domiciliario</p><p class="mt-2 whitespace-normal">${escaparHtmlUI(p.inconveniente_domicilio)}</p><p class="mt-2 text-xs text-slate-400">Pedido activo · Consulta informativa</p></article>`).join('')+(total>casos.length?'<p class="text-xs">Se muestran los 50 casos más recientes.</p>':'');
     }
+
+    function claveTurnoHistorico(valor, horario) {
+      const t=Date.parse(valor), base=Math.floor((t-18000000)/86400000)*86400000+18000000;
+      const dias=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+      const h=horario?.usar_horario&&horario.dias?.[dias[new Date(base-86400000-18000000).getUTCDay()]];
+      if(h?.abierto&&/^\d{2}:\d{2}$/.test(h.desde)&&/^\d{2}:\d{2}$/.test(h.hasta)&&h.hasta<h.desde){
+        const [hh,mm]=h.hasta.split(':').map(Number);if(t<base+(hh*60+mm)*60000)return base-86400000;
+      }
+      return base;
+    }
+    async function consultarHistorialTurnos(rango,busqueda){
+      const filas=[];let offset=0;
+      while(true){
+        let q=supabaseClient.from('pedidos').select('*').eq('restaurante_id',RESTAURANTE_ID).gte('created_at',rango.desde).lt('created_at',new Date(Date.parse(rango.hasta)+86400000).toISOString()).order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+499);
+        if(busqueda)q=q.or('cliente_nombre.ilike.%'+busqueda+'%,cliente_telefono.ilike.%'+busqueda+'%');
+        const {data,error}=await q;if(error)throw error;filas.push(...(data||[]));if((data||[]).length<500)break;offset+=500;
+      }
+      let nombres={};try{const d=await solicitarApiDomiciliarios('/api/domiciliarios?restaurante_id='+encodeURIComponent(RESTAURANTE_ID));nombres=Object.fromEntries((d.domiciliarios||[]).map(x=>[x.id,x.nombre]));}catch{}
+      const grupos=new Map();
+      for(const p of filas){const k=claveTurnoHistorico(p.created_at,CONFIGURACION_ACTUAL.horario_atencion);if(k<Date.parse(rango.desde)||k>=Date.parse(rango.hasta))continue;if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(p);}
+      return {grupos:[...grupos].sort((a,b)=>b[0]-a[0]),nombres};
+    }
+    function renderHistorialTurnos(hist){
+      const el=document.getElementById('historial-turnos-lista'), abiertos=new Set([...el.querySelectorAll('details[open][data-turno]')].map(x=>x.dataset.turno)), listas=new Set([...el.querySelectorAll('details[open][data-lista]')].map(x=>x.dataset.lista));
+      pedidosRenderizados.clear();
+      const dinero=n=>'$'+Number(n||0).toLocaleString('es-CO'), esc=escaparHtmlUI;
+      el.innerHTML=hist.grupos.map(([k,ps])=>{
+        const cobrado=p=>p.pago_confirmado_en&&String(p.estado).toLowerCase()!=='cancelado';
+        const total=ps.filter(cobrado).reduce((a,p)=>a+Number(p.total||0),0), reps=new Map();
+        const nombre=id=>hist.nombres[id]||'Repartidor '+String(id).slice(0,8);
+        for(const p of ps){if(!p.domiciliario_id||String(p.estado).toLowerCase()!=='entregado')continue;const id=p.domiciliario_id,v=reps.get(id)||{n:0,total:0};v.n++;if(cobrado(p))v.total+=Number(p.total||0);reps.set(id,v);}
+        const fecha=new Date(k).toLocaleDateString('es-CO',{timeZone:'America/Bogota',weekday:'long',day:'numeric',month:'long',year:'numeric'});
+        const resumen=[...reps].map(([id,v])=>'<div class="flex justify-between gap-2 text-sm"><span>'+esc(nombre(id))+' · '+v.n+' entregas</span><strong>'+dinero(v.total)+'</strong></div>').join('');
+        const tarjetas=ps.map(p=>{pedidosRenderizados.set(String(p.id),p);return '<article class="rounded-lg border border-slate-700 p-3"><div class="flex justify-between gap-2"><strong>'+esc(p.cliente_nombre||'Cliente')+'</strong><strong>'+dinero(p.total)+'</strong></div><p class="text-xs">'+esc(new Date(p.created_at).toLocaleString('es-CO',{timeZone:'America/Bogota'}))+' · '+esc(p.estado||'Sin estado')+'</p><p class="text-xs">'+esc(p.domiciliario_id?nombre(p.domiciliario_id):'Sin repartidor asignado')+' · '+esc(p.metodo_pago||'Sin método')+'</p><p class="mt-2 text-sm">'+esc(limpiarDetallePedidoParaVista(p.items||p.detalle||''))+'</p><details><summary class="cursor-pointer text-xs">Ver detalles</summary><p class="text-xs">'+esc(p.direccion||'')+' · '+esc(p.cliente_telefono||'')+'</p></details><button type="button" data-print-order="'+esc(String(p.id))+'" class="mt-2 rounded-md bg-slate-700 px-3 py-2 text-xs">Imprimir</button></article>';}).join('');
+        return '<details data-turno="'+k+'" '+(abiertos.has(String(k))?'open':'')+' class="rounded-xl border border-slate-700 bg-slate-800 p-4"><summary class="cursor-pointer"><strong class="capitalize">'+esc(fecha)+'</strong><div class="mt-2 text-xl font-bold">'+dinero(total)+'</div><p class="text-xs">Cobrado en pedidos del turno · '+ps.length+' pedidos · '+reps.size+' repartidores con entregas</p></summary><div class="mt-3 space-y-2"><strong>Repartidores</strong>'+(resumen||'<p class="text-xs">Sin entregas registradas.</p>')+'<details data-lista="'+k+'" '+(listas.has(String(k))?'open':'')+'><summary class="cursor-pointer py-2 font-semibold">Ver pedidos del turno · '+ps.length+'</summary><div class="space-y-2">'+tarjetas+'</div></details></div></details>';
+      }).join('')||'<p class="p-3">No hay turnos con pedidos en este período.</p>';
+      el.onclick=e=>{const b=e.target.closest('[data-print-order]');if(b){const p=pedidosRenderizados.get(b.dataset.printOrder);if(p)imprimirTicketAutomatico(p,{permitirReimpresion:true});}};
+    }
     let revisionCargaPedidos = 0;
     async function cargarPedidos(opciones = {}) {
       if (!RESTAURANTE_ID) return false;
@@ -1146,14 +1187,13 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
         if (busqueda) queryPedidos = queryPedidos.or(`cliente_nombre.ilike.%${busqueda}%,cliente_telefono.ilike.%${busqueda}%`);
 
         const [resultadoPedidos, resultadoMetricas, resultadoIncidencias] = await Promise.all([
-          queryPedidos, obtenerMetricasPedidosPeriodo(rango), supabaseClient.from('pedidos').select('id,cliente_nombre,total,inconveniente_domicilio',{count:'exact'}).eq('restaurante_id',RESTAURANTE_ID).ilike('estado','pendiente').not('inconveniente_domicilio','is',null).neq('inconveniente_domicilio','').order('created_at',{ascending:false}).limit(50)
+          vistaPedidos==='historial'?consultarHistorialTurnos(rango,busqueda):queryPedidos, obtenerMetricasPedidosPeriodo(rango), supabaseClient.from('pedidos').select('id,cliente_nombre,total,inconveniente_domicilio',{count:'exact'}).eq('restaurante_id',RESTAURANTE_ID).ilike('estado','pendiente').not('inconveniente_domicilio','is',null).neq('inconveniente_domicilio','').order('created_at',{ascending:false}).limit(50)
         ]);
         if (revision !== revisionCargaPedidos) return true;
         if (resultadoPedidos.error) throw resultadoPedidos.error;
 
         renderIncidenciasActivas(resultadoIncidencias);
-        renderTablaPedidos(resultadoPedidos.data);
-        actualizarPaginacion(resultadoPedidos.count || 0);
+        if(vistaPedidos==='historial')renderHistorialTurnos(resultadoPedidos);else{renderTablaPedidos(resultadoPedidos.data);actualizarPaginacion(resultadoPedidos.count || 0);}
         calcularMetricas(resultadoMetricas, periodo, fecha);
         if (opciones.mostrarExito) {
           mostrarAviso(document.getElementById('pedidos-refresh-status'), 'Pedidos y resumen actualizados.', 'exito', 4000);
