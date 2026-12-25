@@ -6,7 +6,7 @@ self.addEventListener('push', event => {
     tag: data.oferta_id || 'velox-domicilio',
     renotify: true,
     data: { url: data.url || '/domiciliario.html', oferta_id: data.oferta_id }
-  }));
+  }).then(async()=>{if(data.diagnostico){try{await fetch('/api/domiciliarios/push-recibido',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data.diagnostico)});}catch{}}}));
 });
 self.addEventListener('notificationclick', event => {
   event.notification.close();
