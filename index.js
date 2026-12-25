@@ -462,7 +462,7 @@ app.post('/api/domiciliarios/yo/:id/pedidos/:pedidoId/entregado', autenticarUsua
     }
 });
 
-app.post('/api/domiciliarios/yo/:id/pedidos/:pedidoId/inconveniente', autenticarUsuarioVelox, async(req,res)=>{try{const {data,error}=await supabaseAdmin.rpc('velox_reportar_inconveniente',{p_domiciliario_id:req.params.id,p_usuario_id:req.usuarioVelox.id,p_pedido_id:req.params.pedidoId,p_motivo:String(req.body?.motivo||'')});if(error)throw error;if(!data?.ok)return res.status(409).json({error:'No se pudo registrar el inconveniente.'});return res.json({ok:true});}catch(e){return res.status(503).json({error:'No se pudo registrar el inconveniente.'});}});
+app.post('/api/domiciliarios/yo/:id/pedidos/:pedidoId/inconveniente', autenticarUsuarioVelox, async(req,res)=>{try{const {data,error}=await supabaseAdmin.rpc('velox_resolver_incidencia',{p_domiciliario_id:req.params.id,p_usuario_id:req.usuarioVelox.id,p_pedido_id:req.params.pedidoId,p_tipo:req.body?.tipo||'otro',p_detalle:String(req.body?.detalle||req.body?.motivo||''),p_devuelto:req.body?.devuelto===true,p_sin_pago:req.body?.sin_pago===true});if(error)throw error;if(!data?.ok)return res.status(409).json({error:'No se pudo registrar el inconveniente.'});if(['cancelado','reasignar'].includes(data.accion))await ofrecerColaRestaurante(data.restaurante_id).catch(e=>console.error(e.message));return res.json({ok:true,accion:data.accion});}catch(e){return res.status(503).json({error:'No se pudo registrar el inconveniente.'});}});
 setInterval(procesarOfertasVencidas, 8000).unref();
 
 app.get('/api/domiciliarios/invitaciones/:token', async (req, res) => {
