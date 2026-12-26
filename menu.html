@@ -19,7 +19,7 @@
     @media (prefers-reduced-motion: reduce) {
       .velox-editor-pulso { animation: none; outline: 2px solid rgba(220, 75, 55, .35); outline-offset: 3px; }
     }
-    :root { --velox-page: #F6EFE5; --velox-surface: #FFFBF5; --velox-raised: #F0E3D5; --velox-inset: #F6EFE5; --velox-border: #D7C2AD; }
+    :root { --velox-page: #eee6dc; --velox-surface: #faf5ee; --velox-raised: #e8ddd0; --velox-inset: #eee6dc; --velox-border: #d8c9b9; }
     body { background: radial-gradient(ellipse at 8% 0%, rgb(127 29 29 / 10%), transparent 26%), var(--velox-page); }
     .bg-slate-900 { background-color: var(--velox-inset) !important; }
     .bg-slate-800 { background-color: var(--velox-surface) !important; }
@@ -133,7 +133,7 @@
         cursor: pointer;
     }
     .tarjeta-borrador-editar:focus-visible {
-        outline: 2px solid #A53D24;
+        outline: 2px solid #593820;
         outline-offset: -3px;
     }
     html[data-ejemplo-producto] body { background:transparent !important; padding-bottom:0 !important; }
@@ -144,13 +144,13 @@
     html[data-ejemplo-producto] #contenedor-menu .grid { grid-template-columns:1fr !important; margin-bottom:0 !important; }
     html[data-ejemplo-producto="opciones"] #contenedor-menu { display:none; }
   </style>
-    <link rel="stylesheet" href="/velox-theme.css?v=fotos-integradas">
+    <link rel="stylesheet" href="/velox-theme.css?v=identidad-integral-20261226">
 </head>
 
 <body class="text-slate-100 min-h-screen pb-28">
 
     <!-- HEADER -->
-    <header class="bg-[#F6EFE5]/95 border-b border-red-950/80 p-4 sticky top-0 z-40 shadow-[0_8px_30px_rgba(0,0,0,.28)] backdrop-blur-xl">
+    <header class="bg-[#eee6dc]/95 border-b border-red-950/80 p-4 sticky top-0 z-40 shadow-[0_8px_30px_rgba(0,0,0,.28)] backdrop-blur-xl">
         <div id="marca-restaurante" class="max-w-7xl mx-auto flex items-center justify-center">
             <div id="identidad-restaurante" class="min-w-0 flex flex-col items-center text-center">
                 <h1 id="nombre-restaurante" class="text-xl font-bold text-white" aria-live="polite"></h1>
@@ -182,9 +182,9 @@
     <main class="max-w-7xl mx-auto p-4 md:px-6 space-y-4" id="contenedor-menu">
         <div id="estado-carga" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" aria-label="Cargando menú" role="status">
             <span class="sr-only">Cargando menú...</span>
-            <div class="h-28 rounded-2xl border border-slate-800 bg-[#FFFBF5] animate-pulse"></div>
-            <div class="h-28 rounded-2xl border border-slate-800 bg-[#FFFBF5] animate-pulse hidden sm:block"></div>
-            <div class="h-28 rounded-2xl border border-slate-800 bg-[#FFFBF5] animate-pulse hidden lg:block"></div>
+            <div class="h-28 rounded-2xl border border-slate-800 bg-[#faf5ee] animate-pulse"></div>
+            <div class="h-28 rounded-2xl border border-slate-800 bg-[#faf5ee] animate-pulse hidden sm:block"></div>
+            <div class="h-28 rounded-2xl border border-slate-800 bg-[#faf5ee] animate-pulse hidden lg:block"></div>
         </div>
     </main>
 
@@ -199,7 +199,7 @@
 
    <!-- MODAL DE PERSONALIZACIÓN DE PRODUCTO -->
 <div id="modal-personalizar" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-[60]" role="dialog" aria-modal="true" aria-labelledby="titulo-personalizar">
-    <form id="form-personalizar" onsubmit="confirmarPersonalizacion(event)" class="relative bg-[#F6EFE5] border border-red-900/50 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-[0_24px_80px_rgba(0,0,0,.65)] text-slate-100 max-h-[90vh] overflow-y-auto">
+    <form id="form-personalizar" onsubmit="confirmarPersonalizacion(event)" class="relative bg-[#eee6dc] border border-red-900/50 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-[0_24px_80px_rgba(0,0,0,.65)] text-slate-100 max-h-[90vh] overflow-y-auto">
         <div class="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-red-500/80 to-transparent"></div>
         <div class="flex justify-between items-start gap-4 mb-5 border-b border-white/10 pb-4">
             <div><p id="etiqueta-personalizar" class="inline-flex items-center gap-2 text-[11px] uppercase tracking-[.18em] text-white font-extrabold"><span class="h-1.5 w-1.5 rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,.9)]"></span>Personaliza tu pedido</p><h3 id="titulo-personalizar" class="text-xl font-extrabold text-white mt-2">Elige cómo lo quieres</h3><p id="nombre-personalizar" class="text-sm text-slate-400 mt-1"></p></div>
@@ -215,7 +215,7 @@
 
    <!-- MODAL DE CONFIRMACIÓN DEL PEDIDO -->
 <div id="modal-pedido" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-[#FFFBF5] border border-red-950/70 rounded-2xl max-w-md w-full p-6 shadow-2xl text-slate-100">
+    <div class="bg-[#faf5ee] border border-red-950/70 rounded-2xl max-w-md w-full p-6 shadow-2xl text-slate-100">
         <div class="flex justify-between items-center mb-4 border-b border-slate-800 pb-3">
             <h3 class="text-xl font-bold text-white">Finalizar Pedido 🛒</h3>
             <button onclick="cerrarModalPedido()" class="text-slate-400 hover:text-white text-2xl font-bold">&times;</button>
@@ -372,19 +372,19 @@ function obtenerVisualProducto(producto) {
     const texto = `${producto.categoria || ''} ${producto.nombre || ''}`
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const visuales = [
-        { claves: ['hamburg', 'burger'], iconos: ['🍔', '🍟', '🥪'], fondo: 'from-[#F0E3D5] via-[#FFFBF5] to-[#F6EFE5]' },
-        { claves: ['arepa'], iconos: ['🫓', '🧀', '🌽'], fondo: 'from-[#F0E3D5] via-[#FFFBF5] to-[#F6EFE5]' },
-        { claves: ['pizza'], iconos: ['🍕', '🧀', '🍅'], fondo: 'from-[#F0E3D5] via-[#FFFBF5] to-[#F6EFE5]' },
-        { claves: ['bebida', 'jugo', 'gaseosa', 'limonada', 'coctel'], iconos: ['🥤', '🧃', '🍹'], fondo: 'from-[#F0E3D5] via-[#FFFBF5] to-[#F6EFE5]' },
-        { claves: ['pollo', 'broaster', 'alita'], iconos: ['🍗', '🍟', '🍗'], fondo: 'from-[#F0E3D5] via-[#FFFBF5] to-[#F6EFE5]' },
-        { claves: ['perro', 'salchipapa', 'salchicha'], iconos: ['🌭', '🍟', '🌭'], fondo: 'from-[#F0E3D5] via-[#FFFBF5] to-[#F6EFE5]' },
-        { claves: ['postre', 'torta', 'helado', 'dulce'], iconos: ['🍰', '🍨', '🧁'], fondo: 'from-[#F0E3D5] via-[#FFFBF5] to-[#F6EFE5]' },
-        { claves: ['ensalada', 'vegetar', 'vegano'], iconos: ['🥗', '🥑', '🥬'], fondo: 'from-[#F0E3D5] via-[#FFFBF5] to-[#F6EFE5]' },
-        { claves: ['pasta', 'lasana', 'lasagna'], iconos: ['🍝', '🧀', '🍅'], fondo: 'from-[#F0E3D5] via-[#FFFBF5] to-[#F6EFE5]' },
-        { claves: ['carne', 'parrilla', 'asado', 'chuzo'], iconos: ['🥩', '🍖', '🔥'], fondo: 'from-[#F0E3D5] via-[#FFFBF5] to-[#F6EFE5]' }
+        { claves: ['hamburg', 'burger'], iconos: ['🍔', '🍟', '🥪'], fondo: 'from-[#e8ddd0] via-[#faf5ee] to-[#eee6dc]' },
+        { claves: ['arepa'], iconos: ['🫓', '🧀', '🌽'], fondo: 'from-[#e8ddd0] via-[#faf5ee] to-[#eee6dc]' },
+        { claves: ['pizza'], iconos: ['🍕', '🧀', '🍅'], fondo: 'from-[#e8ddd0] via-[#faf5ee] to-[#eee6dc]' },
+        { claves: ['bebida', 'jugo', 'gaseosa', 'limonada', 'coctel'], iconos: ['🥤', '🧃', '🍹'], fondo: 'from-[#e8ddd0] via-[#faf5ee] to-[#eee6dc]' },
+        { claves: ['pollo', 'broaster', 'alita'], iconos: ['🍗', '🍟', '🍗'], fondo: 'from-[#e8ddd0] via-[#faf5ee] to-[#eee6dc]' },
+        { claves: ['perro', 'salchipapa', 'salchicha'], iconos: ['🌭', '🍟', '🌭'], fondo: 'from-[#e8ddd0] via-[#faf5ee] to-[#eee6dc]' },
+        { claves: ['postre', 'torta', 'helado', 'dulce'], iconos: ['🍰', '🍨', '🧁'], fondo: 'from-[#e8ddd0] via-[#faf5ee] to-[#eee6dc]' },
+        { claves: ['ensalada', 'vegetar', 'vegano'], iconos: ['🥗', '🥑', '🥬'], fondo: 'from-[#e8ddd0] via-[#faf5ee] to-[#eee6dc]' },
+        { claves: ['pasta', 'lasana', 'lasagna'], iconos: ['🍝', '🧀', '🍅'], fondo: 'from-[#e8ddd0] via-[#faf5ee] to-[#eee6dc]' },
+        { claves: ['carne', 'parrilla', 'asado', 'chuzo'], iconos: ['🥩', '🍖', '🔥'], fondo: 'from-[#e8ddd0] via-[#faf5ee] to-[#eee6dc]' }
     ];
     const visual = visuales.find(item => item.claves.some(clave => texto.includes(clave))) || {
-        iconos: ['🍽️', '✨', '🥘'], fondo: 'from-[#F0E3D5] via-[#FFFBF5] to-[#F6EFE5]'
+        iconos: ['🍽️', '✨', '🥘'], fondo: 'from-[#e8ddd0] via-[#faf5ee] to-[#eee6dc]'
     };
 
     // Selección estable por producto: el mismo plato conserva su visual al recargar.
@@ -468,8 +468,8 @@ function renderizarProductos(listaProds, mensajeVacio = 'Aún no hay productos e
                 : `<span class="font-bold text-white text-base sm:text-xl">${Number(producto.precio).toLocaleString('es-CO')}</span>`;
 
             html += `
-                <div data-animacion-scroll class="${editar ? 'tarjeta-borrador-editable ' : ''}menu-product-reveal group bg-[#FFFBF5] rounded-2xl overflow-hidden border border-slate-800 hover:border-red-900/80 shadow-lg shadow-black/20 transition duration-200 hover:-translate-y-0.5 flex flex-row sm:flex-col">
-                    <div class="w-24 h-24 shrink-0 bg-[#F0E3D5] overflow-hidden sm:w-full sm:h-44">${visualProducto}</div>
+                <div data-animacion-scroll class="${editar ? 'tarjeta-borrador-editable ' : ''}menu-product-reveal group bg-[#faf5ee] rounded-2xl overflow-hidden border border-slate-800 hover:border-red-900/80 shadow-lg shadow-black/20 transition duration-200 hover:-translate-y-0.5 flex flex-row sm:flex-col">
+                    <div class="w-24 h-24 shrink-0 bg-[#e8ddd0] overflow-hidden sm:w-full sm:h-44">${visualProducto}</div>
                     <div class="min-w-0 p-3 sm:p-4 flex flex-col flex-1">
                         <div class="flex-1">
                             <h3 class="font-semibold text-white text-sm sm:text-lg leading-snug">${nombre}</h3>
@@ -932,7 +932,7 @@ function iniciarPersonalizacion(id) {
     const html = personalizacion.selectores.map((selector, index) => {
         const idCampo = `opcion-personalizar-${index}`;
         const opcionesHtml = selector.opciones.map((opcion, opcionIndex) => `
-            <label class="velox-option flex cursor-pointer items-start gap-3 rounded-xl border border-slate-700/70 bg-[#FFF8EF] px-3.5 py-3 transition hover:border-red-500/60 hover:bg-[#F0E3D5]">
+            <label class="velox-option flex cursor-pointer items-start gap-3 rounded-xl border border-slate-700/70 bg-[#FFF8EF] px-3.5 py-3 transition hover:border-red-500/60 hover:bg-[#e8ddd0]">
                 <input type="${selector.max_selecciones > 1 ? 'checkbox' : 'radio'}" name="${idCampo}" data-selector-index="${index}" value="${opcionIndex}" ${selector.max_selecciones > 1 ? '' : 'required'} class="mt-0.5 h-4 w-4 shrink-0 accent-red-500 focus:ring-2 focus:ring-red-400/50">
                 <span class="min-w-0 flex-1">
                     <span class="velox-option-title block text-sm font-semibold leading-snug text-slate-100 transition">${escaparHtml(formatoVisualMenu(opcion.nombre))}</span>
@@ -942,7 +942,7 @@ function iniciarPersonalizacion(id) {
         `).join('');
         return `<section aria-labelledby="${idCampo}-label"><h4 id="${idCampo}-label" class="mb-2.5 flex items-center gap-2 text-sm font-bold text-slate-200"><span class="h-5 w-1 rounded-full bg-red-400"></span>${escaparHtml(selector.max_selecciones > 1 ? `Elige hasta ${selector.max_selecciones} opciones de ${selector.grupo}` : selector.etiqueta)}</h4><div class="velox-option-list max-h-[42vh] space-y-2 overflow-y-auto rounded-2xl border border-white/5 bg-black/15 p-2">${opcionesHtml}</div></section>`;
     }).join('');
-    campos.innerHTML = `<p class="mb-4 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs leading-relaxed text-slate-300">Elige las opciones de cada grupo y luego agrega el producto al pedido.</p>${html}${personalizacion.preferencias.map(({nombre,detalle},i)=>`<section class="mt-4 rounded-xl border border-[#D7C2AD] bg-[#FFF8EF] p-3"><p class="mb-2 text-sm font-bold text-[#2B211B]">Incluye ${escaparHtml(detalle)}</p><label for="preferencia-${i}" class="block text-sm font-bold text-[#2B211B]">Preferencia de ${escaparHtml(nombre)} (opcional)</label><input id="preferencia-${i}" data-preferencia-index="${i}" maxlength="100" class="mt-2 w-full rounded-xl border border-[#D7C2AD] bg-white px-3 py-2.5 text-sm text-[#2B211B]" placeholder="Escribe tu preferencia"><p class="mt-2 text-xs text-[#765746]">Sujeta a disponibilidad del restaurante.</p></section>`).join("")}`;
+    campos.innerHTML = `<p class="mb-4 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs leading-relaxed text-slate-300">Elige las opciones de cada grupo y luego agrega el producto al pedido.</p>${html}${personalizacion.preferencias.map(({nombre,detalle},i)=>`<section class="mt-4 rounded-xl border border-[#d8c9b9] bg-[#FFF8EF] p-3"><p class="mb-2 text-sm font-bold text-[#2B211B]">Incluye ${escaparHtml(detalle)}</p><label for="preferencia-${i}" class="block text-sm font-bold text-[#2B211B]">Preferencia de ${escaparHtml(nombre)} (opcional)</label><input id="preferencia-${i}" data-preferencia-index="${i}" maxlength="100" class="mt-2 w-full rounded-xl border border-[#d8c9b9] bg-white px-3 py-2.5 text-sm text-[#2B211B]" placeholder="Escribe tu preferencia"><p class="mt-2 text-xs text-[#765746]">Sujeta a disponibilidad del restaurante.</p></section>`).join("")}`;
 
     const modal = document.getElementById('modal-personalizar');
     modal.classList.remove('hidden');
