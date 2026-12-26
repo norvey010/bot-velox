@@ -231,6 +231,23 @@ body.velox-dashboard #sec-menu-ia{background:#f8efe4!important}
 #sec-inicio .vi-heading{color:#f5d49e!important}
 #sec-inicio #inicio-estado{color:#e0c9ad!important}
 @media(min-width:1000px){body.velox-dashboard>main{max-width:1200px!important}#editor-producto{width:min(900px,90vw)!important;max-width:900px!important}#form-producto{gap:12px!important}}
+</style><style id="velox-reference-composition">
+body.velox-dashboard{--velox-primary:#e9b35b;--velox-focus:#a36c25;--velox-border:#cbb49a}
+body.velox-dashboard main>section:not(.hidden):not(#sec-inicio){background:linear-gradient(135deg,#fff8ee,#e9d9c5)!important;border:1px solid #b99a78;box-shadow:0 8px 24px #0002}
+body.velox-dashboard main .bg-red-600,#editor-producto .bg-red-600{background:linear-gradient(#ffd58c,#e9ae4d)!important;color:#302017!important;border:1px solid #c58c3b!important}
+body.velox-dashboard dialog:not(#velox-menu-lateral){background-color:#f8efe4;color:#302017;border-color:#b99a78}
+#editor-producto .velox-foto-acciones button{background:linear-gradient(#ffd58c,#e9ae4d)!important;color:#302017!important;border:1px solid #c58c3b!important}
+#editor-producto .velox-foto-producto{display:flex;flex-direction:column;gap:8px;background:#efe0cd;border:1px solid #cbb49a;border-radius:12px;padding:12px}
+#producto-imagen-preview:not([hidden]){order:-1;margin:0!important}
+#producto-imagen-preview>div{position:relative;display:block}
+#producto-imagen-preview>div>button:first-child{width:100%;padding:0;overflow:hidden}
+#producto-imagen-miniatura{width:100%!important;height:clamp(140px,35vw,230px)!important;object-fit:cover!important}
+#producto-imagen-quitar{position:absolute;right:8px;top:8px;background:#302017;color:white;padding:0 9px}
+#form-producto label,#prod-categoria-label{font-weight:600;font-size:13px}
+#editor-producto #producto-personalizar-panel{border-radius:10px}
+#editor-producto>div:first-child{background:#38251b;color:#fff3df;padding-bottom:12px}
+#editor-producto>div:first-child h2,#editor-producto>div:first-child button{color:#fff3df!important}
+@media(min-width:1000px){#form-producto{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}#producto-editor-formulario-principal>div{grid-column:2!important}#producto-editor-formulario-principal>.velox-foto-producto{grid-column:1!important;grid-row:2 / span 5;align-self:start}#form-producto>p,#producto-personalizar-panel{grid-column:1/-1!important}#producto-imagen-miniatura{height:230px!important}#productos-body{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style></head>
 <body class="velox-dashboard text-slate-100 min-h-screen font-sans">
 
