@@ -4,7 +4,7 @@
   "start_url": "/domiciliario.html",
   "display": "standalone",
   "background_color": "#f7eee2",
-  "theme_color": "#a83d24",
+  "theme_color": "#593820",
   "icons": [
     {
       "src": "/domiciliario-icon.svg",
