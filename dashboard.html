@@ -13,6 +13,7 @@
   <!-- Supabase JS Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+#velox-nav-anterior,#velox-salir-anterior,#velox-vistas-anteriores{display:none!important}#velox-menu-lateral{position:fixed;inset:0 auto 0 0;margin:0;width:min(85vw,340px);max-width:none;height:100dvh;max-height:none;border:0;background:#fffbf5;color:#30271f;padding:0;box-shadow:8px 0 30px #0003}#velox-menu-lateral::backdrop{background:#20150e88}.velox-menu-interior{padding:18px;display:flex;flex-direction:column;gap:18px;min-height:100%;box-sizing:border-box}.velox-menu-interior nav{display:flex;flex-direction:column;gap:5px}.velox-menu-interior nav button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border-radius:9px;min-height:48px}.velox-menu-interior nav button[aria-current=page]{background:#a83d24;color:white!important}.velox-menu-interior nav button:disabled{opacity:.55}.velox-menu-interior nav small{margin-left:auto;font-size:10px}.velox-menu-salir{margin-top:auto;text-align:left;padding:12px;border-top:1px solid #d7c2ad}#velox-menu-cerrar{min-width:44px;min-height:44px}#sec-pedidos.velox-creando-pedido > :not(#velox-nuevo-pedido){display:none!important}#velox-form-pedido input[type=radio]{min-height:0;width:18px;height:18px;vertical-align:middle}#velox-menu-toggle{flex-shrink:0}
 #velox-nuevo-pedido[hidden],#velox-nuevo-pedido [hidden]{display:none!important}#velox-modalidades button[aria-pressed=true]{background:#92400e;color:white;border-color:#d97706}
 .velox-hist-turno:not([open])>div,.velox-pedido-compacto:not([open])>div{display:none!important}.velox-hist-turno>summary,.velox-pedido-compacto>summary{display:block;position:relative;padding-right:20px;list-style:none}.velox-hist-turno>summary::after,.velox-pedido-compacto>summary::after{content:"⌄";position:absolute;right:0;top:0}.velox-hist-turno[open]>summary::after,.velox-pedido-compacto[open]>summary::after{transform:rotate(180deg)}
     #metricas-resumen-pedidos.hidden,#controles-registro-pedidos.hidden,#registro-pedidos-titulo.hidden,#pedidos-periodo-resumen.hidden{display:none!important}
@@ -218,14 +219,14 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
   <!-- Header -->
   <header class="bg-[#F6EFE5]/95 border-b border-red-950/80 px-3 md:px-5 py-3 flex flex-col md:flex-row justify-between items-center gap-2 md:gap-3 sticky top-0 z-40 shadow-lg shadow-black/20 backdrop-blur-xl">
     <div class="flex items-center gap-3">
-      <div class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center text-white font-black text-lg shadow-lg shadow-red-950/40">V</div>
+      <button id="velox-menu-toggle" type="button" aria-label="Abrir menú principal" aria-expanded="false" aria-controls="velox-menu-lateral" class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center text-white"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <h1 class="text-lg font-extrabold tracking-wide text-white">
     Velox Bot <span id="nombre-restaurante-header" class="text-white">Cargando...</span>
 </h1>
   </div>
     
     <!-- Pestañas de Navegación -->
-    <nav aria-label="Secciones de Velox Bot" class="max-w-full flex gap-1 overflow-x-auto bg-[#F6EFE5] p-1 rounded-xl border border-slate-800">
+    <nav id="velox-nav-anterior" aria-label="Secciones de Velox Bot" class="max-w-full flex gap-1 overflow-x-auto bg-[#F6EFE5] p-1 rounded-xl border border-slate-800">
       <button onclick="cambiarSeccion('menu')" id="tab-menu" class="px-3 py-2 rounded-lg text-sm font-bold bg-red-600 text-white whitespace-nowrap velox-con-icono"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M5 3h11l3 3v15H5z M8 9h8m-8 4h8m-8 4h5"/></svg> Mi carta</button>
       <button onclick="cambiarSeccion('pedidos')" id="tab-pedidos" class="px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-400 hover:text-white whitespace-nowrap velox-con-icono"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M12 3l9 5v8l-9 5-9-5V8z M3 8l9 5 9-5m-9 5v8M7.5 5.5l9 5"/></svg> Pedidos</button>
       <button onclick="cambiarSeccion('configuracion')" id="tab-configuracion" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white whitespace-nowrap velox-con-icono"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10M10 4h4v4h-4z M15 10h4v4h-4z M6 16h4v4H6z"/></svg> Ajustes</button>
@@ -234,23 +235,26 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
     <div class="flex items-center gap-4 text-sm text-slate-300">
       <span id="connection-status" aria-live="polite" class="bg-slate-900 text-slate-300 px-3 py-1.5 rounded-full border border-slate-700 text-xs whitespace-nowrap">● Conectando…</span>
       
-      <button onclick="cerrarSesion()" class="rounded-lg border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-300 hover:border-red-500 hover:text-white whitespace-nowrap">Salir</button>
+      <button id="velox-salir-anterior" onclick="cerrarSesion()" class="rounded-lg border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-300 hover:border-red-500 hover:text-white whitespace-nowrap">Salir</button>
     </div>
   </header>
 
+  <dialog id="velox-menu-lateral" aria-labelledby="velox-menu-titulo"><div class="velox-menu-interior"><div class="flex justify-between items-center"><strong id="velox-menu-titulo">Menú principal</strong><button type="button" id="velox-menu-cerrar" aria-label="Cerrar menú">✕</button></div><nav aria-label="Menú principal">
+<button type="button" data-velox-nav="inicio" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 10l9-7 9 7v11H3z"/></svg><span>Inicio</span><small>Próximamente</small></button><button type="button" data-velox-nav="pedidos" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 4h14v17H5z M8 9h8M8 13h8"/></svg><span>Operación</span></button><button type="button" data-velox-nav="menu" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 4h8v16H3z M13 4h8v16h-8z"/></svg><span>Mi carta</span></button><button type="button" data-velox-nav="cocina" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12a5 5 0 1 1 4-8 5 5 0 0 1 6 0 5 5 0 1 1 4 8v8H5z"/></svg><span>Cocina</span><small>Próximamente</small></button><button type="button" data-velox-nav="domiciliarios" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 16h4l3-8h5l4 8h2 M5 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M19 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg><span>Domicilios</span></button><button type="button" data-velox-nav="historial" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-7M3 4v6h6M12 7v6l4 2"/></svg><span>Historial</span></button><button type="button" data-velox-nav="analisis" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20V10M12 20V4M20 20v-7"/></svg><span>Análisis</span><small>Próximamente</small></button><button type="button" data-velox-nav="configuracion" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M8 3v6M16 9v6M10 15v6"/></svg><span>Ajustes</span></button>
+</nav><button type="button" class="velox-menu-salir" onclick="cerrarSesion()">Cerrar sesión</button></div></dialog>
   <main class="max-w-7xl mx-auto p-4 md:p-5 space-y-4 flex flex-col">
     <button id="velox-install-button" type="button" hidden class="self-end rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white whitespace-nowrap">Instalar Velox Bot</button>
 
     <!-- SECCIÓN 1: PEDIDOS -->
     <section id="sec-pedidos" class="hidden space-y-4">
-      <div class="grid grid-cols-2 gap-2" aria-label="Vista de pedidos">
+      <div id="velox-vistas-anteriores" class="grid grid-cols-2 gap-2" aria-label="Vista de pedidos">
         <button id="vista-turno" type="button" aria-pressed="true" onclick="cambiarVistaPedidos('turno')" class="rounded-lg border border-slate-700 bg-red-600 text-white p-3 font-semibold">Operación</button>
         <button id="vista-historial" type="button" aria-pressed="false" onclick="cambiarVistaPedidos('historial')" class="rounded-lg border border-slate-700 bg-slate-800 p-3 font-semibold">Historial</button>
       </div>
       <div id="velox-nuevo-pedido" class="space-y-2">
 <button type="button" id="velox-abrir-pedido" class="w-full rounded-xl border border-amber-600 bg-slate-800 p-3 font-semibold text-left flex justify-between" aria-expanded="false" aria-controls="velox-form-pedido">Nuevo pedido <span aria-hidden="true">＋</span></button>
 <form id="velox-form-pedido" hidden class="rounded-xl border border-slate-700 bg-slate-800 p-3 space-y-3" onsubmit="return false">
-<div class="flex justify-between items-center"><strong>Nuevo pedido</strong><button type="button" id="velox-cerrar-pedido" class="p-2" aria-label="Cerrar nuevo pedido">✕</button></div>
+<div class="flex items-center gap-3"><button type="button" id="velox-cerrar-pedido" class="p-2" aria-label="Volver a Operación">‹ Volver</button><strong>Nuevo pedido</strong></div>
 <fieldset><legend class="text-xs mb-2">Modalidad</legend><div class="grid grid-cols-3 gap-2" id="velox-modalidades">
 <button type="button" data-modalidad="mesa" aria-pressed="false" class="rounded-lg border border-slate-600 p-2 text-sm">En mesa</button>
 <button type="button" data-modalidad="llevar" aria-pressed="false" class="rounded-lg border border-slate-600 p-2 text-sm">Para llevar</button>
@@ -965,7 +969,20 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
     }
 
     // --- NAVEGACIÓN ENTRE PESTAÑAS ---
+    function actualizarMenuVelox(seccion){document.querySelectorAll('[data-velox-nav]').forEach(b=>{if(b.dataset.veloxNav===seccion)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
+    function inicializarMenuVelox(){
+      const d=document.getElementById('velox-menu-lateral'), b=document.getElementById('velox-menu-toggle');
+      b.addEventListener('click',()=>{d.showModal();b.setAttribute('aria-expanded','true');});
+      document.getElementById('velox-menu-cerrar').addEventListener('click',()=>d.close());
+      d.addEventListener('click',e=>{if(e.target===d)d.close();const item=e.target.closest('[data-velox-nav]');if(!item||item.disabled)return;d.close();cambiarSeccion(item.dataset.veloxNav);});
+      d.addEventListener('close',()=>{b.setAttribute('aria-expanded','false');b.focus();});
+      actualizarMenuVelox('menu');
+    }
+    inicializarMenuVelox();
     function cambiarSeccion(seccion) {
+      const historial=seccion==='historial';if(historial)seccion='pedidos';
+      window.veloxCerrarNuevoPedido?.();
+      actualizarMenuVelox(historial?'historial':seccion);
       document.getElementById('sec-pedidos').classList.add('hidden');
       document.getElementById('sec-menu-ia').classList.add('hidden');
       document.getElementById('sec-domiciliarios').classList.add('hidden');
@@ -989,7 +1006,7 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
         cargarProductos();
         recuperarLecturaMenu();
       }
-      if (seccion === 'pedidos') cargarConfiguracion().then(() => cargarPedidos());
+      if (seccion === 'pedidos') {cargarConfiguracion().then(() => {if(!document.getElementById('sec-pedidos').classList.contains('hidden'))cargarPedidos();});cambiarVistaPedidos(historial?'historial':'turno');}
       if (seccion === 'configuracion') {
         mostrarInicioAjustes();
         mostrarAviso(document.getElementById('ajustes-inicio-status'), 'Cargando ajustes…', 'info');
@@ -1091,7 +1108,7 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
     function alternarPagosTurno(){const b=document.getElementById('turno-toggle-pagos');const abierto=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(abierto));b.setAttribute('aria-label',abierto?'Ocultar métodos de pago':'Mostrar métodos de pago');document.getElementById('turno-metodos-integrados').classList.toggle('hidden',!abierto);}
     function inicializarNuevoPedidoVelox(){
       const el=id=>document.getElementById(id), form=el('velox-form-pedido'), abrir=el('velox-abrir-pedido');
-      function mostrar(v){form.hidden=!v;abrir.setAttribute('aria-expanded',String(v));}
+      function mostrar(v){form.hidden=!v;abrir.hidden=v;abrir.setAttribute('aria-expanded',String(v));document.getElementById('sec-pedidos').classList.toggle('velox-creando-pedido',v);if(v)window.scrollTo(0,0);else if(!document.getElementById('sec-pedidos').classList.contains('hidden'))abrir.focus();} window.veloxCerrarNuevoPedido=()=>{if(!form.hidden)mostrar(false);};
       function modalidad(v){for(const b of el('velox-modalidades').querySelectorAll('[data-modalidad]'))b.setAttribute('aria-pressed',String(b.dataset.modalidad===v));el('velox-mesa-pedido').hidden=v!=='mesa';el('velox-cliente-pedido').hidden=v==='mesa';el('velox-direccion-pedido').hidden=v!=='domicilio';}
       abrir.addEventListener('click',()=>mostrar(form.hidden));el('velox-cerrar-pedido').addEventListener('click',()=>mostrar(false));el('velox-modalidades').addEventListener('click',e=>{const b=e.target.closest('[data-modalidad]');if(b)modalidad(b.dataset.modalidad);});modalidad('domicilio');
     }
@@ -1100,6 +1117,7 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
     function cambiarVistaPedidos(vista) {
       vistaPedidos = vista === 'historial' ? 'historial' : 'turno';
       const turno = vistaPedidos === 'turno';
+      window.veloxCerrarNuevoPedido?.(); actualizarMenuVelox(turno?'pedidos':'historial');
       document.getElementById('velox-nuevo-pedido').hidden=!turno;
       document.getElementById('historial-turnos-lista').hidden=turno;
       for(const id of ['metricas-resumen-pedidos','pedidos-periodo-resumen','registro-pedidos-titulo','controles-registro-pedidos']) document.getElementById(id).classList.toggle('hidden',!turno);
