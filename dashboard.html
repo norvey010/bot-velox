@@ -228,6 +228,23 @@ body.velox-dashboard > main{padding-top:12px!important}
 #carta-miniatura iframe{width:100%!important;height:100%!important;transform:none!important}
 #menu-inicio button:not(#carta-miniatura){min-height:44px}
 #velox-modalidades button,#velox-abrir-pedido,#velox-cerrar-pedido{min-height:44px}
+</style><style>
+#sec-pedidos,#sec-domiciliarios{--velox-ux-gap:10px}
+#sec-pedidos>*,#sec-domiciliarios>*{margin-top:var(--velox-ux-gap)!important}
+#velox-abrir-pedido{background:#a83d24!important;color:white!important;border-color:#a83d24!important;min-height:48px}
+#metricas-resumen-pedidos>div{box-shadow:none!important;padding:10px!important}
+#controles-registro-pedidos{display:flex;flex-direction:row!important;gap:8px;padding:8px!important;flex-wrap:wrap}
+#controles-registro-pedidos>div:first-child{flex:1;min-width:0}
+#controles-registro-pedidos>div:nth-child(2){width:auto!important;flex-shrink:0}
+#btn-actualizar-pedidos{min-width:44px;min-height:44px}
+#input-search{min-height:44px}
+#historial-turnos-lista>details{box-shadow:none!important;margin-top:8px!important}
+#velox-invitar-panel:not([open])>:not(summary){display:none!important}
+#velox-invitar-panel>summary{min-height:44px;align-items:center}
+#sec-domiciliarios>div:first-of-type{padding:12px!important}
+#pedidos-cards .velox-pedido-compacto>summary{min-height:44px}
+#pedidos-cards .velox-pedido-compacto:last-child{border-bottom:0}
+#tabla-pedidos-normal #btn-prev,#tabla-pedidos-normal #btn-next{min-height:44px}
 </style></head>
 <body class="velox-dashboard text-slate-100 min-h-screen font-sans">
 
@@ -265,7 +282,7 @@ body.velox-dashboard > main{padding-top:12px!important}
         <button id="vista-historial" type="button" aria-pressed="false" onclick="cambiarVistaPedidos('historial')" class="rounded-lg border border-slate-700 bg-slate-800 p-3 font-semibold">Historial</button>
       </div>
       <div id="velox-nuevo-pedido" class="space-y-2">
-<button type="button" id="velox-abrir-pedido" class="w-full rounded-xl border border-amber-600 bg-slate-800 p-3 font-semibold text-left flex justify-between" aria-expanded="false" aria-controls="velox-form-pedido">Nuevo pedido <span aria-hidden="true">＋</span></button>
+<button type="button" id="velox-abrir-pedido" class="w-full rounded-xl border border-amber-600 bg-slate-800 p-3 font-semibold text-left flex justify-between" aria-expanded="false" aria-controls="velox-form-pedido"><span>Nuevo pedido</span><span aria-hidden="true">＋</span></button>
 <form id="velox-form-pedido" hidden class="rounded-xl border border-slate-700 bg-slate-800 p-3 space-y-3" onsubmit="return false">
 <div class="flex items-center gap-3"><button type="button" id="velox-cerrar-pedido" class="p-2" aria-label="Volver a Operación">‹ Volver</button><strong>Nuevo pedido</strong></div>
 <fieldset><legend class="text-xs mb-2">Modalidad</legend><div class="grid grid-cols-3 gap-2" id="velox-modalidades">
@@ -327,7 +344,7 @@ body.velox-dashboard > main{padding-top:12px!important}
       <!-- Búsqueda dentro del registro -->
       <div id="controles-registro-pedidos" class="bg-slate-800 p-3 rounded-xl border border-slate-700 flex flex-col sm:flex-row gap-2 items-center justify-between">
         <div class="w-full sm:flex-1">
-          <input type="search" id="input-search" placeholder="Buscar cliente o teléfono" aria-label="Buscar cliente o teléfono en el registro del período seleccionado"
+          <input type="search" id="input-search" placeholder="Buscar pedido" aria-label="Buscar cliente o teléfono en el registro del período seleccionado"
                  class="min-w-0 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-red-400 focus:outline-none">
 
         </div>
@@ -375,9 +392,9 @@ body.velox-dashboard > main{padding-top:12px!important}
     </section>
 
     <section id="sec-domiciliarios" class="hidden space-y-4">
-      <button type="button" onclick="cambiarSeccion('pedidos')" class="velox-volver mb-2">‹ Pedidos</button>
+      <button type="button" onclick="cambiarSeccion('pedidos')" class="velox-volver mb-2">‹ Operación</button>
       <div class="rounded-xl border border-slate-700 bg-slate-800 p-4 sm:p-5">
-        <div class="flex items-center justify-between gap-3"><h3 class="font-bold text-white">Domiciliarios e invitaciones</h3><button type="button" onclick="cargarDomiciliarios()" class="rounded-lg border border-slate-600 px-3 py-2 text-sm text-white" aria-label="Actualizar domiciliarios" title="Actualizar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5 9a8 8 0 0 1 13-4l2 3M4 16l2 3a8 8 0 0 0 13-4"/></svg></button></div>
+        <div class="flex items-center justify-between gap-3"><h3 class="font-bold text-white">Domicilios</h3><button type="button" onclick="cargarDomiciliarios()" class="rounded-lg border border-slate-600 px-3 py-2 text-sm text-white" aria-label="Actualizar domiciliarios" title="Actualizar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5 9a8 8 0 0 1 13-4l2 3M4 16l2 3a8 8 0 0 0 13-4"/></svg></button></div>
         <div id="domicilios-agotados" class="mt-3 space-y-2" aria-live="polite"></div><div id="lista-domiciliarios" class="mt-3 space-y-2"><p class="text-sm text-slate-400">Carga la lista para ver su estado.</p></div>
       </div>
       <details class="rounded-xl border border-slate-700 bg-slate-800 p-3" id="velox-invitar-panel"><summary class="velox-invite-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v8M15 12h8"/></svg>Invitar nuevo domiciliario</summary>
