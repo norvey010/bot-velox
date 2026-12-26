@@ -13,6 +13,7 @@
   <!-- Supabase JS Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+.velox-hist-turno:not([open])>div,.velox-pedido-compacto:not([open])>div{display:none!important}.velox-hist-turno>summary,.velox-pedido-compacto>summary{display:block;position:relative;padding-right:20px;list-style:none}.velox-hist-turno>summary::after,.velox-pedido-compacto>summary::after{content:"⌄";position:absolute;right:0;top:0}.velox-hist-turno[open]>summary::after,.velox-pedido-compacto[open]>summary::after{transform:rotate(180deg)}
     #metricas-resumen-pedidos.hidden,#controles-registro-pedidos.hidden,#registro-pedidos-titulo.hidden,#pedidos-periodo-resumen.hidden{display:none!important}
     :root { --velox-page: #F6EFE5; --velox-surface: #FFFBF5; --velox-raised: #F0E3D5; --velox-inset: #F6EFE5; --velox-border: #D7C2AD; }
     body { background: radial-gradient(ellipse at 8% 0%, rgb(127 29 29 / 12%), transparent 28%), var(--velox-page); }
@@ -242,7 +243,7 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
     <!-- SECCIÓN 1: PEDIDOS -->
     <section id="sec-pedidos" class="hidden space-y-4">
       <div class="grid grid-cols-2 gap-2" aria-label="Vista de pedidos">
-        <button id="vista-turno" type="button" aria-pressed="true" onclick="cambiarVistaPedidos('turno')" class="rounded-lg border border-slate-700 bg-red-600 text-white p-3 font-semibold">Mi turno</button>
+        <button id="vista-turno" type="button" aria-pressed="true" onclick="cambiarVistaPedidos('turno')" class="rounded-lg border border-slate-700 bg-red-600 text-white p-3 font-semibold">Operación</button>
         <button id="vista-historial" type="button" aria-pressed="false" onclick="cambiarVistaPedidos('historial')" class="rounded-lg border border-slate-700 bg-slate-800 p-3 font-semibold">Historial</button>
       </div>
       <section id="resumen-pedidos" aria-labelledby="resumen-pedidos-titulo" class="space-y-3 rounded-xl border border-slate-700 bg-slate-800 p-3 sm:p-4">
@@ -290,7 +291,7 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
         <div id="velox-incidencias-lista" class="mt-3 space-y-2"></div>
       </details>
       <section id="registro-pedidos" aria-labelledby="registro-pedidos-titulo" class="space-y-3">
-        <div><h2 id="registro-pedidos-titulo" class="text-lg font-bold text-white">Registro de pedidos</h2></div>
+        <div><h2 id="registro-pedidos-titulo" class="text-lg font-bold text-white">Pedidos del turno</h2></div>
       <!-- Búsqueda dentro del registro -->
       <div id="controles-registro-pedidos" class="bg-slate-800 p-3 rounded-xl border border-slate-700 flex flex-col sm:flex-row gap-2 items-center justify-between">
         <div class="w-full sm:flex-1">
@@ -1144,24 +1145,26 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
       }
       let nombres={};try{const d=await solicitarApiDomiciliarios('/api/domiciliarios?restaurante_id='+encodeURIComponent(RESTAURANTE_ID));nombres=Object.fromEntries((d.domiciliarios||[]).map(x=>[x.id,x.nombre]));}catch{}
       const grupos=new Map();
-      for(const p of filas){const k=p.turno_inicio_original?Date.parse(p.turno_inicio_original):claveTurnoHistorico(p.created_at,null);if(k<Date.parse(rango.desde)||k>=Date.parse(rango.hasta))continue;if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(p);}
+      for(const p of filas){const k=p.turno_inicio_original?Date.parse(p.turno_inicio_original):claveTurnoHistorico(p.created_at,null);const actual=rangoTurnoPedidos();if(p.turno_fin_original?Date.parse(p.turno_fin_original)>Date.now():k===claveTurnoHistorico(actual.desde,null)&&Date.now()<Date.parse(actual.hasta))continue;if(k<Date.parse(rango.desde)||k>=Date.parse(rango.hasta))continue;if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(p);}
       return {grupos:[...grupos].sort((a,b)=>b[0]-a[0]),nombres};
     }
+    function tarjetaPedidoCompacta(p,nombres,abiertos){
+      const esc=escaparHtmlUI,id=String(p.id),dinero='$'+Number(p.total||0).toLocaleString('es-CO');
+      const detalle=limpiarDetallePedidoParaVista(p.items||p.detalle||'Sin detalle'), estado=String(p.estado||'Sin estado');
+      const repartidor=p.domiciliario_id?(nombres[p.domiciliario_id]||'Repartidor '+String(p.domiciliario_id).slice(0,8)):'Sin repartidor asignado';
+      const hora=new Date(p.created_at).toLocaleTimeString('es-CO',{timeZone:'America/Bogota',hour:'numeric',minute:'2-digit'});
+      pedidosRenderizados.set(id,p);
+      return '<details data-pedido-compacto="'+esc(id)+'" '+(abiertos.has(id)?'open':'')+' class="velox-pedido-compacto border-b border-slate-700 py-2"><summary class="cursor-pointer"><div class="flex justify-between gap-2"><strong class="min-w-0 truncate">'+esc(detalle)+'</strong><strong class="shrink-0">'+dinero+'</strong></div><p class="text-xs">'+esc(hora+' · '+repartidor+' · '+estado)+'</p></summary><div class="pt-2 space-y-1 text-sm"><p>'+esc(detalle)+'</p><p>Cliente: '+esc(p.cliente_nombre||'Cliente')+'</p><p>Teléfono: '+esc(p.cliente_telefono||'Sin teléfono')+'</p><p>Dirección: '+esc(p.direccion||'Sin dirección')+'</p><p>Pago: '+esc(p.metodo_pago||'Sin registrar')+'</p>'+(p.inconveniente_domicilio?'<p>Inconveniente: '+esc(p.inconveniente_domicilio)+'</p>':'')+'<button type="button" data-print-order="'+esc(id)+'" class="rounded-md bg-slate-700 px-3 py-2 text-xs">Imprimir</button></div></details>';
+    }
     function renderHistorialTurnos(hist){
-      const el=document.getElementById('historial-turnos-lista'), abiertos=new Set([...el.querySelectorAll('details[open][data-turno]')].map(x=>x.dataset.turno)), listas=new Set([...el.querySelectorAll('details[open][data-lista]')].map(x=>x.dataset.lista));
+      const el=document.getElementById('historial-turnos-lista'), abiertos=new Set([...el.querySelectorAll('details[open][data-turno]')].map(x=>x.dataset.turno)), pedidosAbiertos=new Set([...el.querySelectorAll('details[open][data-pedido-compacto]')].map(x=>x.dataset.pedidoCompacto));
       pedidosRenderizados.clear();
-      const dinero=n=>'$'+Number(n||0).toLocaleString('es-CO'), esc=escaparHtmlUI;
       el.innerHTML=hist.grupos.map(([k,ps])=>{
-        const cobrado=p=>p.pago_confirmado_en&&String(p.estado).toLowerCase()!=='cancelado';
-        const total=ps.filter(cobrado).reduce((a,p)=>a+Number(p.total||0),0), reps=new Map();
-        const nombre=id=>hist.nombres[id]||'Repartidor '+String(id).slice(0,8);
-        for(const p of ps){if(!p.domiciliario_id||String(p.estado).toLowerCase()!=='entregado')continue;const id=p.domiciliario_id,v=reps.get(id)||{n:0,total:0};v.n++;if(cobrado(p))v.total+=Number(p.total||0);reps.set(id,v);}
+        const total=ps.filter(p=>p.pago_confirmado_en&&String(p.estado).toLowerCase()!=='cancelado').reduce((a,p)=>a+Number(p.total||0),0);
         const fecha=new Date(k).toLocaleDateString('es-CO',{timeZone:'America/Bogota',weekday:'long',day:'numeric',month:'long',year:'numeric'});
-        const original=ps.find(p=>p.turno_inicio_original&&p.turno_fin_original);const hora=v=>new Date(v).toLocaleTimeString('es-CO',{timeZone:'America/Bogota',hour:'numeric',minute:'2-digit'});const horario=original?hora(original.turno_inicio_original)+' – '+hora(original.turno_fin_original)+(new Date(original.turno_fin_original).toLocaleDateString('es-CO',{timeZone:'America/Bogota'})!==new Date(original.turno_inicio_original).toLocaleDateString('es-CO',{timeZone:'America/Bogota'})?' (día siguiente)':''):'Horario histórico no registrado';
-        const resumen=[...reps].map(([id,v])=>'<div class="flex justify-between gap-2 text-sm"><span>'+esc(nombre(id))+' · '+v.n+' entregas</span><strong>'+dinero(v.total)+'</strong></div>').join('');
-        const tarjetas=ps.map(p=>{pedidosRenderizados.set(String(p.id),p);return '<article class="rounded-lg border border-slate-700 p-3"><div class="flex justify-between gap-2"><strong>'+esc(p.cliente_nombre||'Cliente')+'</strong><strong>'+dinero(p.total)+'</strong></div><p class="text-xs">'+esc(new Date(p.created_at).toLocaleString('es-CO',{timeZone:'America/Bogota'}))+' · '+esc(p.estado||'Sin estado')+'</p><p class="text-xs">'+esc(p.domiciliario_id?nombre(p.domiciliario_id):'Sin repartidor asignado')+' · '+esc(p.metodo_pago||'Sin método')+'</p><p class="mt-2 text-sm">'+esc(limpiarDetallePedidoParaVista(p.items||p.detalle||''))+'</p><details><summary class="cursor-pointer text-xs">Ver detalles</summary><p class="text-xs">'+esc(p.direccion||'')+' · '+esc(p.cliente_telefono||'')+'</p></details><button type="button" data-print-order="'+esc(String(p.id))+'" class="mt-2 rounded-md bg-slate-700 px-3 py-2 text-xs">Imprimir</button></article>';}).join('');
-        return '<details data-turno="'+k+'" '+(abiertos.has(String(k))?'open':'')+' class="rounded-xl border border-slate-700 bg-slate-800 p-4"><summary class="cursor-pointer"><strong class="capitalize">'+esc(fecha)+'</strong><span style="float:right" aria-hidden="true">⌄</span><p class="text-xs">'+esc(horario)+'</p><div class="mt-2 text-xl font-bold">'+dinero(total)+'</div><p class="text-xs">Cobrado en pedidos del turno · '+ps.length+' pedidos · '+reps.size+' repartidores con entregas</p></summary><div class="mt-3 space-y-2"><strong>Repartidores</strong>'+(resumen||'<p class="text-xs">Sin entregas registradas.</p>')+'<details data-lista="'+k+'" '+(listas.has(String(k))?'open':'')+'><summary class="cursor-pointer py-2 font-semibold">Ver pedidos del turno · '+ps.length+'</summary><div class="space-y-2">'+tarjetas+'</div></details></div></details>';
-      }).join('')||'<p class="p-3">No hay turnos con pedidos en este período.</p>';
+        const original=ps.find(p=>p.turno_inicio_original&&p.turno_fin_original),hora=v=>new Date(v).toLocaleString('es-CO',{timeZone:'America/Bogota',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+        return '<details data-turno="'+k+'" '+(abiertos.has(String(k))?'open':'')+' class="velox-hist-turno rounded-xl border border-slate-700 bg-slate-800 p-3"><summary class="cursor-pointer"><strong>'+escaparHtmlUI(fecha)+'</strong><div class="flex justify-between gap-2"><strong>$'+total.toLocaleString('es-CO')+'</strong><span class="text-xs">'+ps.length+' pedidos · Cobrado</span></div></summary><div class="mt-2"><p class="text-xs">'+escaparHtmlUI(original?hora(original.turno_inicio_original)+' – '+hora(original.turno_fin_original):'Horario histórico no registrado')+'</p>'+ps.map(p=>tarjetaPedidoCompacta(p,hist.nombres,pedidosAbiertos)).join('')+'</div></details>';
+      }).join('')||'<p class="p-3">No hay turnos terminados en este período.</p>';
       el.onclick=e=>{const b=e.target.closest('[data-print-order]');if(b){const p=pedidosRenderizados.get(b.dataset.printOrder);if(p)imprimirTicketAutomatico(p,{permitirReimpresion:true});}};
     }
     let revisionCargaPedidos = 0;
@@ -1190,14 +1193,14 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
 
         if (busqueda) queryPedidos = queryPedidos.or(`cliente_nombre.ilike.%${busqueda}%,cliente_telefono.ilike.%${busqueda}%`);
 
-        const [resultadoPedidos, resultadoMetricas, resultadoIncidencias] = await Promise.all([
-          vistaPedidos==='historial'?consultarHistorialTurnos(rango,busqueda):queryPedidos, vistaPedidos==='turno'?obtenerMetricasPedidosPeriodo(rango):Promise.resolve(null), supabaseClient.from('pedidos').select('id,cliente_nombre,total,inconveniente_domicilio',{count:'exact'}).eq('restaurante_id',RESTAURANTE_ID).ilike('estado','pendiente').not('inconveniente_domicilio','is',null).neq('inconveniente_domicilio','').order('created_at',{ascending:false}).limit(50)
+        const [resultadoPedidos, resultadoMetricas, resultadoIncidencias, resultadoNombres] = await Promise.all([
+          vistaPedidos==='historial'?consultarHistorialTurnos(rango,busqueda):queryPedidos, vistaPedidos==='turno'?obtenerMetricasPedidosPeriodo(rango):Promise.resolve(null), supabaseClient.from('pedidos').select('id,cliente_nombre,total,inconveniente_domicilio',{count:'exact'}).eq('restaurante_id',RESTAURANTE_ID).ilike('estado','pendiente').not('inconveniente_domicilio','is',null).neq('inconveniente_domicilio','').order('created_at',{ascending:false}).limit(50), vistaPedidos==='turno'?solicitarApiDomiciliarios('/api/domiciliarios?restaurante_id='+encodeURIComponent(RESTAURANTE_ID)).then(d=>Object.fromEntries((d.domiciliarios||[]).map(x=>[x.id,x.nombre]))).catch(()=>({})):Promise.resolve({})
         ]);
         if (revision !== revisionCargaPedidos) return true;
         if (resultadoPedidos.error) throw resultadoPedidos.error;
 
         renderIncidenciasActivas(resultadoIncidencias);
-        if(vistaPedidos==='historial')renderHistorialTurnos(resultadoPedidos);else{renderTablaPedidos(resultadoPedidos.data);actualizarPaginacion(resultadoPedidos.count || 0);}
+        if(vistaPedidos==='historial')renderHistorialTurnos(resultadoPedidos);else{renderTablaPedidos(resultadoPedidos.data,resultadoNombres);actualizarPaginacion(resultadoPedidos.count || 0);}
         if(vistaPedidos==='turno')calcularMetricas(resultadoMetricas, periodo, fecha);
         if (opciones.mostrarExito) {
           mostrarAviso(document.getElementById('pedidos-refresh-status'), 'Pedidos y resumen actualizados.', 'exito', 4000);
@@ -1240,10 +1243,11 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
       cargarPedidos();
     });
 
-    function renderTablaPedidos(pedidos) {
+    function renderTablaPedidos(pedidos,nombres={}) {
       const tbody = document.getElementById('pedidos-body');
       const tarjetas = document.getElementById('pedidos-cards');
       tbody.innerHTML = '';
+      const abiertosCompactos=new Set([...tarjetas.querySelectorAll('details[open][data-pedido-compacto]')].map(x=>x.dataset.pedidoCompacto));
       tarjetas.innerHTML = '';
       pedidosRenderizados.clear();
 
@@ -1319,7 +1323,7 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
         `);
       });
       tbody.innerHTML = filas.join('');
-      tarjetas.innerHTML = tarjetasHtml.join('');
+      tarjetas.innerHTML = pedidos.map(p=>tarjetaPedidoCompacta(p,nombres,abiertosCompactos)).join('');
     }
 
     async function obtenerMetricasPedidosPeriodo(rango) {
