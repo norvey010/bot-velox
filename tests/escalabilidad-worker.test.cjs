@@ -1,0 +1,4 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+test('worker prevents overlap and releases lock after errors',async()=>{const s=fs.readFileSync('index.js','utf8');const a=s.indexOf('let procesandoOfertasVencidas = false;');const part=s.slice(a,s.indexOf('\napp.get(',a));let calls=0,release;const admin={from(){calls++;return {select(){return this},eq(){return this},or(){return this},limit(){return new Promise(r=>release=r)}}}};const fn=new Function('supabaseAdmin','ofrecerPedidoADomiciliario','console',part+'\nreturn procesarOfertasVencidas;')(admin,async()=>{},{error(){}});const first=fn();await fn();assert.equal(calls,1);release({data:[]});await first;const third=fn();assert.equal(calls,2);release({error:{message:'simulated'}});await third;const fourth=fn();assert.equal(calls,3);release({data:[]});await fourth;});
