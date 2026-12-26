@@ -245,7 +245,7 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
   <main class="max-w-7xl mx-auto p-4 md:p-5 space-y-4 flex flex-col">
     <button id="velox-install-button" type="button" hidden class="self-end rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white whitespace-nowrap">Instalar Velox Bot</button>
 
-<section id="sec-inicio" class="hidden space-y-3"><h2 class="text-xl font-bold">Inicio</h2><p class="text-sm text-slate-400">Resumen de hoy</p><div class="rounded-xl border border-slate-700 bg-slate-800 p-4 space-y-3"><p class="text-sm">Total cobrado</p><strong class="text-3xl">—</strong><div class="grid grid-cols-2 gap-3 border-t border-slate-700 pt-3"><div><p class="text-xs">Pedidos recibidos</p><strong class="text-xl">—</strong></div><div><p class="text-xs">Pedidos entregados</p><strong class="text-xl">—</strong></div></div></div><h3 class="font-semibold">Operación en tiempo real</h3><div class="rounded-xl border border-slate-700 bg-slate-800 p-4 space-y-3"><div class="flex justify-between"><span>En preparación</span><strong>—</strong></div><div class="flex justify-between border-t border-slate-700 pt-3"><span>En reparto</span><strong>—</strong></div><div class="flex justify-between border-t border-slate-700 pt-3"><span>Repartidores disponibles</span><strong>—</strong></div></div><p class="text-xs text-slate-400">Vista preliminar · Indicadores pendientes de conexión.</p></section>
+<section id="sec-inicio" class="hidden space-y-3"><h2 class="text-xl font-bold">Inicio</h2><p class="text-sm text-slate-400">Resumen de hoy</p><div class="rounded-xl border border-slate-700 bg-slate-800 p-4 space-y-3"><p class="text-sm">Total cobrado</p><strong id="inicio-cobrado" class="text-3xl">—</strong><div class="grid grid-cols-2 gap-3 border-t border-slate-700 pt-3"><div><p class="text-xs">Pedidos recibidos</p><strong id="inicio-recibidos" class="text-xl">—</strong></div><div><p class="text-xs">Pedidos entregados</p><strong id="inicio-entregados" class="text-xl">—</strong></div></div></div><h3 class="font-semibold">Operación en tiempo real</h3><div class="rounded-xl border border-slate-700 bg-slate-800 p-4 space-y-3"><div class="flex justify-between"><span>Pendientes sin asignar</span><strong id="inicio-preparacion">—</strong></div><div class="flex justify-between border-t border-slate-700 pt-3"><span>Asignados a reparto</span><strong id="inicio-reparto">—</strong></div><div class="flex justify-between border-t border-slate-700 pt-3"><span>Repartidores disponibles</span><strong id="inicio-disponibles">—</strong></div></div><p id="inicio-estado" role="status" class="text-xs text-slate-400">Cargando indicadores…</p></section>
     <!-- SECCIÓN 1: PEDIDOS -->
     <section id="sec-pedidos" class="hidden space-y-4">
       <div id="velox-vistas-anteriores" class="grid grid-cols-2 gap-2" aria-label="Vista de pedidos">
@@ -980,6 +980,29 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
       actualizarMenuVelox('menu');
     }
     inicializarMenuVelox();
+    let inicioCargando=false;
+    async function cargarInicio(){
+      if(inicioCargando||!RESTAURANTE_ID||document.getElementById('sec-inicio').classList.contains('hidden'))return;
+      inicioCargando=true;
+      const estado=document.getElementById('inicio-estado'), poner=(k,v)=>document.getElementById('inicio-'+k).textContent=v;
+      const rango=obtenerRangoPeriodoPedidos('hoy'), rid=RESTAURANTE_ID;
+      const contar=()=>supabaseClient.from('pedidos').select('id',{count:'exact',head:true}).eq('restaurante_id',rid);
+      try{
+        const [m,e,p,d]=await Promise.allSettled([obtenerMetricasPedidosPeriodo(rango),contar().gte('created_at',rango.desde).lt('created_at',rango.hasta).ilike('estado','entregado'),contar().ilike('estado','pendiente').is('domiciliario_id',null),solicitarApiDomiciliarios('/api/domiciliarios?restaurante_id='+encodeURIComponent(rid))]);
+        if(rid!==RESTAURANTE_ID)return;
+        const ok=x=>x.status==='fulfilled'&&!x.value?.error;
+        poner('cobrado',ok(m)?'$'+m.value.total.toLocaleString('es-CO'):'—');
+        poner('recibidos',ok(m)?m.value.cantidad:'—');
+        poner('entregados',ok(e)?e.value.count??0:'—');
+        poner('preparacion',ok(p)?p.value.count??0:'—');
+        const valido=ok(d)&&Array.isArray(d.value.domiciliarios)&&Array.isArray(d.value.pedidos_asignados);
+        const asignados=valido?d.value.pedidos_asignados:[], ocupados=new Set(asignados.map(x=>x.domiciliario_id));
+        poner('reparto',valido?new Set(asignados.map(x=>x.id)).size:'—');
+        poner('disponibles',valido?d.value.domiciliarios.filter(x=>x.estado==='activo'&&x.disponible_para_pedidos&&!ocupados.has(x.id)).length:'—');
+        estado.textContent=ok(m)&&ok(e)&&ok(p)&&valido?'Actualizado '+new Date().toLocaleTimeString('es-CO',{timeZone:'America/Bogota',hour:'2-digit',minute:'2-digit'}):'Algunos indicadores no disponibles. Reintentando…';
+      }finally{inicioCargando=false;}
+    }
+    setInterval(cargarInicio,15000);
     function cambiarSeccion(seccion) {
       const historial=seccion==='historial';if(historial)seccion='pedidos';
       window.veloxCerrarNuevoPedido?.();
@@ -999,7 +1022,7 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
       } else {
         document.getElementById(`sec-${seccion}`).classList.remove('hidden');
       }
-      if(seccion==='inicio')return;
+      if(seccion==='inicio'){cargarInicio();return;}
       document.getElementById(`tab-${seccion === 'domiciliarios' ? 'pedidos' : seccion}`).className = "px-3 py-2 rounded-lg text-sm font-bold bg-red-600 text-white whitespace-nowrap velox-con-icono";
 
       if (seccion === 'domiciliarios') cargarDomiciliarios();
