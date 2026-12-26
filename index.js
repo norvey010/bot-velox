@@ -331,8 +331,11 @@ async function ofrecerColaRestaurante(restauranteId) {
     for (const pedido of data || []) await ofrecerPedidoADomiciliario(pedido.id);
 }
 
+let procesandoOfertasVencidas = false;
 async function procesarOfertasVencidas() {
-    if (!supabaseAdmin) return;
+    if (!supabaseAdmin || procesandoOfertasVencidas) return;
+    procesandoOfertasVencidas = true;
+    try {
     const { data: vencidas, error } = await supabaseAdmin.from('pedido_domiciliario_ofertas')
         .select('id,pedido_id,rechazo_hasta').eq('estado', 'pendiente').or(`vence_en.lte.${new Date().toISOString()},rechazo_hasta.lte.${new Date().toISOString()}`).limit(50);
     if (error) { console.error('No se pudieron consultar ofertas vencidas:', error.message); return; }
@@ -341,6 +344,8 @@ async function procesarOfertasVencidas() {
             .update({ estado: oferta.rechazo_hasta ? 'rechazada' : 'vencida', respondida_en: new Date().toISOString() }).eq('id', oferta.id).eq('estado', 'pendiente').or(`vence_en.lte.${new Date().toISOString()},rechazo_hasta.lte.${new Date().toISOString()}`).select('pedido_id').maybeSingle();
         if (!errorActualizar && data) await ofrecerPedidoADomiciliario(data.pedido_id);
     }
+    } catch (error) { console.error('Procesamiento de ofertas vencidas:', error.message); }
+    finally { procesandoOfertasVencidas = false; }
 }
 
 app.get('/api/domiciliarios/configuracion-push', (req, res) => res.json({ publicKey: vapidPublicKey || null }));
