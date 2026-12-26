@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#F6EFE5">
+  <meta name="theme-color" content="#302017">
   <title>Finanzas privadas | Velox</title>
-  <link rel="stylesheet" href="/velox-theme.css">
+  <link rel="stylesheet" href="/velox-theme.css?v=identidad-integral-20261226">
   <script src="https://cdn.tailwindcss.com"></script>
   <script type="module" src="admin-costos.js?v=20261122-sin-paneles-duplicados"></script>
 </head>
 <body class="min-h-screen">
-  <aside id="update-notice" class="hidden fixed inset-x-3 bottom-3 z-50 mx-auto max-w-2xl rounded-xl border border-[#D7C2AD] bg-[#FFFBF5] p-4 shadow-xl" role="status" aria-live="polite">
+  <aside id="update-notice" class="hidden fixed inset-x-3 bottom-3 z-50 mx-auto max-w-2xl rounded-xl border border-[#d8c9b9] bg-[#faf5ee] p-4 shadow-xl" role="status" aria-live="polite">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <p id="update-notice-text" class="text-sm font-medium text-[#2B211B]">Hay una versión nueva del panel.</p>
       <button id="update-reload" type="button" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white">Actualizar panel</button>
@@ -22,71 +22,71 @@
       <div><p class="text-xs uppercase tracking-widest text-red-700">Velox · privado</p><h1 class="text-xl font-bold">Centro financiero Velox</h1><p class="mt-0.5 text-xs text-[#69544A]">Ingresos, costos y resultado neto · COP como base</p></div>
     </header>
 
-    <section id="login-card" class="mx-auto max-w-md rounded-2xl border border-[#D7C2AD] bg-[#FFFBF5] p-5 shadow-lg">
+    <section id="login-card" class="mx-auto max-w-md rounded-2xl border border-[#d8c9b9] bg-[#faf5ee] p-5 shadow-lg">
       <h2 class="mb-1 text-lg font-semibold">Acceso de administrador</h2>
       <p class="mb-4 text-sm text-[#69544A]">Ingresa con el correo autorizado para el panel privado.</p>
       <form id="login-form" class="space-y-3">
-        <label class="block text-sm">Correo electrónico<input id="email" type="email" autocomplete="username" required class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-[#FFF8EF] p-3 text-[#2B211B]"></label>
-        <label class="block text-sm">Contraseña<div class="mt-1 flex"><input id="password" type="password" autocomplete="current-password" required class="w-full rounded-l-lg rounded-r-none border border-[#D7C2AD] bg-[#FFF8EF] p-3 text-[#2B211B]"><button type="button" data-toggle-password="password" aria-label="Mostrar contraseña" aria-pressed="false" class="grid min-w-12 place-items-center rounded-r-lg border border-l-0 border-[#D7C2AD] bg-[#F0E3D5] text-[#69544A]"><svg data-icon-show class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.5-6 9.75-6 9.75 6 9.75 6-3.5 6-9.75 6-9.75-6-9.75-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><svg data-icon-hide class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A11 11 0 0 1 12 4.9c6.3 0 9.8 7.1 9.8 7.1a17 17 0 0 1-3.1 3.8M6.2 6.2C3.7 7.7 2.3 12 2.3 12s3.5 7.1 9.7 7.1c1 0 2-.2 2.8-.5"/></svg></button></div></label>
+        <label class="block text-sm">Correo electrónico<input id="email" type="email" autocomplete="username" required class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-[#FFF8EF] p-3 text-[#2B211B]"></label>
+        <label class="block text-sm">Contraseña<div class="mt-1 flex"><input id="password" type="password" autocomplete="current-password" required class="w-full rounded-l-lg rounded-r-none border border-[#d8c9b9] bg-[#FFF8EF] p-3 text-[#2B211B]"><button type="button" data-toggle-password="password" aria-label="Mostrar contraseña" aria-pressed="false" class="grid min-w-12 place-items-center rounded-r-lg border border-l-0 border-[#d8c9b9] bg-[#e8ddd0] text-[#69544A]"><svg data-icon-show class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.5-6 9.75-6 9.75 6 9.75 6-3.5 6-9.75 6-9.75-6-9.75-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><svg data-icon-hide class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A11 11 0 0 1 12 4.9c6.3 0 9.8 7.1 9.8 7.1a17 17 0 0 1-3.1 3.8M6.2 6.2C3.7 7.7 2.3 12 2.3 12s3.5 7.1 9.7 7.1c1 0 2-.2 2.8-.5"/></svg></button></div></label>
         <button id="login-btn" class="w-full rounded-lg bg-red-600 p-3 font-semibold text-white">Entrar</button>
       </form>
       <button id="show-recovery" type="button" class="mt-3 text-sm font-semibold text-red-700 underline underline-offset-2">Olvidé mi contraseña</button>
       <p id="login-message" class="mt-3 text-sm" role="status" aria-live="polite"></p>
     </section>
 
-    <section id="recovery-card" class="hidden mx-auto max-w-md rounded-2xl border border-[#D7C2AD] bg-[#FFFBF5] p-5 shadow-lg">
+    <section id="recovery-card" class="hidden mx-auto max-w-md rounded-2xl border border-[#d8c9b9] bg-[#faf5ee] p-5 shadow-lg">
       <h2 class="mb-1 text-lg font-semibold">Recuperar contraseña</h2>
       <p class="mb-4 text-sm text-[#69544A]">Te enviaremos un enlace al correo autorizado para este panel.</p>
       <form id="recovery-form" class="space-y-3">
-        <label class="block text-sm">Correo electrónico<input id="recovery-email" type="email" autocomplete="email" required class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-[#FFF8EF] p-3 text-[#2B211B]"></label>
+        <label class="block text-sm">Correo electrónico<input id="recovery-email" type="email" autocomplete="email" required class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-[#FFF8EF] p-3 text-[#2B211B]"></label>
         <button id="recovery-btn" class="w-full rounded-lg bg-red-600 p-3 font-semibold text-white">Enviar enlace</button>
       </form>
       <button id="back-to-login" type="button" class="mt-3 text-sm font-semibold text-red-700 underline underline-offset-2">Volver al acceso</button>
       <p id="recovery-message" class="mt-3 text-sm" role="status" aria-live="polite"></p>
     </section>
 
-    <section id="password-card" class="hidden mx-auto max-w-md rounded-2xl border border-[#D7C2AD] bg-[#FFFBF5] p-5 shadow-lg">
+    <section id="password-card" class="hidden mx-auto max-w-md rounded-2xl border border-[#d8c9b9] bg-[#faf5ee] p-5 shadow-lg">
       <h2 class="mb-1 text-lg font-semibold">Crear contraseña nueva</h2>
       <p class="mb-4 text-sm text-[#69544A]">El enlace confirma el acceso a tu correo. Elige una contraseña nueva para el panel.</p>
       <form id="password-form" class="space-y-3">
-        <label class="block text-sm">Nueva contraseña<div class="mt-1 flex"><input id="new-password" type="password" autocomplete="new-password" minlength="8" required class="w-full rounded-l-lg rounded-r-none border border-[#D7C2AD] bg-[#FFF8EF] p-3 text-[#2B211B]"><button type="button" data-toggle-password="new-password" aria-label="Mostrar contraseña" aria-pressed="false" class="grid min-w-12 place-items-center rounded-r-lg border border-l-0 border-[#D7C2AD] bg-[#F0E3D5] text-[#69544A]"><svg data-icon-show class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.5-6 9.75-6 9.75 6 9.75 6-3.5 6-9.75 6-9.75-6-9.75-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><svg data-icon-hide class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A11 11 0 0 1 12 4.9c6.3 0 9.8 7.1 9.8 7.1a17 17 0 0 1-3.1 3.8M6.2 6.2C3.7 7.7 2.3 12 2.3 12s3.5 7.1 9.7 7.1c1 0 2-.2 2.8-.5"/></svg></button></div></label>
-        <label class="block text-sm">Repetir contraseña<div class="mt-1 flex"><input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required class="w-full rounded-l-lg rounded-r-none border border-[#D7C2AD] bg-[#FFF8EF] p-3 text-[#2B211B]"><button type="button" data-toggle-password="confirm-password" aria-label="Mostrar contraseña" aria-pressed="false" class="grid min-w-12 place-items-center rounded-r-lg border border-l-0 border-[#D7C2AD] bg-[#F0E3D5] text-[#69544A]"><svg data-icon-show class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.5-6 9.75-6 9.75 6 9.75 6-3.5 6-9.75 6-9.75-6-9.75-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><svg data-icon-hide class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A11 11 0 0 1 12 4.9c6.3 0 9.8 7.1 9.8 7.1a17 17 0 0 1-3.1 3.8M6.2 6.2C3.7 7.7 2.3 12 2.3 12s3.5 7.1 9.7 7.1c1 0 2-.2 2.8-.5"/></svg></button></div></label>
+        <label class="block text-sm">Nueva contraseña<div class="mt-1 flex"><input id="new-password" type="password" autocomplete="new-password" minlength="8" required class="w-full rounded-l-lg rounded-r-none border border-[#d8c9b9] bg-[#FFF8EF] p-3 text-[#2B211B]"><button type="button" data-toggle-password="new-password" aria-label="Mostrar contraseña" aria-pressed="false" class="grid min-w-12 place-items-center rounded-r-lg border border-l-0 border-[#d8c9b9] bg-[#e8ddd0] text-[#69544A]"><svg data-icon-show class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.5-6 9.75-6 9.75 6 9.75 6-3.5 6-9.75 6-9.75-6-9.75-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><svg data-icon-hide class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A11 11 0 0 1 12 4.9c6.3 0 9.8 7.1 9.8 7.1a17 17 0 0 1-3.1 3.8M6.2 6.2C3.7 7.7 2.3 12 2.3 12s3.5 7.1 9.7 7.1c1 0 2-.2 2.8-.5"/></svg></button></div></label>
+        <label class="block text-sm">Repetir contraseña<div class="mt-1 flex"><input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required class="w-full rounded-l-lg rounded-r-none border border-[#d8c9b9] bg-[#FFF8EF] p-3 text-[#2B211B]"><button type="button" data-toggle-password="confirm-password" aria-label="Mostrar contraseña" aria-pressed="false" class="grid min-w-12 place-items-center rounded-r-lg border border-l-0 border-[#d8c9b9] bg-[#e8ddd0] text-[#69544A]"><svg data-icon-show class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.5-6 9.75-6 9.75 6 9.75 6-3.5 6-9.75 6-9.75-6-9.75-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><svg data-icon-hide class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A11 11 0 0 1 12 4.9c6.3 0 9.8 7.1 9.8 7.1a17 17 0 0 1-3.1 3.8M6.2 6.2C3.7 7.7 2.3 12 2.3 12s3.5 7.1 9.7 7.1c1 0 2-.2 2.8-.5"/></svg></button></div></label>
         <button id="password-btn" class="w-full rounded-lg bg-red-600 p-3 font-semibold text-white">Guardar contraseña</button>
       </form>
       <p id="password-message" class="mt-3 text-sm" role="status" aria-live="polite"></p>
     </section>
 
     <section id="dashboard" class="hidden space-y-4">
-      <nav class="grid grid-cols-2 gap-2 rounded-xl border border-[#D7C2AD] bg-[#FFFBF5] p-2 sm:grid-cols-3" aria-label="Secciones financieras">
+      <nav class="grid grid-cols-2 gap-2 rounded-xl border border-[#d8c9b9] bg-[#faf5ee] p-2 sm:grid-cols-3" aria-label="Secciones financieras">
         <button id="tab-historial" type="button" class="rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white" aria-selected="true">Resumen ejecutivo</button>
         <button id="tab-analisis" type="button" class="rounded-lg px-3 py-2 text-sm font-semibold text-[#69544A]" aria-selected="false">Análisis financiero</button>
         <button id="tab-facturas" type="button" class="rounded-lg px-3 py-2 text-sm font-semibold text-[#69544A]" aria-selected="false">Libro contable</button>
       </nav>
-      <div class="flex justify-end"><button id="logout" class="rounded-lg border border-[#D7C2AD] bg-[#FFFBF5] px-3 py-2 text-sm">Salir</button></div>
-      <div class="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-[#D7C2AD] bg-[#FFFBF5] p-3">
+      <div class="flex justify-end"><button id="logout" class="rounded-lg border border-[#d8c9b9] bg-[#faf5ee] px-3 py-2 text-sm">Salir</button></div>
+      <div class="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-[#d8c9b9] bg-[#faf5ee] p-3">
         <div class="min-w-0">
           <label for="rango-selector" class="mb-2 block text-sm font-semibold">Período de análisis · afecta Resumen y Análisis</label>
-          <select id="rango-selector" class="min-w-56 rounded-lg border border-[#D7C2AD] bg-white px-3 py-2 text-sm text-[#241A15]" aria-label="Período del análisis">
+          <select id="rango-selector" class="min-w-56 rounded-lg border border-[#d8c9b9] bg-white px-3 py-2 text-sm text-[#241A15]" aria-label="Período del análisis">
             <option value="1D">Hoy</option><option value="1S">Últimos 7 días</option><option value="1M">Último mes</option>
             <option value="6M">Últimos 6 meses</option><option value="YTD">Este año · YTD</option>
             <option value="1A">Últimos 12 meses</option><option value="5A">Últimos 5 años</option><option value="MAX" selected>Todo el historial · MAX</option><option value="CUSTOM">Personalizado · elegir fechas</option>
           </select>
           <p id="rango-actual" class="mt-2 text-xs text-[#69544A]" aria-live="polite">Todo el historial</p>
           <div id="rango-personalizado" class="hidden mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-            <label class="text-xs font-medium text-[#69544A]">Desde<input id="rango-desde" type="date" class="mt-1 block w-full rounded-lg border border-[#D7C2AD] bg-white px-3 py-2 text-sm text-[#241A15]"></label>
-            <label class="text-xs font-medium text-[#69544A]">Hasta<input id="rango-hasta" type="date" class="mt-1 block w-full rounded-lg border border-[#D7C2AD] bg-white px-3 py-2 text-sm text-[#241A15]"></label>
+            <label class="text-xs font-medium text-[#69544A]">Desde<input id="rango-desde" type="date" class="mt-1 block w-full rounded-lg border border-[#d8c9b9] bg-white px-3 py-2 text-sm text-[#241A15]"></label>
+            <label class="text-xs font-medium text-[#69544A]">Hasta<input id="rango-hasta" type="date" class="mt-1 block w-full rounded-lg border border-[#d8c9b9] bg-white px-3 py-2 text-sm text-[#241A15]"></label>
             <button id="aplicar-rango-personalizado" type="button" class="self-end rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white">Aplicar</button>
           </div>
         </div>
         <div class="flex gap-2">
-          <button id="refresh" class="rounded-lg border border-[#D7C2AD] bg-[#FFFBF5] px-3 py-2 text-sm">Actualizar</button>
+          <button id="refresh" class="rounded-lg border border-[#d8c9b9] bg-[#faf5ee] px-3 py-2 text-sm">Actualizar</button>
           
         </div>
       </div>
 
       <section id="vista-historial" class="space-y-4">
 
-        <section class="rounded-xl border border-[#D7C2AD] bg-[#FFFBF5] p-4">
+        <section class="rounded-xl border border-[#d8c9b9] bg-[#faf5ee] p-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div><h2 class="font-semibold">Resumen financiero de Velox</h2><p class="mt-1 text-xs text-[#69544A]">Total de ingresos y costos de toda la plataforma durante el período seleccionado.</p></div>
           </div>
@@ -97,23 +97,23 @@
             
           </div>
         </section>
-        <section class="space-y-3 rounded-xl border border-[#D7C2AD] bg-[#FFFBF5] p-4">
+        <section class="space-y-3 rounded-xl border border-[#d8c9b9] bg-[#faf5ee] p-4">
           <div>
             <h2 class="font-semibold">Correo para facturas</h2>
             <p class="mt-1 text-sm text-[#69544A]">Indica el correo que recibirá la autorización de Google. Velox lo usará solo para localizar y guardar facturas en el repositorio.</p>
           </div>
           <form id="gmail-connect-form" class="flex flex-col gap-2 sm:flex-row">
             <label class="sr-only" for="gmail-account-email">Correo para vincular las facturas</label>
-            <input id="gmail-account-email" type="email" autocomplete="email" required placeholder="nombre@ejemplo.com" class="min-w-0 flex-1 rounded-lg border border-[#D7C2AD] bg-white px-3 py-2.5 text-sm text-[#241A15]">
+            <input id="gmail-account-email" type="email" autocomplete="email" required placeholder="nombre@ejemplo.com" class="min-w-0 flex-1 rounded-lg border border-[#d8c9b9] bg-white px-3 py-2.5 text-sm text-[#241A15]">
             <button id="connect-gmail" type="submit" class="rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white">Vincular con Google</button>
           </form>
-          <div class="flex justify-end"><button id="sync-invoices" type="button" class="rounded-lg border border-[#D7C2AD] px-3 py-2 text-sm">Sincronizar correo</button></div>
-          <p id="gmail-status" class="rounded-lg border border-[#D7C2AD] bg-[#FFF8EF] p-3 text-sm text-[#69544A]" role="status" aria-live="polite">Revisando conexión de facturas…</p>
+          <div class="flex justify-end"><button id="sync-invoices" type="button" class="rounded-lg border border-[#d8c9b9] px-3 py-2 text-sm">Sincronizar correo</button></div>
+          <p id="gmail-status" class="rounded-lg border border-[#d8c9b9] bg-[#FFF8EF] p-3 text-sm text-[#69544A]" role="status" aria-live="polite">Revisando conexión de facturas…</p>
         </section>
       </section>
       <section id="vista-analisis" class="hidden space-y-4">
-      <header class="rounded-xl border border-[#D7C2AD] bg-[#FFFBF5] px-4 py-3"><h2 class="font-semibold">Análisis financiero</h2></header>
-      <nav class="overflow-hidden rounded-xl border border-[#D7C2AD] bg-[#FFFBF5] divide-y divide-[#E6D8C9]" aria-label="Paneles de análisis">
+      <header class="rounded-xl border border-[#d8c9b9] bg-[#faf5ee] px-4 py-3"><h2 class="font-semibold">Análisis financiero</h2></header>
+      <nav class="overflow-hidden rounded-xl border border-[#d8c9b9] bg-[#faf5ee] divide-y divide-[#E6D8C9]" aria-label="Paneles de análisis">
           <button type="button" data-open-finance-view="restaurantes" class="flex w-full items-center justify-between gap-3 px-4 py-4 text-left text-sm font-semibold text-[#2B211B] hover:bg-[#F7EEE4]"><span>Análisis operativo por restaurante</span><span class="text-lg text-[#8A3D2C]" aria-hidden="true">›</span></button>
           <button type="button" data-open-finance-view="acumulado" class="flex w-full items-center justify-between gap-3 px-4 py-4 text-left text-sm font-semibold text-[#2B211B] hover:bg-[#F7EEE4]"><span>Costos por servicio</span><span class="text-lg text-[#8A3D2C]" aria-hidden="true">›</span></button>
           <button type="button" data-open-finance-view="comprobantes" class="flex w-full items-center justify-between gap-3 px-4 py-4 text-left text-sm font-semibold text-[#2B211B] hover:bg-[#F7EEE4]"><span>Facturas y comprobantes</span><span class="text-lg text-[#8A3D2C]" aria-hidden="true">›</span></button>
@@ -133,22 +133,22 @@
       
 <section id="vista-restaurantes" class="hidden space-y-4">
         <button type="button" data-back-analysis class="text-sm font-semibold text-red-700 underline underline-offset-4">← Volver a Análisis</button>
-        <section class="overflow-hidden rounded-xl border border-[#D7C2AD] bg-[#FFFBF5]">
-          <div class="border-b border-[#D7C2AD] p-4"><h2 class="font-semibold">Utilidad neta por restaurante</h2><p class="mt-1 text-xs text-[#69544A]">Ingresos − gastos directos − gastos compartidos asignados − costo de IA.</p></div>
-          <div class="overflow-x-auto"><table class="w-full min-w-[900px] text-left text-sm"><thead class="bg-[#F0E3D5] text-[#69544A]"><tr><th class="p-3">Restaurante</th><th class="p-3">Ingresos COP</th><th class="p-3">Gastos directos COP</th><th class="p-3">Gastos compartidos asignados COP</th><th class="p-3">IA atribuida COP</th><th class="p-3">Utilidad neta COP</th></tr></thead><tbody id="restaurantes-finanzas-body"></tbody></table></div>
+        <section class="overflow-hidden rounded-xl border border-[#d8c9b9] bg-[#faf5ee]">
+          <div class="border-b border-[#d8c9b9] p-4"><h2 class="font-semibold">Utilidad neta por restaurante</h2><p class="mt-1 text-xs text-[#69544A]">Ingresos − gastos directos − gastos compartidos asignados − costo de IA.</p></div>
+          <div class="overflow-x-auto"><table class="w-full min-w-[900px] text-left text-sm"><thead class="bg-[#e8ddd0] text-[#69544A]"><tr><th class="p-3">Restaurante</th><th class="p-3">Ingresos COP</th><th class="p-3">Gastos directos COP</th><th class="p-3">Gastos compartidos asignados COP</th><th class="p-3">IA atribuida COP</th><th class="p-3">Utilidad neta COP</th></tr></thead><tbody id="restaurantes-finanzas-body"></tbody></table></div>
         </section>
       </section>
       <section id="vista-acumulado" class="hidden space-y-4">
         <button type="button" data-back-analysis class="text-sm font-semibold text-red-700 underline underline-offset-4">← Volver a Análisis</button>
-        <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-semibold">Costos por servicio · período seleccionado</h2></div><button id="actualizar-acumulado" type="button" class="rounded-lg border border-[#D7C2AD] bg-[#FFFBF5] px-3 py-2 text-sm">Actualizar</button></div>
-        <section class="overflow-hidden rounded-xl border border-[#D7C2AD] bg-[#FFFBF5]">
-          <div class="border-b border-[#D7C2AD] p-4"><h3 class="font-semibold">Costos por servicio en el período</h3><p id="acumulado-fecha" class="text-xs text-[#69544A]"></p></div>
-          <div class="overflow-x-auto"><table class="w-full min-w-[360px] text-left text-sm"><thead class="bg-[#F0E3D5] text-[#69544A]"><tr><th class="p-3">Servicio</th><th class="p-3">Total (COP)</th></tr></thead><tbody id="servicios-acumulado-body"></tbody></table></div>
+        <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-semibold">Costos por servicio · período seleccionado</h2></div><button id="actualizar-acumulado" type="button" class="rounded-lg border border-[#d8c9b9] bg-[#faf5ee] px-3 py-2 text-sm">Actualizar</button></div>
+        <section class="overflow-hidden rounded-xl border border-[#d8c9b9] bg-[#faf5ee]">
+          <div class="border-b border-[#d8c9b9] p-4"><h3 class="font-semibold">Costos por servicio en el período</h3><p id="acumulado-fecha" class="text-xs text-[#69544A]"></p></div>
+          <div class="overflow-x-auto"><table class="w-full min-w-[360px] text-left text-sm"><thead class="bg-[#e8ddd0] text-[#69544A]"><tr><th class="p-3">Servicio</th><th class="p-3">Total (COP)</th></tr></thead><tbody id="servicios-acumulado-body"></tbody></table></div>
         </section>
       </section>
       <section id="vista-facturas" class="hidden space-y-4">
-      <header class="rounded-xl border border-[#D7C2AD] bg-[#FFFBF5] px-4 py-3"><h2 class="font-semibold">Libro contable</h2><p class="mt-1 text-xs text-[#69544A]">Selecciona una tarea para abrir solo ese panel.</p></header>
-      <nav class="overflow-hidden rounded-xl border border-[#D7C2AD] bg-[#FFFBF5] divide-y divide-[#E6D8C9]" aria-label="Tareas del libro contable">
+      <header class="rounded-xl border border-[#d8c9b9] bg-[#faf5ee] px-4 py-3"><h2 class="font-semibold">Libro contable</h2><p class="mt-1 text-xs text-[#69544A]">Selecciona una tarea para abrir solo ese panel.</p></header>
+      <nav class="overflow-hidden rounded-xl border border-[#d8c9b9] bg-[#faf5ee] divide-y divide-[#E6D8C9]" aria-label="Tareas del libro contable">
         <button type="button" data-open-finance-view="movimiento" class="flex w-full items-center justify-between gap-3 px-4 py-4 text-left text-sm font-semibold text-[#2B211B] hover:bg-[#F7EEE4]"><span>Registrar ingreso o gasto</span><span class="text-lg text-[#8A3D2C]" aria-hidden="true">›</span></button>
         
         <button type="button" data-open-finance-view="tasas" class="flex w-full items-center justify-between gap-3 px-4 py-4 text-left text-sm font-semibold text-[#2B211B] hover:bg-[#F7EEE4]"><span>Tasas de cambio</span><span class="text-lg text-[#8A3D2C]" aria-hidden="true">›</span></button>
@@ -159,22 +159,22 @@
     </section>
       <section id="vista-movimiento" class="hidden space-y-4">
         <button type="button" data-back-ledger class="text-sm font-semibold text-red-700 underline underline-offset-4">← Volver al Libro contable</button>
-        <header class="rounded-xl border border-[#D7C2AD] bg-[#FFFBF5] px-4 py-3"><h2 class="font-semibold">Registrar ingreso o gasto</h2></header>
-        <div class="border-t border-[#D7C2AD] p-4"><section class="rounded-xl border border-[#D7C2AD] bg-[#FFFBF5] p-4">
+        <header class="rounded-xl border border-[#d8c9b9] bg-[#faf5ee] px-4 py-3"><h2 class="font-semibold">Registrar ingreso o gasto</h2></header>
+        <div class="border-t border-[#d8c9b9] p-4"><section class="rounded-xl border border-[#d8c9b9] bg-[#faf5ee] p-4">
             
             
             <form id="movimiento-form" class="grid gap-3 sm:grid-cols-2">
-              <label class="text-sm">Tipo<select id="mov-tipo" required class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-[#FFF8EF] p-2.5"><option value="ingreso">Ingreso recibido</option><option value="gasto">Gasto</option></select></label>
-              <label class="text-sm">Categoría<select id="mov-categoria" required class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-[#FFF8EF] p-2.5"></select></label>
+              <label class="text-sm">Tipo<select id="mov-tipo" required class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-[#FFF8EF] p-2.5"><option value="ingreso">Ingreso recibido</option><option value="gasto">Gasto</option></select></label>
+              <label class="text-sm">Categoría<select id="mov-categoria" required class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-[#FFF8EF] p-2.5"></select></label>
               <label id="mov-service-custom-wrap" class="hidden text-sm sm:col-span-2">Nombre del servicio / concepto
-                <input id="mov-service-custom" list="finance-service-suggestions" maxlength="80" class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-[#FFF8EF] p-2.5" placeholder="Ej.: Codex, dominio web, venta ocasional">
+                <input id="mov-service-custom" list="finance-service-suggestions" maxlength="80" class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-[#FFF8EF] p-2.5" placeholder="Ej.: Codex, dominio web, venta ocasional">
               </label>
-              <label id="mov-restaurante-wrap" class="text-sm sm:col-span-2"><span id="mov-restaurante-label">Atribuir gasto a restaurante</span><select id="mov-restaurante" class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-[#FFF8EF] p-2.5"><option value="">Gasto compartido de Velox</option></select><span id="mov-restaurante-help" class="hidden"></span></label>
-              <label class="text-sm">Valor<input id="mov-monto" type="number" min="0.01" step="0.01" required class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-[#FFF8EF] p-2.5" placeholder="Ej: 30000"></label>
-              <label class="text-sm">Moneda<select id="mov-moneda" class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-[#FFF8EF] p-2.5"><option value="COP">COP · pesos</option><option value="USD">USD · dólares</option></select></label>
-              <label class="text-sm">Fecha · define el período<input id="mov-fecha" type="date" required class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-[#FFF8EF] p-2.5"></label>
-              <label class="text-sm">Referencia (opcional)<input id="mov-ref" maxlength="120" class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-[#FFF8EF] p-2.5" placeholder="Factura o comprobante"></label>
-              <label class="text-sm sm:col-span-2">Descripción<input id="mov-descripcion" maxlength="240" required class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-[#FFF8EF] p-2.5" placeholder="Ej: Suscripción mensual / factura de internet Claro"></label>
+              <label id="mov-restaurante-wrap" class="text-sm sm:col-span-2"><span id="mov-restaurante-label">Atribuir gasto a restaurante</span><select id="mov-restaurante" class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-[#FFF8EF] p-2.5"><option value="">Gasto compartido de Velox</option></select><span id="mov-restaurante-help" class="hidden"></span></label>
+              <label class="text-sm">Valor<input id="mov-monto" type="number" min="0.01" step="0.01" required class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-[#FFF8EF] p-2.5" placeholder="Ej: 30000"></label>
+              <label class="text-sm">Moneda<select id="mov-moneda" class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-[#FFF8EF] p-2.5"><option value="COP">COP · pesos</option><option value="USD">USD · dólares</option></select></label>
+              <label class="text-sm">Fecha · define el período<input id="mov-fecha" type="date" required class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-[#FFF8EF] p-2.5"></label>
+              <label class="text-sm">Referencia (opcional)<input id="mov-ref" maxlength="120" class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-[#FFF8EF] p-2.5" placeholder="Factura o comprobante"></label>
+              <label class="text-sm sm:col-span-2">Descripción<input id="mov-descripcion" maxlength="240" required class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-[#FFF8EF] p-2.5" placeholder="Ej: Suscripción mensual / factura de internet Claro"></label>
               <button id="mov-guardar" class="rounded-lg bg-red-600 p-3 font-semibold text-white sm:col-span-2">Guardar movimiento</button>
             </form>
             <p id="mov-mensaje" class="mt-2 text-sm" role="status" aria-live="polite"></p>
@@ -184,14 +184,14 @@
       <datalist id="finance-service-suggestions"></datalist>
       <section id="vista-tasas" class="hidden space-y-4">
         <button type="button" data-back-ledger class="text-sm font-semibold text-red-700 underline underline-offset-4">← Volver al Libro contable</button>
-        <header class="rounded-xl border border-[#D7C2AD] bg-[#FFFBF5] px-4 py-3"><h2 class="font-semibold">Tasas de cambio</h2></header>
-        <div class="border-t border-[#D7C2AD] p-4"><section class="rounded-xl border border-[#D7C2AD] bg-[#FFFBF5] p-4">
+        <header class="rounded-xl border border-[#d8c9b9] bg-[#faf5ee] px-4 py-3"><h2 class="font-semibold">Tasas de cambio</h2></header>
+        <div class="border-t border-[#d8c9b9] p-4"><section class="rounded-xl border border-[#d8c9b9] bg-[#faf5ee] p-4">
             
             
             <form id="tasa-form" class="flex flex-wrap items-end gap-3">
-              <label class="text-sm">Mes<input id="tasa-periodo" type="month" required class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-[#FFF8EF] p-2.5"></label>
-              <label class="min-w-48 flex-1 text-sm">COP por 1 USD<input id="tasa-usd-cop" type="number" min="1" step="0.01" class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-[#FFF8EF] p-2.5" placeholder="Ej: tasa usada en tu extracto"></label>
-              <button id="tasa-guardar" class="rounded-lg border border-[#D7C2AD] bg-[#F0E3D5] px-4 py-2.5 font-semibold">Guardar tasa</button>
+              <label class="text-sm">Mes<input id="tasa-periodo" type="month" required class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-[#FFF8EF] p-2.5"></label>
+              <label class="min-w-48 flex-1 text-sm">COP por 1 USD<input id="tasa-usd-cop" type="number" min="1" step="0.01" class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-[#FFF8EF] p-2.5" placeholder="Ej: tasa usada en tu extracto"></label>
+              <button id="tasa-guardar" class="rounded-lg border border-[#d8c9b9] bg-[#e8ddd0] px-4 py-2.5 font-semibold">Guardar tasa</button>
             </form>
             <p id="tasa-mensaje" class="mt-2 text-sm" role="status" aria-live="polite"></p>
 
@@ -199,44 +199,44 @@
       </section>
       <section id="vista-carga-factura" class="hidden space-y-4">
         <button type="button" data-back-ledger class="text-sm font-semibold text-red-700 underline underline-offset-4">← Volver al Libro contable</button>
-        <header class="rounded-xl border border-[#D7C2AD] bg-[#FFFBF5] px-4 py-3"><h2 class="font-semibold">Subir facturas y costos</h2></header>
-        <div class="border-t border-[#D7C2AD] p-4"><section class="space-y-3 rounded-xl border border-[#D7C2AD] bg-[#FFFBF5] p-4">
+        <header class="rounded-xl border border-[#d8c9b9] bg-[#faf5ee] px-4 py-3"><h2 class="font-semibold">Subir facturas y costos</h2></header>
+        <div class="border-t border-[#d8c9b9] p-4"><section class="space-y-3 rounded-xl border border-[#d8c9b9] bg-[#faf5ee] p-4">
         <div>
           <h2 class="font-semibold">Subir factura y registrar costo</h2>
           
         </div>
         <form id="manual-invoice-form" class="grid gap-2 sm:grid-cols-2">
           <label class="block text-xs text-[#69544A]">Programa
-            <select name="provider" required class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-white p-2 text-sm text-[#241A15]">
+            <select name="provider" required class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-white p-2 text-sm text-[#241A15]">
               <option value="">Selecciona</option><option value="railway">Railway</option><option value="supabase">Supabase</option><option value="openai">OpenAI</option><option value="meta">Meta</option><option value="claro">Claro</option><option value="otro">Otro</option>
             </select>
           </label>
           <label id="invoice-provider-custom-wrap" class="hidden block text-xs text-[#69544A]">Nombre del servicio
-            <input name="provider_custom" id="invoice-provider-custom" list="finance-service-suggestions" maxlength="80" class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-white p-2 text-sm text-[#241A15]" placeholder="Ej.: Codex, Adobe, Google Workspace">
+            <input name="provider_custom" id="invoice-provider-custom" list="finance-service-suggestions" maxlength="80" class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-white p-2 text-sm text-[#241A15]" placeholder="Ej.: Codex, Adobe, Google Workspace">
           </label>
           <label class="block text-xs text-[#69544A]">Factura en PDF · máximo 12 MB
-            <input name="comprobante" type="file" accept="application/pdf,.pdf" required class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-white p-2 text-sm text-[#241A15]">
+            <input name="comprobante" type="file" accept="application/pdf,.pdf" required class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-white p-2 text-sm text-[#241A15]">
           </label>
           <label class="block text-xs text-[#69544A]">Fecha de factura · se detecta si el PDF la muestra
-            <input name="invoice_date" type="date" required class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-white p-2 text-sm text-[#241A15]">
+            <input name="invoice_date" type="date" required class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-white p-2 text-sm text-[#241A15]">
           </label>
           <label class="block text-xs text-[#69544A]">Total final cobrado · no solo el 4×1000
-            <input name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-white p-2 text-sm text-[#241A15]" placeholder="Ej.: 25000">
+            <input name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-white p-2 text-sm text-[#241A15]" placeholder="Ej.: 25000">
           </label>
           <label class="block text-xs text-[#69544A]">Moneda · se detecta si el PDF la indica
-            <select name="currency" required class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-white p-2 text-sm text-[#241A15]">
+            <select name="currency" required class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-white p-2 text-sm text-[#241A15]">
               <option value="">Detectar del PDF</option><option value="COP">COP · pesos colombianos</option><option value="USD">USD · dólares</option>
             </select>
           </label>
           <label class="block text-xs text-[#69544A]">Número de factura · opcional
-            <input name="invoice_number" maxlength="120" class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-white p-2 text-sm text-[#241A15]" placeholder="Puede detectarse en el PDF">
+            <input name="invoice_number" maxlength="120" class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-white p-2 text-sm text-[#241A15]" placeholder="Puede detectarse en el PDF">
           </label>
           <label class="block text-xs text-[#69544A]">Estado
-            <select name="status" required class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-white p-2 text-sm text-[#241A15]">
+            <select name="status" required class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-white p-2 text-sm text-[#241A15]">
               <option value="">Selecciona</option><option value="paid">Pagada</option><option value="open">Pendiente de pago</option>
             </select>
           </label>
-          <div class="flex flex-col gap-2 sm:col-span-2 sm:flex-row"><button id="read-invoice" type="button" class="rounded-lg border border-[#D7C2AD] px-3 py-2 text-sm font-semibold">Leer datos del PDF</button><button id="save-manual-invoice" type="submit" class="rounded-lg bg-red-700 px-3 py-2 text-sm font-semibold text-white">Guardar comprobante y gasto</button></div>
+          <div class="flex flex-col gap-2 sm:col-span-2 sm:flex-row"><button id="read-invoice" type="button" class="rounded-lg border border-[#d8c9b9] px-3 py-2 text-sm font-semibold">Leer datos del PDF</button><button id="save-manual-invoice" type="submit" class="rounded-lg bg-red-700 px-3 py-2 text-sm font-semibold text-white">Guardar comprobante y gasto</button></div>
         </form>
         <p id="manual-invoice-message" class="text-sm text-[#69544A]" role="status" aria-live="polite"></p>
       </section></div>
@@ -246,48 +246,48 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div><button type="button" data-back-analysis class="text-sm font-semibold text-red-700 underline underline-offset-4">← Volver a Análisis</button><h2 class="mt-2 text-lg font-semibold">Facturas y comprobantes</h2><p class="text-sm text-[#69544A]">Busca y filtra tus documentos.</p></div>
         </div>
-        <section class="space-y-3 rounded-xl border border-[#D7C2AD] bg-[#FFFBF5] p-4">
+        <section class="space-y-3 rounded-xl border border-[#d8c9b9] bg-[#faf5ee] p-4">
           <div class="space-y-3">
             <label class="block text-xs font-medium text-[#69544A]">Buscar por nombre, asunto o número de factura
-              <input id="invoice-search" type="search" autocomplete="off" placeholder="Ej.: Factura septiembre, 1234" class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-white px-3 py-2 text-sm text-[#241A15]">
+              <input id="invoice-search" type="search" autocomplete="off" placeholder="Ej.: Factura septiembre, 1234" class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-white px-3 py-2 text-sm text-[#241A15]">
             </label>
             <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
               <label class="text-xs font-medium text-[#69544A]">Servicio
-                <select id="invoice-provider-filter" class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-white p-2 text-sm text-[#241A15]"><option value="all">Todos</option><option value="railway">Railway</option><option value="supabase">Supabase</option><option value="openai">OpenAI</option><option value="meta">Meta</option><option value="claro">Claro</option><option value="otro">Otros</option></select>
+                <select id="invoice-provider-filter" class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-white p-2 text-sm text-[#241A15]"><option value="all">Todos</option><option value="railway">Railway</option><option value="supabase">Supabase</option><option value="openai">OpenAI</option><option value="meta">Meta</option><option value="claro">Claro</option><option value="otro">Otros</option></select>
               </label>
               <label class="text-xs font-medium text-[#69544A]">Estado
-                <select id="invoice-filter" class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-white p-2 text-sm text-[#241A15]"><option value="active">Activas</option><option value="void">Anuladas</option><option value="all">Todas</option></select>
+                <select id="invoice-filter" class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-white p-2 text-sm text-[#241A15]"><option value="active">Activas</option><option value="void">Anuladas</option><option value="all">Todas</option></select>
               </label>
               <label class="text-xs font-medium text-[#69544A]">Desde
-                <input id="invoice-from" type="date" class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-white p-2 text-sm text-[#241A15]">
+                <input id="invoice-from" type="date" class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-white p-2 text-sm text-[#241A15]">
               </label>
               <label class="text-xs font-medium text-[#69544A]">Hasta
-                <input id="invoice-to" type="date" class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-white p-2 text-sm text-[#241A15]">
+                <input id="invoice-to" type="date" class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-white p-2 text-sm text-[#241A15]">
               </label>
               <label class="text-xs font-medium text-[#69544A]">Por página
-                <select id="invoice-page-size" class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-white p-2 text-sm text-[#241A15]"><option value="25">25</option><option value="50">50</option></select>
+                <select id="invoice-page-size" class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-white p-2 text-sm text-[#241A15]"><option value="25">25</option><option value="50">50</option></select>
               </label>
             </div>
             <p id="invoice-summary" class="text-xs text-[#69544A]" role="status" aria-live="polite">Los documentos aparecerán aquí.</p>
           </div>
           <div id="invoice-list" class="space-y-2"></div>
           <div class="flex items-center justify-between gap-3 border-t border-[#E6D8C9] pt-3">
-            <button id="invoice-prev" type="button" class="rounded-lg border border-[#D7C2AD] px-3 py-2 text-sm disabled:opacity-40" disabled>Anterior</button>
+            <button id="invoice-prev" type="button" class="rounded-lg border border-[#d8c9b9] px-3 py-2 text-sm disabled:opacity-40" disabled>Anterior</button>
             <span id="invoice-page-summary" class="text-xs text-[#69544A]" aria-live="polite">Página 1</span>
-            <button id="invoice-next" type="button" class="rounded-lg border border-[#D7C2AD] px-3 py-2 text-sm disabled:opacity-40" disabled>Siguiente</button>
+            <button id="invoice-next" type="button" class="rounded-lg border border-[#d8c9b9] px-3 py-2 text-sm disabled:opacity-40" disabled>Siguiente</button>
           </div>
         </section>
       </section>
-      <dialog id="invoice-edit-dialog" class="w-[min(94vw,32rem)] rounded-2xl border border-[#D7C2AD] bg-[#FFFBF5] p-0 text-[#241A15] shadow-2xl backdrop:bg-black/50">
+      <dialog id="invoice-edit-dialog" class="w-[min(94vw,32rem)] rounded-2xl border border-[#d8c9b9] bg-[#faf5ee] p-0 text-[#241A15] shadow-2xl backdrop:bg-black/50">
         <form id="invoice-edit-form" class="space-y-3 p-5">
           <div><h2 class="text-lg font-semibold">Corregir factura</h2><p class="text-sm text-[#69544A]">El gasto enlazado se actualizará automáticamente. Para quitarlo de los totales, elige “Anulada”.</p></div>
-          <label class="block text-sm">Total cobrado<input name="amount" type="number" min="0.01" step="0.01" required class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-white p-2.5"></label>
-          <label class="block text-sm">Fecha de factura<input name="invoice_date" type="date" required class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-white p-2.5"></label>
-          <label class="block text-sm">Moneda<select name="currency" required class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-white p-2.5"><option value="COP">COP · pesos colombianos</option><option value="USD">USD · dólares</option></select></label>
-          <label class="block text-sm">Número de factura<input name="invoice_number" maxlength="120" class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-white p-2.5"></label>
-          <label class="block text-sm">Estado<select name="status" required class="mt-1 w-full rounded-lg border border-[#D7C2AD] bg-white p-2.5"><option value="paid">Pagada</option><option value="open">Pendiente de pago</option><option value="void">Anulada</option><option value="refunded">Reembolsada</option></select></label>
+          <label class="block text-sm">Total cobrado<input name="amount" type="number" min="0.01" step="0.01" required class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-white p-2.5"></label>
+          <label class="block text-sm">Fecha de factura<input name="invoice_date" type="date" required class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-white p-2.5"></label>
+          <label class="block text-sm">Moneda<select name="currency" required class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-white p-2.5"><option value="COP">COP · pesos colombianos</option><option value="USD">USD · dólares</option></select></label>
+          <label class="block text-sm">Número de factura<input name="invoice_number" maxlength="120" class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-white p-2.5"></label>
+          <label class="block text-sm">Estado<select name="status" required class="mt-1 w-full rounded-lg border border-[#d8c9b9] bg-white p-2.5"><option value="paid">Pagada</option><option value="open">Pendiente de pago</option><option value="void">Anulada</option><option value="refunded">Reembolsada</option></select></label>
           <p id="invoice-edit-message" class="text-sm text-red-700" role="status" aria-live="polite"></p>
-          <div class="flex justify-end gap-2"><button type="button" onclick="document.getElementById('invoice-edit-dialog').close()" class="rounded-lg border border-[#D7C2AD] px-4 py-2">Cancelar</button><button id="invoice-edit-save" class="rounded-lg bg-red-700 px-4 py-2 font-semibold text-white">Guardar cambios</button></div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="document.getElementById('invoice-edit-dialog').close()" class="rounded-lg border border-[#d8c9b9] px-4 py-2">Cancelar</button><button id="invoice-edit-save" class="rounded-lg bg-red-700 px-4 py-2 font-semibold text-white">Guardar cambios</button></div>
         </form>
       </dialog>
       <p id="data-message" class="text-sm text-red-700" role="status" aria-live="polite"></p>
