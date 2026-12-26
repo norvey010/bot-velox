@@ -13,6 +13,7 @@
   <!-- Supabase JS Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+#velox-nuevo-pedido[hidden],#velox-nuevo-pedido [hidden]{display:none!important}#velox-modalidades button[aria-pressed=true]{background:#92400e;color:white;border-color:#d97706}
 .velox-hist-turno:not([open])>div,.velox-pedido-compacto:not([open])>div{display:none!important}.velox-hist-turno>summary,.velox-pedido-compacto>summary{display:block;position:relative;padding-right:20px;list-style:none}.velox-hist-turno>summary::after,.velox-pedido-compacto>summary::after{content:"⌄";position:absolute;right:0;top:0}.velox-hist-turno[open]>summary::after,.velox-pedido-compacto[open]>summary::after{transform:rotate(180deg)}
     #metricas-resumen-pedidos.hidden,#controles-registro-pedidos.hidden,#registro-pedidos-titulo.hidden,#pedidos-periodo-resumen.hidden{display:none!important}
     :root { --velox-page: #F6EFE5; --velox-surface: #FFFBF5; --velox-raised: #F0E3D5; --velox-inset: #F6EFE5; --velox-border: #D7C2AD; }
@@ -246,7 +247,21 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
         <button id="vista-turno" type="button" aria-pressed="true" onclick="cambiarVistaPedidos('turno')" class="rounded-lg border border-slate-700 bg-red-600 text-white p-3 font-semibold">Operación</button>
         <button id="vista-historial" type="button" aria-pressed="false" onclick="cambiarVistaPedidos('historial')" class="rounded-lg border border-slate-700 bg-slate-800 p-3 font-semibold">Historial</button>
       </div>
-      <section id="resumen-pedidos" aria-labelledby="resumen-pedidos-titulo" class="space-y-3 rounded-xl border border-slate-700 bg-slate-800 p-3 sm:p-4">
+      <div id="velox-nuevo-pedido" class="space-y-2">
+<button type="button" id="velox-abrir-pedido" class="w-full rounded-xl border border-amber-600 bg-slate-800 p-3 font-semibold text-left flex justify-between" aria-expanded="false" aria-controls="velox-form-pedido">Nuevo pedido <span aria-hidden="true">＋</span></button>
+<form id="velox-form-pedido" hidden class="rounded-xl border border-slate-700 bg-slate-800 p-3 space-y-3" onsubmit="return false">
+<div class="flex justify-between items-center"><strong>Nuevo pedido</strong><button type="button" id="velox-cerrar-pedido" class="p-2" aria-label="Cerrar nuevo pedido">✕</button></div>
+<fieldset><legend class="text-xs mb-2">Modalidad</legend><div class="grid grid-cols-3 gap-2" id="velox-modalidades">
+<button type="button" data-modalidad="mesa" aria-pressed="false" class="rounded-lg border border-slate-600 p-2 text-sm">En mesa</button>
+<button type="button" data-modalidad="llevar" aria-pressed="false" class="rounded-lg border border-slate-600 p-2 text-sm">Para llevar</button>
+<button type="button" data-modalidad="domicilio" aria-pressed="true" class="rounded-lg border border-slate-600 p-2 text-sm">Domicilio</button></div></fieldset>
+<label class="block text-sm">Productos<button type="button" disabled class="mt-1 w-full rounded-lg border border-slate-600 p-3 text-left opacity-70">Seleccionar desde la carta digital · Próximamente</button></label>
+<div id="velox-mesa-pedido" hidden><label class="block text-sm">Número de mesa<input class="mt-1 w-full rounded-lg bg-slate-900 border border-slate-600 p-3" placeholder="Mesa" inputmode="numeric"></label></div>
+<div id="velox-cliente-pedido" class="space-y-2"><label class="block text-sm">Nombre del cliente<input autocomplete="off" class="mt-1 w-full rounded-lg bg-slate-900 border border-slate-600 p-3" placeholder="Nombre"></label><div id="velox-direccion-pedido" class="space-y-2"><label class="block text-sm">Dirección de entrega<input autocomplete="off" class="mt-1 w-full rounded-lg bg-slate-900 border border-slate-600 p-3" placeholder="Dirección"></label><label class="block text-sm">Teléfono<input type="tel" autocomplete="off" class="mt-1 w-full rounded-lg bg-slate-900 border border-slate-600 p-3" placeholder="Número de contacto"></label></div></div>
+<fieldset><legend class="text-sm mb-2">Método de pago</legend><div class="flex flex-wrap gap-3 text-sm"><label><input type="radio" name="velox-pago-manual" checked> Efectivo</label><label><input type="radio" name="velox-pago-manual"> Transferencia</label><label><input type="radio" name="velox-pago-manual"> Datáfono</label></div></fieldset>
+<button type="button" disabled class="w-full rounded-lg bg-amber-700 p-3 font-semibold opacity-60">Confirmar pedido</button><p class="text-xs text-slate-400">Vista preliminar. Aún no registra pedidos ni envía notificaciones.</p>
+</form></div>
+<section id="resumen-pedidos" aria-labelledby="resumen-pedidos-titulo" class="space-y-3 rounded-xl border border-slate-700 bg-slate-800 p-3 sm:p-4">
         <div class="flex items-center justify-between"><h2 id="resumen-pedidos-titulo" class="text-lg font-bold text-white">Turno de hoy</h2><button id="turno-toggle-pagos" type="button" aria-label="Mostrar métodos de pago" aria-expanded="false" aria-controls="turno-metodos-integrados" class="p-2" onclick="alternarPagosTurno()"><svg class="velox-turno-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
       <div id="filtros-historial-pedidos" class="hidden flex flex-wrap items-end gap-2">
         <label for="pedidos-periodo" class="w-full text-xs font-semibold text-slate-300 sm:w-auto">Período
@@ -1074,10 +1089,18 @@ body.velox-dashboard > header > div:last-child { min-width:0; gap:8px!important;
     }
 
     function alternarPagosTurno(){const b=document.getElementById('turno-toggle-pagos');const abierto=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(abierto));b.setAttribute('aria-label',abierto?'Ocultar métodos de pago':'Mostrar métodos de pago');document.getElementById('turno-metodos-integrados').classList.toggle('hidden',!abierto);}
+    function inicializarNuevoPedidoVelox(){
+      const el=id=>document.getElementById(id), form=el('velox-form-pedido'), abrir=el('velox-abrir-pedido');
+      function mostrar(v){form.hidden=!v;abrir.setAttribute('aria-expanded',String(v));}
+      function modalidad(v){for(const b of el('velox-modalidades').querySelectorAll('[data-modalidad]'))b.setAttribute('aria-pressed',String(b.dataset.modalidad===v));el('velox-mesa-pedido').hidden=v!=='mesa';el('velox-cliente-pedido').hidden=v==='mesa';el('velox-direccion-pedido').hidden=v!=='domicilio';}
+      abrir.addEventListener('click',()=>mostrar(form.hidden));el('velox-cerrar-pedido').addEventListener('click',()=>mostrar(false));el('velox-modalidades').addEventListener('click',e=>{const b=e.target.closest('[data-modalidad]');if(b)modalidad(b.dataset.modalidad);});modalidad('domicilio');
+    }
+    inicializarNuevoPedidoVelox();
     let vistaPedidos = 'turno';
     function cambiarVistaPedidos(vista) {
       vistaPedidos = vista === 'historial' ? 'historial' : 'turno';
       const turno = vistaPedidos === 'turno';
+      document.getElementById('velox-nuevo-pedido').hidden=!turno;
       document.getElementById('historial-turnos-lista').hidden=turno;
       for(const id of ['metricas-resumen-pedidos','pedidos-periodo-resumen','registro-pedidos-titulo','controles-registro-pedidos']) document.getElementById(id).classList.toggle('hidden',!turno);
       document.getElementById('tabla-pedidos-normal').hidden=!turno;
