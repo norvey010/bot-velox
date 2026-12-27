@@ -326,7 +326,7 @@ body.velox-dashboard #sec-inicio .vi-small{min-height:58px!important;padding:8px
 #sec-inicio .vi-small>div{min-width:0;line-height:1.15}
 #sec-inicio .vi-small .vi-label{font-size:clamp(9px,2.65vw,12px)!important;white-space:normal;line-height:1.15;display:block}
 #sec-inicio .vi-small strong{font-size:23px!important;line-height:1.1}
-body.velox-dashboard #sec-inicio .vi-card:not(.vi-money){background:linear-gradient(115deg,#3b2415,#2b190f)!important}
+body.velox-dashboard #sec-inicio .vi-card:not(.vi-money){background:transparent!important;background-image:none!important}
 #sec-inicio .vi-row{padding:6px 0!important;font-size:12px;line-height:1.2}
 #sec-inicio .vi-row strong{border-radius:999px;min-width:42px;padding:3px 9px;background:linear-gradient(110deg,#68401c,#42260f);font-size:18px}
 #sec-inicio .vi-actions button{min-height:48px!important}
@@ -335,7 +335,7 @@ body.velox-dashboard #sec-inicio .vi-card:not(.vi-money){background:linear-gradi
 @media(min-width:768px){body.velox-dashboard #sec-inicio .vi-hero{min-height:180px}body.velox-dashboard #sec-inicio .vi-small{min-height:75px!important}}
 </style>
 <style id="velox-inicio-abierto">
-body.velox-dashboard #sec-inicio .vi-card{background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:10px 8px!important}
+body.velox-dashboard #sec-inicio .vi-card,body.velox-dashboard #sec-inicio .vi-card:not(.vi-money){background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:10px 8px!important}
 body.velox-dashboard #sec-inicio .vi-money{border-bottom:1px solid #745034!important;padding:12px 8px 16px!important;min-height:76px!important}
 #sec-inicio .vi-symbol{background:transparent!important;border:0!important;border-radius:0!important;padding:8px!important}
 #sec-inicio .vi-symbol svg{width:32px;height:32px}
@@ -350,6 +350,15 @@ body.velox-dashboard #sec-inicio .vi-actions{background:transparent!important;ba
 body.velox-dashboard #sec-inicio .vi-actions button:first-child{background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#efbd69!important}
 #sec-inicio .vi-actions button{min-height:54px!important}
 #sec-inicio .vi-actions button:focus-visible{outline:2px solid #efbd69;outline-offset:2px}
+</style>
+<style id="velox-inicio-integracion">
+body.velox-dashboard #sec-inicio .vi-hero{background:linear-gradient(90deg,#21130c 0%,#21130cdd 32%,transparent 75%),linear-gradient(0deg,#21130c 0%,transparent 30%,transparent 75%,#21130c 100%),url('/fondo-velox.png.jpeg') right 75%/auto 240% no-repeat!important;mask-image:linear-gradient(to bottom,transparent,#000 9%,#000 82%,transparent);min-height:120px}
+body.velox-dashboard #sec-inicio .vi-pair{background:none!important;box-shadow:none!important;border:0!important}
+body.velox-dashboard #sec-inicio .vi-small+.vi-small{border-left:1px solid #745034!important}
+#sec-inicio .vi-row{background:none!important}
+#sec-inicio .vi-money strong{font-size:clamp(27px,7.4vw,40px)!important}
+#sec-inicio .vi-actions button{font-weight:600}
+#sec-inicio .vi-actions button svg{width:25px;height:25px}
 </style>
 </head>
 <body class="velox-dashboard text-slate-100 min-h-screen font-sans">
