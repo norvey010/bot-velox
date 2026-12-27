@@ -333,7 +333,25 @@ body.velox-dashboard #sec-inicio .vi-card:not(.vi-money){background:linear-gradi
 #sec-inicio .vi-actions button:first-child{background:linear-gradient(120deg,#986321,#50300f)!important;box-shadow:inset 0 0 12px #efbd6920!important}
 #sec-inicio #inicio-estado{display:flex;align-items:center;gap:6px}#sec-inicio #inicio-estado::before{content:"";width:14px;height:14px;flex:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M20 11a8 8 0 1 0-2 7M20 4v7h-7'/%3E%3C/svg%3E") center/contain no-repeat}
 @media(min-width:768px){body.velox-dashboard #sec-inicio .vi-hero{min-height:180px}body.velox-dashboard #sec-inicio .vi-small{min-height:75px!important}}
-</style></head>
+</style>
+<style id="velox-inicio-abierto">
+body.velox-dashboard #sec-inicio .vi-card{background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:10px 8px!important}
+body.velox-dashboard #sec-inicio .vi-money{border-bottom:1px solid #745034!important;padding:12px 8px 16px!important;min-height:76px!important}
+#sec-inicio .vi-symbol{background:transparent!important;border:0!important;border-radius:0!important;padding:8px!important}
+#sec-inicio .vi-symbol svg{width:32px;height:32px}
+#sec-inicio .vi-pair{gap:0!important}
+body.velox-dashboard #sec-inicio .vi-small{padding:8px 10px!important;gap:10px!important}
+body.velox-dashboard #sec-inicio .vi-small+.vi-small{border-left:1px solid #745034!important}
+#sec-inicio .vi-heading{margin-top:8px!important}
+body.velox-dashboard #sec-inicio .vi-heading+.vi-card{padding:0 8px!important}
+#sec-inicio .vi-row{padding:12px 0!important;min-height:48px}
+#sec-inicio .vi-row:last-child{border-bottom:1px solid #745034!important}
+body.velox-dashboard #sec-inicio .vi-actions{background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:10px 0!important}
+body.velox-dashboard #sec-inicio .vi-actions button:first-child{background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#efbd69!important}
+#sec-inicio .vi-actions button{min-height:54px!important}
+#sec-inicio .vi-actions button:focus-visible{outline:2px solid #efbd69;outline-offset:2px}
+</style>
+</head>
 <body class="velox-dashboard text-slate-100 min-h-screen font-sans">
 
   <!-- Header -->
