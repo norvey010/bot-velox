@@ -392,7 +392,30 @@ body.velox-dashboard #sec-inicio .vi-small+.vi-small{border-left:1px solid #7450
   <main class="max-w-7xl mx-auto p-4 md:p-5 space-y-4 flex flex-col">
     <button id="velox-install-button" type="button" hidden class="self-end rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white whitespace-nowrap">Instalar Velox Bot</button>
 
-<section id="sec-inicio"><div class="vi-hero"><p>Bienvenido,</p><h2 id="vi-restaurante">Tu restaurante</h2><p>Gestión y control en tiempo real.</p></div><button type="button" id="inicio-abrir-turno" class="vi-card vi-money" onclick="cambiarSeccion('turno-hoy')" aria-label="Ver turno de hoy, total cobrado"><span class="vi-symbol"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v10H4z M8 12h8 M12 9v6"/></svg></span><div><span class="vi-label">Total cobrado hoy</span><strong id="inicio-cobrado">—</strong><span class="vi-ver-turno">Ver turno de hoy</span></div><svg class="vi-chart" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><div class="vi-pair"><div class="vi-card vi-small"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l1 13H4z M9 8V6a3 3 0 0 1 6 0v2"/></svg><div><span class="vi-label">Pedidos recibidos</span><strong id="inicio-recibidos">—</strong></div></div><div class="vi-card vi-small"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M7 12l3 3 7-7"/></svg><div><span class="vi-label">Pedidos entregados</span><strong id="inicio-entregados">—</strong></div></div></div><h3 class="vi-heading">Operación en tiempo real</h3><div class="vi-card"><div class="vi-row"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v14H3z M3 7l4-4h10l4 4 M9 12h6"/></svg><span>Pendientes sin asignar</span><strong id="inicio-preparacion">—</strong></div><div class="vi-row"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M15 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M6 17l4-8h5l3 8"/></svg><span>Asignados a reparto</span><strong id="inicio-reparto">—</strong></div><div class="vi-row"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M20 21v-2a4 4 0 0 0-3-4"/></svg><span>Repartidores disponibles</span><strong id="inicio-disponibles">—</strong></div></div><div class="vi-actions"><button type="button" onclick="cambiarSeccion('pedidos');document.getElementById('velox-abrir-pedido').click()"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z M12 8v8 M8 12h8"/></svg>Nuevo pedido</button><button type="button" disabled title="Próximamente"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15a5 5 0 1 1 3-9 4 4 0 0 1 6 0 5 5 0 1 1 3 9v6H6z"/></svg>Cocina</button><button type="button" onclick="cambiarSeccion('personal')"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M20 21v-2a4 4 0 0 0-3-4"/></svg>Personal</button></div><p id="inicio-estado" role="status">Cargando indicadores…</p></section>
+<section id="sec-inicio" aria-label="Inicio">
+  <button type="button" id="inicio-abrir-turno" class="vi-inicio-total" onclick="cambiarSeccion('turno-hoy')" aria-label="Ver turno de hoy, total cobrado">
+    <span><span class="vi-inicio-etiqueta">Total cobrado hoy</span><strong id="inicio-cobrado">—</strong></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+  </button>
+  <div class="vi-inicio-grupo">
+    <h2>Pedidos de hoy</h2>
+    <div class="vi-inicio-indicadores">
+      <div><strong id="inicio-recibidos">—</strong><span>Recibidos</span></div>
+      <div><strong id="inicio-entregados">—</strong><span>Entregados</span></div>
+      <div><strong id="inicio-activos">—</strong><span>Activos</span></div>
+    </div>
+  </div>
+  <div class="vi-inicio-grupo">
+    <h2>Operación en tiempo real</h2>
+    <div class="vi-inicio-fila"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v14H3z M3 7l4-4h10l4 4 M9 12h6"/></svg><span>Pendientes sin asignar</span><strong id="inicio-preparacion">—</strong></div>
+    <div class="vi-inicio-fila"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M15 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M6 17l4-8h5l3 8"/></svg><span>En reparto</span><strong id="inicio-reparto">—</strong></div>
+    <div class="vi-inicio-fila"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M20 21v-2a4 4 0 0 0-3-4"/></svg><span>Repartidores disponibles</span><strong id="inicio-disponibles">—</strong></div>
+  </div>
+  <div id="inicio-alertas" class="vi-inicio-alertas" hidden aria-label="Pedidos que requieren atención" aria-live="polite">
+    <button type="button" id="inicio-alerta-reparto" class="vi-inicio-alerta" hidden onclick="cambiarSeccion('domiciliarios')"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.8 2.5 17a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z M12 9v4 M12 17h.01"/></svg><span><strong id="inicio-alerta-reparto-titulo"></strong><small>Sin repartidor disponible</small></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button type="button" id="inicio-alerta-incidencia" class="vi-inicio-alerta" hidden onclick="cambiarSeccion('pedidos')"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.8 2.5 17a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z M12 9v4 M12 17h.01"/></svg><span><strong id="inicio-alerta-incidencia-titulo"></strong><small>Inconveniente reportado</small></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div>
+  <p id="inicio-estado" role="status" class="vi-inicio-estado">Cargando indicadores…</p>
+</section>
     <!-- SECCIÓN 1: PEDIDOS -->
     <section id="sec-pedidos" class="hidden space-y-4">
       <div id="velox-vistas-anteriores" class="grid grid-cols-2 gap-2" aria-label="Vista de pedidos">
@@ -1136,26 +1159,32 @@ body.velox-dashboard #sec-inicio .vi-small+.vi-small{border-left:1px solid #7450
     inicializarMenuVelox();
     let inicioCargando=false;
     async function cargarInicio(){
- const viNombre=document.getElementById('nombre-restaurante-header');if(viNombre&&viNombre.textContent.trim()!=='Cargando...')document.getElementById('vi-restaurante').textContent=viNombre.textContent.trim();
-
       if(inicioCargando||!RESTAURANTE_ID||document.getElementById('sec-inicio').classList.contains('hidden'))return;
       inicioCargando=true;
       const estado=document.getElementById('inicio-estado'), poner=(k,v)=>document.getElementById('inicio-'+k).textContent=v;
       const rango=obtenerRangoPeriodoPedidos('hoy'), rid=RESTAURANTE_ID;
       const contar=()=>supabaseClient.from('pedidos').select('id',{count:'exact',head:true}).eq('restaurante_id',rid);
       try{
-        const [m,e,p,d]=await Promise.allSettled([obtenerMetricasPedidosPeriodo(rango),contar().gte('created_at',rango.desde).lt('created_at',rango.hasta).ilike('estado','entregado'),contar().ilike('estado','pendiente').is('domiciliario_id',null),solicitarApiDomiciliarios('/api/domiciliarios?restaurante_id='+encodeURIComponent(rid))]);
+        const [m,e,p,d,a,i]=await Promise.allSettled([obtenerMetricasPedidosPeriodo(rango),contar().gte('created_at',rango.desde).lt('created_at',rango.hasta).ilike('estado','entregado'),contar().ilike('estado','pendiente').is('domiciliario_id',null),solicitarApiDomiciliarios('/api/domiciliarios?restaurante_id='+encodeURIComponent(rid)),contar().gte('created_at',rango.desde).lt('created_at',rango.hasta).not('estado','in','(entregado,cancelado)'),contar().ilike('estado','pendiente').not('inconveniente_domicilio','is',null).neq('inconveniente_domicilio','')]);
         if(rid!==RESTAURANTE_ID)return;
         const ok=x=>x.status==='fulfilled'&&!x.value?.error;
         poner('cobrado',ok(m)?'$'+m.value.total.toLocaleString('es-CO'):'—');
         poner('recibidos',ok(m)?m.value.cantidad:'—');
         poner('entregados',ok(e)?e.value.count??0:'—');
+        poner('activos',ok(a)?a.value.count??0:'—');
         poner('preparacion',ok(p)?p.value.count??0:'—');
         const valido=ok(d)&&Array.isArray(d.value.domiciliarios)&&Array.isArray(d.value.pedidos_asignados);
         const asignados=valido?d.value.pedidos_asignados:[], ocupados=new Set(asignados.map(x=>x.domiciliario_id));
         poner('reparto',valido?new Set(asignados.map(x=>x.id)).size:'—');
         poner('disponibles',valido?d.value.domiciliarios.filter(x=>x.estado==='activo'&&x.disponible_para_pedidos&&!ocupados.has(x.id)).length:'—');
-        estado.textContent=ok(m)&&ok(e)&&ok(p)&&valido?'Actualizado '+new Date().toLocaleTimeString('es-CO',{timeZone:'America/Bogota',hour:'2-digit',minute:'2-digit'}):'Algunos indicadores no disponibles. Reintentando…';
+        const agotados=ok(d)&&Array.isArray(d.value.pedidos_agotados)?new Set(d.value.pedidos_agotados.map(x=>x.id)).size:0;
+        const incidencias=ok(i)?i.value.count??0:0;
+        const alerta=(tipo,n)=>{const boton=document.getElementById('inicio-alerta-'+tipo);boton.hidden=n===0;if(n>0)document.getElementById('inicio-alerta-'+tipo+'-titulo').textContent=n===1?'1 pedido requiere atención':n+' pedidos requieren atención';};
+        alerta('reparto',agotados);alerta('incidencia',incidencias);
+        document.getElementById('inicio-alertas').hidden=agotados===0&&incidencias===0;
+        const completo=ok(m)&&ok(e)&&ok(p)&&ok(a)&&ok(i)&&valido&&Array.isArray(d.value.pedidos_agotados);
+        estado.textContent=completo?'Indicadores actualizados':'Algunos indicadores o alertas no están disponibles. Reintentando…';
+        estado.classList.toggle('vi-inicio-estado-ok',completo);
       }finally{inicioCargando=false;}
     }
     setInterval(cargarInicio,15000);
@@ -2874,6 +2903,32 @@ body.velox-dashboard #sec-pedidos.velox-turno-finanzas #detalle-turno-pedidos>se
 body.velox-dashboard #sec-pedidos.velox-turno-finanzas #turno-metodos-integrados{padding:10px 8px 14px}
 #sec-pedidos.velox-turno-finanzas #registro-pedidos{scroll-margin-top:110px}
 #sec-pedidos.velox-turno-finanzas #detalle-turno-pedidos{margin-top:0!important}
+</style>
+<style id="velox-inicio-tecnico">
+body.velox-dashboard #sec-inicio:not(.hidden){display:flex;flex-direction:column;gap:20px!important;color:#fff5e8!important;width:100%;max-width:780px;margin-inline:auto!important;padding:5px 4px 20px;box-sizing:border-box;min-width:0}
+body.velox-dashboard #sec-inicio .vi-inicio-total{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:#fff5e8!important;padding:13px 2px 18px!important;border-bottom:1px solid #745034!important;border-radius:0!important;cursor:pointer;min-width:0}
+.vi-inicio-total>span{min-width:0}
+.vi-inicio-total .vi-inicio-etiqueta{display:block;color:#dfc5ad;font-size:13px;line-height:1.5}
+#inicio-cobrado{display:block;font-size:clamp(31px,8vw,43px);line-height:1.18;color:#efbd69!important;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.vi-inicio-total>svg,.vi-inicio-fila>svg{flex:none;color:#fff5e8}
+#sec-inicio .vi-inicio-grupo{width:100%;min-width:0}
+#sec-inicio .vi-inicio-grupo h2{font:650 16px/1.3 system-ui,sans-serif;color:#fff5e8!important;margin:0 0 12px}
+.vi-inicio-indicadores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 2px 15px;border-bottom:1px solid #745034}
+.vi-inicio-indicadores>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.vi-inicio-indicadores strong{font-size:clamp(23px,6vw,30px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15;color:#fff5e8}
+.vi-inicio-indicadores span{font-size:12px;color:#dfc5ad}
+.vi-inicio-fila{display:flex;align-items:center;gap:11px;min-height:46px;padding:3px 2px;color:#fff5e8;font-size:14px}
+.vi-inicio-fila span{flex:1;min-width:0}
+.vi-inicio-fila strong{font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums;color:#fff5e8;font-weight:650}
+#sec-inicio .vi-inicio-alertas{border-top:1px solid #745034;padding-top:9px}
+body.velox-dashboard #sec-inicio .vi-inicio-alerta{display:flex;align-items:center;gap:11px;width:100%;min-height:52px;padding:7px 2px;text-align:left;color:#efbd69!important;background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important}
+.vi-inicio-alerta>span{flex:1;min-width:0}.vi-inicio-alerta>svg{flex:none}.vi-inicio-alerta>svg:last-child{color:#fff5e8}
+.vi-inicio-alerta strong{font-size:14px;font-weight:650;display:block}.vi-inicio-alerta small{display:block;font-size:12px;color:#dfc5ad;margin-top:2px}
+body.velox-dashboard #sec-inicio [hidden],body.velox-dashboard #sec-inicio .vi-inicio-alerta[hidden]{display:none!important}
+#sec-inicio button:focus-visible{outline:2px solid #efbd69;outline-offset:3px}
+body.velox-dashboard #sec-inicio #inicio-estado{font-size:11px;color:#dfc5ad!important;margin:0!important;padding:0!important}
+#sec-inicio #inicio-estado.vi-inicio-estado-ok{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:768px){body.velox-dashboard #sec-inicio:not(.hidden){gap:24px!important;padding:12px 12px 24px}.vi-inicio-fila{min-height:50px}}
 </style>
 </body>
 </html>
