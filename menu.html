@@ -173,7 +173,24 @@ body:has(#contenedor-menu) :is(button,input,select,textarea):focus-visible{outli
 @media(max-width:639px){#contenedor-menu{padding-inline:.75rem}#contenedor-menu .menu-product-reveal>div:nth-child(2){padding:.75rem}}
 html[data-ejemplo-producto] #contenedor-menu .grid{grid-template-columns:1fr!important}
 </style>
-</head>
+<style id="velox-carta-fidelidad">
+html,body:has(#contenedor-menu){background:#21130c!important}
+body:has(#contenedor-menu)>header{background:linear-gradient(90deg,#21130c 35%,#21130c99),url('/fondo-velox.png.jpeg') right 65%/auto 230px no-repeat,#21130c!important}
+.velox-chef{color:#efbd69;display:block}.velox-chef svg{width:38px;height:38px}
+.velox-carta-subtitulo{display:flex;align-items:center;gap:10px;color:#efbd69;font-weight:600;font-size:.85rem}.velox-carta-subtitulo:before,.velox-carta-subtitulo:after{content:"";width:30px;height:1px;background:#b98a43}
+#navegacion-carta #contenedor-categorias button{display:inline-flex;align-items:center;gap:6px;padding:.5rem .65rem!important}
+#contenedor-menu h2{display:flex;align-items:center;gap:8px;border:0!important;padding:0!important}#contenedor-menu h2:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#efbd69,#74533444)}
+#contenedor-menu .menu-product-reveal{background:#2b190f!important;border-color:#634327!important;border-radius:14px!important;gap:0}
+#contenedor-menu .menu-product-reveal>div:first-child:has(>img){width:34%;margin:.5rem 0 .5rem .5rem;align-self:flex-start}
+#contenedor-menu .menu-product-reveal>div:nth-child(2){padding:.55rem .65rem!important}
+#contenedor-menu .menu-product-reveal p{line-height:1.35!important;font-size:.78rem}
+#contenedor-menu .velox-fila-acciones{gap:6px;align-items:center;justify-content:space-between}
+#contenedor-menu .velox-precio-carta{font-size:.9rem!important;white-space:nowrap;padding:.2rem .5rem}
+#contenedor-menu .menu-product-reveal button[data-action]{width:auto!important;max-width:100%;min-height:36px!important;padding:.35rem .55rem!important;font-size:.72rem!important;color:#fff5e8!important;border-color:#efbd69!important}
+.velox-accion-compacta{display:inline-flex;align-items:center;justify-content:center;gap:4px}.velox-accion-compacta svg{flex:none;color:#efbd69;width:15px;height:15px}
+#contenedor-menu .grid{gap:.65rem!important;grid-template-columns:minmax(0,1fr)!important}
+@media(min-width:1000px){#contenedor-menu .menu-product-reveal>div:first-child:has(>img){width:22%;max-width:170px}#contenedor-menu .menu-product-reveal p{font-size:.9rem}#contenedor-menu .menu-product-reveal button[data-action]{font-size:.85rem!important;min-height:40px!important}}
+</style></head>
 
 <body class="text-slate-100 min-h-screen pb-28">
 
@@ -181,8 +198,8 @@ html[data-ejemplo-producto] #contenedor-menu .grid{grid-template-columns:1fr!imp
     <header class="bg-[#eee6dc]/95 border-b border-red-950/80 p-4 sticky top-0 z-40 shadow-[0_8px_30px_rgba(0,0,0,.28)] backdrop-blur-xl">
         <div id="marca-restaurante" class="max-w-7xl mx-auto flex items-center justify-center">
             <div id="identidad-restaurante" class="min-w-0 flex flex-col items-center text-center">
-                <h1 id="nombre-restaurante" class="text-xl font-bold text-white" aria-live="polite"></h1>
-                <p id="estado-pedidos-directos" class="text-xs text-white flex items-center justify-center gap-1">
+                <span class="velox-chef"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14a4 4 0 1 1 2-7 4 4 0 0 1 8 0 4 4 0 1 1 2 7v6H6zM6 17h12"/></svg></span><h1 id="nombre-restaurante" class="text-xl font-bold text-white" aria-live="polite"></h1>
+                <div class="velox-carta-subtitulo">Carta digital</div><p id="estado-pedidos-directos" class="text-xs text-white flex items-center justify-center gap-1">
                     <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
                     Pedidos directos a cocina
                 </p>
@@ -370,7 +387,7 @@ function mostrarCartaMenu(restData, productos) {
     
     let botonesHtml = '';
     categoriasMenu.forEach(cat => {
-        botonesHtml += `<button type="button" data-categoria="${escaparHtml(cat)}" class="rounded-lg text-xs sm:text-sm font-semibold bg-[#FFF8EF] border border-slate-800 text-slate-200 hover:border-red-500 transition">${escaparHtml(formatoVisualMenu(cat))}</button>`;
+        botonesHtml += `<button type="button" data-categoria="${escaparHtml(cat)}" class="rounded-lg text-xs sm:text-sm font-semibold bg-[#FFF8EF] border border-slate-800 text-slate-200 hover:border-red-500 transition">${iconoCategoriaVelox(cat)}${escaparHtml(formatoVisualMenu(cat))}</button>`;
     });
     contenedorCategorias.innerHTML = botonesHtml;
     if (!categoriaAnterior) contenedorCategorias.scrollLeft = 0;
@@ -430,6 +447,7 @@ function obtenerVisualProducto(producto) {
     </div>`;
 }
 
+function iconoCategoriaVelox(cat){const t=String(cat).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const p=/pizza/.test(t)?'<path d="M3 21 8 3a20 20 0 0 1 13 13L3 21ZM7 7a15 15 0 0 1 10 10M10 12h.01M13 15h.01"/>':/hamburg|burger/.test(t)?'<path d="M3 10a9 7 0 0 1 18 0H3ZM3 14h18M4 18h16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/>':/pollo|broaster|alita/.test(t)?'<path d="M8 15c-3-3 1-10 6-12s9 2 7 7-8 9-11 6l-3 3a2 2 0 1 1-3-3 2 2 0 1 1 3-3z"/>':/bebida|jugo|gaseosa/.test(t)?'<path d="M5 7h14l-2 14H7L5 7ZM3 7h18M14 7l2-5h4"/>':'<path d="M3 18h18M5 15a7 7 0 0 1 14 0H5ZM12 5v3"/>';return '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';}
 function renderizarProductos(listaProds, mensajeVacio = 'Aún no hay productos en esta carta.') {
     var contenedor = document.getElementById('contenedor-menu');
     if (observadorTarjetasMenu) {
@@ -465,7 +483,7 @@ function renderizarProductos(listaProds, mensajeVacio = 'Aún no hay productos e
                 const textoBoton = window.VELOX_EDITAR_PERSONALIZACION && selectores.length ? 'Editar opciones' : selectores.length ? textoBotonPersonalizacion(selectores) : preferencias.length ? 'Personalizar' : '+ Agregar';
                 const contenidoBoton = window.VELOX_EDITAR_PERSONALIZACION && selectores.length
                     ? `<span class="velox-opciones-accion-con-icono"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg><span>Editar opciones</span></span>`
-                    : textoBoton;
+                    : `<span class="velox-accion-compacta">${selectores.length || preferencias.length ? '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18M8 3v6M16 9v6M10 15v6"/></svg>' : '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l3 12h11l3-9H6M9 20h.01M19 20h.01"/><circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/></svg>'}<span>${escaparHtml(textoBoton.replace(/^\+\s*/,''))}</span>${selectores.length || preferencias.length ? '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>' : ''}</span>`;
                 const cerrado = window.MENU_DISPONIBLE === false;
                 const estiloAccion = selectores.length && !window.VELOX_EDICION_BORRADOR
                     ? 'w-full velox-accion-opciones font-bold py-2 sm:py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm'
@@ -503,7 +521,7 @@ function renderizarProductos(listaProds, mensajeVacio = 'Aún no hay productos e
                             <h3 class="font-semibold text-white text-sm sm:text-lg leading-snug">${nombre}</h3>
                             <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">${producto.descripcion ? escaparHtml(formatoVisualMenu(producto.descripcion)) : ''}</p>
                         </div>
-                        <div class="mt-2 sm:mt-5 flex flex-col gap-2 sm:gap-3">
+                        <div class="velox-fila-acciones mt-2 flex flex-wrap items-center gap-2">
                             ${precio}
                             ${pendientes}
                             ${accionHtml}
