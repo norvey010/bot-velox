@@ -259,7 +259,8 @@ body.velox-dashboard dialog:not(#velox-menu-lateral){background-color:#f8efe4;co
 #velox-menu-titulo span{color:#efbd69}
 
 @media(max-width:767px){
-#velox-menu-lateral{width:100%!important;max-width:100%!important;inset:0!important}
+#velox-menu-lateral{width:82vw!important;max-width:340px!important;inset:0 auto 0 0!important;box-sizing:border-box;border:1px solid #c79a55!important;border-radius:0 22px 22px 0;overflow:auto;box-shadow:8px 0 30px #160b0870}
+#velox-menu-lateral::backdrop{background:rgba(55,32,20,.68);backdrop-filter:blur(2px)}
 }
 @media(min-width:768px){
 #velox-menu-lateral{width:300px!important}
