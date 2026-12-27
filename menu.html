@@ -145,6 +145,34 @@
     html[data-ejemplo-producto="opciones"] #contenedor-menu { display:none; }
   </style>
     <link rel="stylesheet" href="/velox-theme.css?v=identidad-integral-20261226">
+<style id="velox-carta-chocolate">
+html{background:#21130c;color-scheme:dark}
+body:has(#contenedor-menu){--velox-page:#21130c;--velox-surface:#302017;--velox-panel:#302017;--velox-raised:#40291c;--velox-inset:#28170f;--velox-border:#745334;--velox-frame:#745334;--velox-edge:#987044;--velox-text:#fff5e8;--velox-muted:#d5c2ae;--velox-primary:#efbd69;--velox-primary-hover:#ffda92;--velox-focus:#efbd69;--velox-warning:#ffce82;background:radial-gradient(ellipse at 90% 0%,#49301c 0%,transparent 36rem),#21130c!important;color:var(--velox-text)!important}
+body:has(#contenedor-menu)>header{background:rgba(33,19,12,.97)!important;border-bottom:1px solid #745334!important;box-shadow:none!important}
+#nombre-restaurante{color:#fff5e8!important;font-weight:750}
+#estado-pedidos-directos{color:#d5c2ae!important}
+#navegacion-carta #contenedor-categorias button{background:transparent!important;background-image:none!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;color:#fff5e8!important;box-shadow:none!important;white-space:nowrap}
+#navegacion-carta #contenedor-categorias button[aria-pressed=true]{color:#efbd69!important;border-bottom-color:#efbd69!important}
+#alternar-busqueda-carta,#buscar-plato-carta{background:#302017!important;color:#fff5e8!important;border:1px solid #745334!important;border-radius:12px!important}
+#contenedor-menu h2{color:#fff5e8!important;border-color:#987044!important}
+#contenedor-menu h2>span{color:#efbd69!important}
+#contenedor-menu .menu-product-reveal,#estado-carga>div:not(.sr-only){background:linear-gradient(120deg,#382317aa,#28170fbb)!important;border:1px solid #745334!important;border-radius:16px!important;corner-shape:round!important;box-shadow:none!important;transform:none}
+#contenedor-menu .menu-product-reveal>div:first-child{border-radius:12px!important;background:#28170f!important}
+#contenedor-menu .menu-product-reveal h3{color:#fff5e8!important}
+#contenedor-menu .velox-precio-carta{color:#efbd69!important;font-weight:750;align-self:flex-start;border:1px solid #b98a43;border-radius:999px;padding:.2rem .65rem}
+#contenedor-menu .menu-product-reveal button[data-action],#contenedor-menu .menu-product-reveal button.velox-accion-opciones,#contenedor-menu .tarjeta-borrador-editable .velox-borrador-editar-accion{background:transparent!important;background-image:none!important;color:#efbd69!important;border:1px solid #c79a55!important;border-radius:999px!important;box-shadow:none!important;min-height:44px}
+#contenedor-menu .menu-product-reveal button[data-action]:hover:not(:disabled){background:#50331d!important}
+#barra-carrito,#modal-pedido>div,#form-personalizar{background:#302017!important;border-color:#987044!important;corner-shape:round!important;color:#fff5e8!important}
+#barra-carrito button,#aplicar-personalizacion,#form-confirmar-pedido button[type=submit]{background:#efbd69!important;color:#21130c!important;border-radius:14px!important}
+#modal-personalizar .velox-option:has(input:checked){background:#50331d!important;border-color:#efbd69!important}
+#modal-personalizar .velox-option-title{color:#fff5e8!important}
+#modal-personalizar section[class*="bg-[#FFF8EF]"]{background:#302017!important;color:#fff5e8!important}
+#modal-personalizar section[class*="bg-[#FFF8EF]"] p{color:#fff5e8!important}
+body:has(#contenedor-menu) :is(button,input,select,textarea):focus-visible{outline:2px solid #efbd69!important;outline-offset:2px}
+@media(min-width:640px){#contenedor-menu .menu-product-reveal{flex-direction:row!important}#contenedor-menu .menu-product-reveal>div:first-child:has(>img){width:34%;align-self:flex-start;margin:.7rem 0 .7rem .7rem}#contenedor-menu .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:639px){#contenedor-menu{padding-inline:.75rem}#contenedor-menu .menu-product-reveal>div:nth-child(2){padding:.75rem}}
+html[data-ejemplo-producto] #contenedor-menu .grid{grid-template-columns:1fr!important}
+</style>
 </head>
 
 <body class="text-slate-100 min-h-screen pb-28">
@@ -465,7 +493,7 @@ function renderizarProductos(listaProds, mensajeVacio = 'Aún no hay productos e
             ].filter(Boolean).map(alertaPendiente).join('') : '';
             const precio = window.VELOX_VISTA_BORRADOR && precioPendiente
                 ? (window.VELOX_EDICION_BORRADOR ? alertaPendiente('Precio pendiente') : 'Precio pendiente')
-                : `<span class="font-bold text-white text-base sm:text-xl">${Number(producto.precio).toLocaleString('es-CO')}</span>`;
+                : `<span class="velox-precio-carta font-bold text-white text-base sm:text-xl">${Number(producto.precio).toLocaleString('es-CO')}</span>`;
 
             html += `
                 <div data-animacion-scroll class="${editar ? 'tarjeta-borrador-editable ' : ''}menu-product-reveal group bg-[#faf5ee] rounded-2xl overflow-hidden border border-slate-800 hover:border-red-900/80 shadow-lg shadow-black/20 transition duration-200 hover:-translate-y-0.5 flex flex-row sm:flex-col">
