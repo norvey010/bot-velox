@@ -540,7 +540,7 @@ body.velox-dashboard #sec-inicio .vi-small+.vi-small{border-left:1px solid #7450
     <section id="sec-menu-ia" class="hidden order-1 space-y-4">
       <div class="rounded-xl border border-slate-700 bg-slate-800 p-3 sm:p-4 shadow-lg">
         <div id="menu-inicio">
-          <h2 id="menu-inicio-titulo" class="mb-3 text-lg font-bold text-white" tabindex="-1">Mi carta</h2>
+          <h2 id="menu-inicio-titulo" class="mb-3 text-lg font-bold text-white" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="13" height="18" rx="2"/><path d="M12 8h5m-5 4h5M3 3v6m2-6v6M3 9h2m-1 0v12"/></svg>Mi carta</h2>
           <div class="space-y-2">
             <button id="menu-acceso-importar" type="button" onclick="mostrarPantallaMenu('importar-menu-fotos')" aria-controls="importar-menu-fotos" class="flex min-h-16 w-full items-center gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-left hover:border-red-500">
               <span class="min-w-0 flex-1">
@@ -2821,6 +2821,20 @@ body.velox-dashboard #menu-inicio button strong svg,body.velox-dashboard #compar
 body.velox-dashboard #menu-inicio button strong svg{width:22px;height:22px}
 body.velox-dashboard #compartir-carta{color:#fff5e8!important}
 body.velox-dashboard #carta-miniatura:not([hidden]){width:min(100%, 240px)!important;max-width:100%!important}
+</style>
+<style id="velox-mi-carta-compacta">
+body.velox-dashboard:has(#sec-menu-ia:not(.hidden) #menu-inicio:not(.hidden)){background:radial-gradient(ellipse at 95% 23%,#693a1955,transparent 45%),linear-gradient(160deg,#29160e,#382015 65%,#412411)!important;min-height:100dvh}
+body.velox-dashboard #menu-inicio{padding:0 4px 16px}
+body.velox-dashboard #menu-inicio-titulo{font-family:inherit;font-size:26px;margin:0 0 8px!important}
+body.velox-dashboard #menu-inicio-titulo svg{width:25px;height:25px;margin-right:9px;vertical-align:middle}
+body.velox-dashboard #menu-inicio button:is(#menu-acceso-importar,#menu-acceso-editar){min-height:48px!important;padding:8px 4px!important}
+body.velox-dashboard #menu-inicio>div{margin-top:8px}
+body.velox-dashboard #menu-inicio h3{margin:4px 0!important;font-size:18px}
+body.velox-dashboard #compartir-carta{min-height:42px!important;color:#efbd69!important}
+body.velox-dashboard #carta-miniatura:not([hidden]){width:min(100%, 312px)!important;height:360px!important;border-radius:18px!important;overflow:hidden;position:relative;container-type:inline-size;background:linear-gradient(145deg,#412411,#29160e)!important;border:1px solid #b98a4377!important;margin:6px auto 0!important}
+body.velox-dashboard #carta-miniatura iframe{position:absolute;top:0;left:0;width:390px;height:532px;transform:scale(.8);transform-origin:top left}
+@supports(width:1cqw){body.velox-dashboard #carta-miniatura iframe{width:125cqw;height:calc(125cqw * 1.365);transform:scale(.8)}}
+body.velox-dashboard #carta-miniatura>span{padding:13px!important;background:linear-gradient(transparent,#29160e 35%)!important}
 </style>
 </body>
 </html>
