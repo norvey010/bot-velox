@@ -393,6 +393,7 @@ body.velox-dashboard #sec-inicio .vi-small+.vi-small{border-left:1px solid #7450
     <button id="velox-install-button" type="button" hidden class="self-end rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white whitespace-nowrap">Instalar Velox Bot</button>
 
 <section id="sec-inicio" aria-label="Inicio">
+  <div class="vi-hero"><p>Bienvenido,</p><h2 id="vi-restaurante">Tu restaurante</h2><p>Gestión y control en tiempo real.</p></div>
   <button type="button" id="inicio-abrir-turno" class="vi-inicio-total" onclick="cambiarSeccion('turno-hoy')" aria-label="Ver turno de hoy, total cobrado">
     <span><span class="vi-inicio-etiqueta">Total cobrado hoy</span><strong id="inicio-cobrado">—</strong></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
   </button>
@@ -1159,6 +1160,7 @@ body.velox-dashboard #sec-inicio .vi-small+.vi-small{border-left:1px solid #7450
     inicializarMenuVelox();
     let inicioCargando=false;
     async function cargarInicio(){
+      const viNombre=document.getElementById('nombre-restaurante-header');if(viNombre&&viNombre.textContent.trim()!=='Cargando...')document.getElementById('vi-restaurante').textContent=viNombre.textContent.trim();
       if(inicioCargando||!RESTAURANTE_ID||document.getElementById('sec-inicio').classList.contains('hidden'))return;
       inicioCargando=true;
       const estado=document.getElementById('inicio-estado'), poner=(k,v)=>document.getElementById('inicio-'+k).textContent=v;
