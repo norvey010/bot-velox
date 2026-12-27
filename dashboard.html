@@ -2813,5 +2813,14 @@ body.velox-dashboard #carta-miniatura:not([hidden]){display:block;width:100%!imp
 body.velox-dashboard #carta-miniatura>span{background:linear-gradient(transparent,#29160e 35%)!important;color:#fff5e8!important;text-shadow:0 1px 3px #000}
 body.velox-dashboard #menu-inicio button:focus-visible{outline:2px solid #efbd69;outline-offset:3px}
 </style>
+<style id="velox-mi-carta-limpia">
+body.velox-dashboard:has(#sec-menu-ia:not(.hidden) #menu-inicio:not(.hidden))>header{border-bottom:0!important}
+body.velox-dashboard #menu-inicio-titulo{border:0!important;padding-bottom:0!important;margin-bottom:10px!important}
+body.velox-dashboard #menu-inicio button:is(#menu-acceso-importar,#menu-acceso-editar){border:0!important;min-height:58px;padding:12px 4px!important}
+body.velox-dashboard #menu-inicio button strong svg,body.velox-dashboard #compartir-carta svg{color:#fff5e8!important;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.velox-dashboard #menu-inicio button strong svg{width:22px;height:22px}
+body.velox-dashboard #compartir-carta{color:#fff5e8!important}
+body.velox-dashboard #carta-miniatura:not([hidden]){width:min(100%, 240px)!important;max-width:100%!important}
+</style>
 </body>
 </html>
