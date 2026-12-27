@@ -10,22 +10,22 @@
 }
 
 :root {
-  color-scheme: light;
-  --velox-page: #F6EFE5;
-  --velox-surface: #FFFBF5;
-  --velox-raised: #F0E3D5;
-  --velox-inset: #FFF8EF;
-  --velox-border: #D7C2AD;
-  --velox-frame: #CDB69F;
-  --velox-edge: #C9A78B;
-  --velox-text: #2B211B;
-  --velox-muted: #69544A;
-  --velox-primary: #593820;
-  --velox-primary-hover: #38251b;
-  --velox-focus: #593820;
-  --velox-success: #256444;
-  --velox-warning: #70450D;
-  --velox-panel: linear-gradient(150deg, #FFFBF5, #FFFBF5 48%, #F6EFE5 84%);
+  color-scheme: dark;
+  --velox-page: #302017;
+  --velox-surface: #39271c;
+  --velox-raised: #493124;
+  --velox-inset: #281a12;
+  --velox-border: #806044;
+  --velox-frame: #806044;
+  --velox-edge: #b58a54;
+  --velox-text: #fff5e8;
+  --velox-muted: #d5c2ae;
+  --velox-primary: #94652f;
+  --velox-primary-hover: #704923;
+  --velox-focus: #94652f;
+  --velox-success: #8bd8ad;
+  --velox-warning: #ffce82;
+  --velox-panel: linear-gradient(150deg, #39271c, #39271c 48%, #302017 84%);
   --velox-shadow: 0 16px 44px rgb(97 59 32 / 12%), inset 0 1px rgb(213 227 255 / 9%);
   --velox-radius-panel: .35rem 1.35rem;
   --velox-radius-card: .3rem .85rem;
@@ -50,11 +50,11 @@ body:not(.velox-ticket) {
 body .text-slate-400 { color: var(--velox-muted); }
 body .bg-red-600 {
   background-color: var(--velox-primary);
-  background-image: linear-gradient(115deg, #593820, #593820);
+  background-image: linear-gradient(115deg, #94652f, #94652f);
 }
 body .hover\:bg-red-700:hover:not(:disabled) {
   background-color: var(--velox-primary-hover);
-  background-image: linear-gradient(115deg, #38251b, #38251b);
+  background-image: linear-gradient(115deg, #704923, #704923);
 }
 body :where(button, a).bg-red-600 { box-shadow: inset 0 1px rgb(255 255 255 / 22%), 0 5px 18px rgb(130 72 43 / 30%); }
 :where(a, button, summary, input, select, textarea):focus-visible {
@@ -94,7 +94,7 @@ body:is(.velox-dashboard, :has(#tab-menu)) :is(input:not([type=checkbox]):not([t
   border: 1px solid var(--velox-frame);
   border-block-start-color: var(--velox-edge);
   border-radius: var(--velox-radius-panel);
-  corner-shape: round bevel;
+  corner-shape: round;
   box-shadow: var(--velox-shadow);
   position: relative;
 }
@@ -113,7 +113,7 @@ body:is(.velox-dashboard, :has(#tab-menu)) :is(input:not([type=checkbox]):not([t
   overflow: hidden;
   background:
     radial-gradient(ellipse at 80% 28%, rgb(89 56 32 / 36%), transparent 56%),
-    linear-gradient(155deg, #F3D9C1, #F6EFE5 76%);
+    linear-gradient(155deg, #493124, #302017 76%);
 }
 .velox-acceso-marca::before {
   content: "";
@@ -162,10 +162,10 @@ body:is(.velox-dashboard, :has(#tab-menu)) :is(input:not([type=checkbox]):not([t
   text-transform: uppercase;
 }
 .velox-marca, body:is(.velox-dashboard, :has(#tab-menu)) > header > div:first-child > div:first-child {
-  background: linear-gradient(145deg, #593820, #38251b 76%);
+  background: linear-gradient(145deg, #94652f, #704923 76%);
   border: 1px solid rgb(170 105 73 / 45%);
   border-radius: var(--velox-radius-card);
-  corner-shape: round bevel;
+  corner-shape: round;
   box-shadow: inset 0 1px rgb(255 255 255 / 24%), 0 5px 24px rgb(130 72 43 / 30%);
   flex: none;
 }
@@ -210,7 +210,7 @@ body:is(.velox-dashboard, :has(#tab-menu)) :is(input:not([type=checkbox]):not([t
 
 /* Panel y navegación compartida con la carta */
 body:is(.velox-dashboard, :has(#tab-menu)) > header, body:has(#contenedor-menu) > header {
-  background: linear-gradient(125deg, rgb(255 251 245 / 97%), rgb(246 239 229 / 96%) 65%);
+  background: linear-gradient(125deg, rgb(57 39 28 / 97%), rgb(48 32 23 / 96%) 65%);
   border-color: var(--velox-border);
   box-shadow: 0 10px 36px rgb(97 59 32 / 14%);
 }
@@ -245,7 +245,7 @@ body:is(.velox-dashboard, :has(#tab-menu)) > header nav {
   background: var(--velox-inset);
   border: 1px solid var(--velox-border);
   border-radius: var(--velox-radius-card);
-  corner-shape: round bevel;
+  corner-shape: round;
   scrollbar-width: none;
 }
 body:is(.velox-dashboard, :has(#tab-menu)) > header nav button {
@@ -261,7 +261,7 @@ body:is(.velox-dashboard, :has(#tab-menu)) > main { padding-block-start: clamp(1
 #sec-configuracion { width: 100%; }
 :is(#resumen-pedidos, #sec-menu-ia > div, #sec-configuracion > div, #editor-producto, #carta-ampliada, #revision-carta-ampliada) {
   border-radius: var(--velox-radius-panel);
-  corner-shape: round bevel;
+  corner-shape: round;
   border: 1px solid var(--velox-frame);
   border-color: var(--velox-frame) !important;
   border-block-start-color: var(--velox-edge) !important;
@@ -282,8 +282,8 @@ body:is(.velox-dashboard, :has(#tab-menu)) > main { padding-block-start: clamp(1
   position: relative;
   min-width: 0;
   border-radius: var(--velox-radius-card);
-  corner-shape: round bevel;
-  background: linear-gradient(145deg, #FFFBF5, #F6EFE5);
+  corner-shape: round;
+  background: linear-gradient(145deg, #39271c, #302017);
   box-shadow: inset 0 1px rgb(255 255 255 / 7%);
 }
 #resumen-pedidos > .grid > div::before {
@@ -293,7 +293,7 @@ body:is(.velox-dashboard, :has(#tab-menu)) > main { padding-block-start: clamp(1
   height: 2px;
   margin-bottom: .55rem;
   border-radius: 2px;
-  background: #593820;
+  background: #94652f;
 }
 #resumen-pedidos > .grid h3 {
   font-family: var(--velox-font-display);
@@ -304,14 +304,14 @@ body:is(.velox-dashboard, :has(#tab-menu)) > main { padding-block-start: clamp(1
 }
 #registro-pedidos > div:not(:first-child) {
   border-radius: var(--velox-radius-card);
-  corner-shape: round bevel;
+  corner-shape: round;
 }
 #registro-pedidos thead { letter-spacing: .075em; }
 #pedidos-body tr:hover { background-color: rgb(255 255 255 / 4%); }
 #pedidos-cards > :is(article, div), #productos-body > article, #revision-menu-lista > article {
   background-image: linear-gradient(145deg, rgb(255 255 255 / 5%), transparent 65%);
   border-radius: var(--velox-radius-card);
-  corner-shape: round bevel;
+  corner-shape: round;
 }
 #productos-editor-categorias, #contenedor-categorias {
   scrollbar-width: thin;
@@ -325,13 +325,13 @@ body:is(.velox-dashboard, :has(#tab-menu)) > main { padding-block-start: clamp(1
   box-shadow: none;
 }
 #productos-editor-categorias button[aria-pressed=true], #contenedor-categorias button.bg-red-600 {
-  background: linear-gradient(115deg, #593820, #593820);
-  border-color: #593820;
+  background: linear-gradient(115deg, #94652f, #94652f);
+  border-color: #94652f;
   color: var(--velox-text);
 }
 :is(#carta-miniatura, #revision-miniatura) {
   border-radius: var(--velox-radius-card);
-  corner-shape: round bevel;
+  corner-shape: round;
   box-shadow: var(--velox-shadow);
 }
 #menu-inicio button[aria-controls],
@@ -377,7 +377,7 @@ body:is(.velox-dashboard, :has(#tab-menu)) > main { padding-block-start: clamp(1
 
 /* Carta pública, personalización y confirmación */
 body:has(#contenedor-menu) > header {
-  background: radial-gradient(ellipse at 85% 0%, rgb(89 56 32 / 8%), transparent 36rem), #F6EFE5;
+  background: radial-gradient(ellipse at 85% 0%, rgb(89 56 32 / 8%), transparent 36rem), #302017;
   padding: clamp(.75rem, 2.4vw, 1.35rem) clamp(.8rem, 3vw, 2rem) .45rem;
 }
 #nombre-restaurante {
@@ -405,22 +405,22 @@ body:has(#contenedor-menu) > header {
   border: 1px solid var(--velox-frame);
   border-block-start-color: var(--velox-edge);
   border-radius: var(--velox-radius-card);
-  corner-shape: round bevel;
+  corner-shape: round;
   box-shadow: var(--velox-shadow);
 }
 #contenedor-menu .menu-product-reveal:hover { border-color: #AD795D; }
 #contenedor-menu .menu-product-reveal > div:first-child {
-  background: #F0E3D5;
+  background: #493124;
   border-color: var(--velox-border);
 }
 #contenedor-menu .menu-product-reveal h3 { letter-spacing: -.018em; }
 #contenedor-menu .menu-product-reveal button[data-action] { min-height: 2.75rem; }
 #contenedor-menu .menu-product-reveal span, #total-carrito, #total-modal-carrito { font-variant-numeric: tabular-nums; }
 #barra-carrito {
-  background: rgb(255 251 245 / 96%);
-  border-color: #CDB69F;
+  background: rgb(57 39 28 / 96%);
+  border-color: #806044;
   border-radius: var(--velox-radius-card);
-  corner-shape: round bevel;
+  corner-shape: round;
   box-shadow: 0 14px 40px rgb(0 0 0 / 45%), 0 0 24px rgb(130 72 43 / 20%);
 }
 #barra-carrito button { min-height: 3.05rem; gap: .45rem; padding-inline: .8rem; }
@@ -431,7 +431,7 @@ body:has(#contenedor-menu) > header {
   border-color: var(--velox-frame);
   border-block-start-color: var(--velox-edge);
   border-radius: var(--velox-radius-panel);
-  corner-shape: round bevel;
+  corner-shape: round;
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -463,7 +463,7 @@ body:has(#contenedor-menu) > header {
 /* La vista en pantalla distingue la comanda; la impresión usa su formato térmico. */
 @media screen {
   html:has(.velox-ticket) {
-    background: radial-gradient(ellipse at 50% 0%, #F3D9C1, transparent 28rem), var(--velox-page);
+    background: radial-gradient(ellipse at 50% 0%, #493124, transparent 28rem), var(--velox-page);
   }
   body.velox-ticket {
     max-width: calc(100% - 1.5rem);
@@ -472,16 +472,16 @@ body:has(#contenedor-menu) > header {
     background: var(--velox-panel);
     border: 1px solid var(--velox-frame);
     border-radius: var(--velox-radius-card);
-    corner-shape: round bevel;
+    corner-shape: round;
     box-shadow: var(--velox-shadow);
   }
   .velox-ticket .btn-print {
     min-height: 2.75rem;
     border: 1px solid rgb(170 105 73 / 38%);
     border-radius: var(--velox-radius-control);
-    background: linear-gradient(115deg, #593820, #593820);
+    background: linear-gradient(115deg, #94652f, #94652f);
   }
-  .velox-ticket .line { border-color: #CDB69F; }
+  .velox-ticket .line { border-color: #806044; }
   .velox-ticket h2 { letter-spacing: .04em; }
   .velox-ticket .total { font-variant-numeric: tabular-nums; }
 }
@@ -593,7 +593,7 @@ body:has(#contenedor-menu) > header {
 
 .velox-aviso-editar {
   margin: .45rem 0 0;
-  color: #2B211B;
+  color: #fff5e8;
   font-size: .9rem;
   line-height: 1.5;
 }
@@ -625,7 +625,7 @@ body:has(#contenedor-menu) > header {
   gap: .5rem;
 }
 #revision-foto-controles[hidden] { display: none; }
-#revision-foto-quitar { color: #593820; }
+#revision-foto-quitar { color: #94652f; }
 
 #productos-body [data-editar-tarjeta] {
   position: absolute;
@@ -640,7 +640,7 @@ body:has(#contenedor-menu) > header {
 #producto-imagen-quitar {
   min-width: 44px;
   min-height: 44px;
-  color: #593820;
+  color: #94652f;
 }
 
 /* Fotos de la carta pública y del borrador, con su encuadre original. */
@@ -681,13 +681,13 @@ body :is(.bg-slate-900, .bg-slate-900\/50, .bg-slate-900\/70, .bg-slate-900\/80)
 body :is(.bg-slate-750, .bg-slate-800) { background-color: var(--velox-surface); }
 body :is(.bg-slate-600, .bg-slate-700, .bg-white\/5) { background-color: var(--velox-raised); }
 body :is(.border-slate-500, .border-slate-600, .border-slate-700, .border-slate-800, .border-white\/10) { border-color: var(--velox-border); }
-body :is(.bg-amber-500\/10, .bg-amber-950\/30, .bg-amber-950\/50) { background-color: #F6E3B4; }
+body :is(.bg-amber-500\/10, .bg-amber-950\/30, .bg-amber-950\/50) { background-color: #50391e; }
 body :is(.text-amber-200, .text-amber-300) { color: var(--velox-warning); }
-body :is(.bg-emerald-950\/40, .bg-emerald-950\/50) { background-color: #E4F0DF; }
+body :is(.bg-emerald-950\/40, .bg-emerald-950\/50) { background-color: #193b2a; }
 body :is(.text-emerald-200, .text-emerald-300) { color: var(--velox-success); }
-body :is(.bg-red-700\/10, .bg-red-950\/40, .bg-red-950\/50) { background-color: #F8E0D8; }
+body :is(.bg-red-700\/10, .bg-red-950\/40, .bg-red-950\/50) { background-color: #492521; }
 body :is(.text-red-200, .text-red-300, .text-red-400) { color: var(--velox-primary); }
-body .hover\:bg-slate-600:hover, body .hover\:bg-slate-700:hover { background-color: #E9D5C3; }
+body .hover\:bg-slate-600:hover, body .hover\:bg-slate-700:hover { background-color: #513725; }
 body .hover\:text-white:hover { color: var(--velox-text); }
 
 body:is(.velox-dashboard, :has(#tab-menu)) > header > div:first-child > div:first-child { color: #fff; }
@@ -696,22 +696,22 @@ body:is(.velox-dashboard, :has(#tab-menu)) > header > div:first-child > div:firs
 /* Acciones de foto destacadas en Editar carta y en el borrador de IA. */
 #form-producto .velox-foto-acciones button,
 #revision-edicion .velox-foto-acciones button {
-  background-color: var(--velox-primary, #593820) !important;
-  border-color: var(--velox-primary, #593820) !important;
+  background-color: var(--velox-primary, #94652f) !important;
+  border-color: var(--velox-primary, #94652f) !important;
   color: #fff !important;
   font-weight: 700 !important;
   box-shadow: 0 4px 10px rgb(89 56 32 / 20%);
 }
 #form-producto .velox-foto-acciones button:hover:not(:disabled),
 #revision-edicion .velox-foto-acciones button:hover:not(:disabled) {
-  background-color: var(--velox-primary-hover, #38251b) !important;
-  border-color: var(--velox-primary-hover, #38251b) !important;
+  background-color: var(--velox-primary-hover, #704923) !important;
+  border-color: var(--velox-primary-hover, #704923) !important;
 }
 
 
 /* Etiquetas de campos con contraste alto en el editor del borrador. */
 #revision-edicion #revision-menu-lista label.text-slate-300 {
-  color: #2B211B !important;
+  color: #fff5e8 !important;
   font-weight: 600;
 }
 
@@ -735,7 +735,7 @@ body:not(.velox-ticket) button {
 }
 #contenedor-menu .menu-product-reveal button.velox-accion-opciones:hover:not(:disabled) {
   color: var(--velox-primary-hover) !important;
-  background: #F8E9DF !important;
+  background: #493124 !important;
   border-color: var(--velox-primary-hover) !important;
 }
 #contenedor-menu .menu-product-reveal button.velox-accion-opciones:focus-visible {
@@ -802,7 +802,7 @@ body:not(.velox-ticket) button {
   border: 1px solid var(--velox-frame);
   border-block-start-color: var(--velox-edge);
   border-radius: var(--velox-radius-panel);
-  corner-shape: round bevel;
+  corner-shape: round;
   background: var(--velox-panel);
   color: var(--velox-text);
   box-shadow: 0 28px 80px rgb(0 0 0 / 42%), inset 0 1px rgb(255 255 255 / 45%);
@@ -890,7 +890,7 @@ body:not(.velox-ticket) button {
   flex: none;
   padding: .75rem .85rem;
   border-block-start: 1px solid var(--velox-border);
-  background: rgb(255 251 245 / 85%);
+  background: rgb(57 39 28 / 85%);
 }
 .velox-categoria-nueva {
   width: 100%;
@@ -927,7 +927,7 @@ body:not(.velox-ticket) button {
 /* Mantén el nombre y la descripción del editor como aparecen en la carta pública. */
 #productos-body > article h3,
 #revision-menu-lista [id^="revision-nombre-"] {
-  color: #29251F !important;
+  color: #fff5e8 !important;
 }
 #form-producto #prod-descripcion,
 #revision-menu-lista textarea[id^="revision-descripcion-"] {
@@ -935,6 +935,17 @@ body:not(.velox-ticket) button {
 }
 
 /* Identidad compartida */
-:root{--velox-page:#eee6dc;--velox-surface:#faf5ee;--velox-raised:#e8ddd0;--velox-border:#d8c9b9;--velox-primary:#593820;--velox-focus:#80552e;--velox-radius-panel:14px;--velox-radius-card:12px;--velox-radius-control:9px}
-body:not(.velox-ticket){background:#eee6dc}
+:root{--velox-page:#302017;--velox-surface:#39271c;--velox-raised:#493124;--velox-border:#806044;--velox-primary:#94652f;--velox-focus:#efbd69;--velox-radius-panel:14px;--velox-radius-card:12px;--velox-radius-control:9px}
+body:not(.velox-ticket){background:#302017}
 body.velox-dashboard #velox-menu-lateral{background:#302017!important;color:#fff5e8!important}#velox-menu-lateral .velox-menu-interior nav button{color:#fff5e8!important;border-bottom:1px solid #ffffff12}#velox-menu-lateral .velox-menu-interior nav button[aria-current=page]{background:#684323!important;border:1px solid #b98a43;color:#fff!important}#velox-menu-lateral .velox-menu-salir{border-color:#a88a65;color:#fff5e8!important}#velox-menu-titulo{font-family:Georgia,serif;color:#f4d39b}#velox-menu-cerrar{color:#fff5e8!important}
+
+/* Cristal ahumado: superficies y texto en pares de contraste. */
+:root{--velox-primary:#94652f;--velox-primary-hover:#805323;--velox-focus:#efbd69;--velox-panel:linear-gradient(145deg,#412b1e,#302017);--velox-shadow:0 8px 24px #0003,inset 0 1px #ffffff0d}
+body:not(.velox-ticket){background:radial-gradient(ellipse at top right,#68432155,transparent 42rem),#302017;color:var(--velox-text)}
+body:not(.velox-ticket) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),textarea,select){color:var(--velox-text);background-color:var(--velox-inset);border-color:var(--velox-border)}
+body:not(.velox-ticket) ::placeholder{color:#c9b39d;opacity:1}
+body:not(.velox-ticket) :is(.text-gray-900,.text-gray-800,.text-slate-900,.text-slate-800,.text-black){color:var(--velox-text)}
+body:not(.velox-ticket) :is(.text-gray-500,.text-gray-600,.text-slate-500,.text-slate-600){color:var(--velox-muted)}
+body:not(.velox-ticket) :is(.bg-white,.bg-gray-50,.bg-gray-100,.bg-slate-50,.bg-slate-100){background-color:var(--velox-surface)}
+body:not(.velox-ticket) :is(.text-red-200,.text-red-300,.text-red-400){color:#ffaaa0}
+@media print{body.velox-ticket{background:white;color:black;color-scheme:light}}
