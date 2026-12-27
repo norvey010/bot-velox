@@ -938,34 +938,3 @@ body:not(.velox-ticket) button {
 :root{--velox-page:#eee6dc;--velox-surface:#faf5ee;--velox-raised:#e8ddd0;--velox-border:#d8c9b9;--velox-primary:#593820;--velox-focus:#80552e;--velox-radius-panel:14px;--velox-radius-card:12px;--velox-radius-control:9px}
 body:not(.velox-ticket){background:#eee6dc}
 body.velox-dashboard #velox-menu-lateral{background:#302017!important;color:#fff5e8!important}#velox-menu-lateral .velox-menu-interior nav button{color:#fff5e8!important;border-bottom:1px solid #ffffff12}#velox-menu-lateral .velox-menu-interior nav button[aria-current=page]{background:#684323!important;border:1px solid #b98a43;color:#fff!important}#velox-menu-lateral .velox-menu-salir{border-color:#a88a65;color:#fff5e8!important}#velox-menu-titulo{font-family:Georgia,serif;color:#f4d39b}#velox-menu-cerrar{color:#fff5e8!important}
-
-/* Velox: identidad integral v2. El ticket impreso conserva contraste y ahorro de tinta. */
-:root{--velox-page:#21130c;--velox-surface:#302017;--velox-raised:#40291c;--velox-inset:#28170f;--velox-border:#745334;--velox-frame:#745334;--velox-edge:#987044;--velox-text:#fff5e8;--velox-muted:#d5c2ae;--velox-primary:#efbd69;--velox-primary-hover:#ffda92;--velox-focus:#efbd69;--velox-success:#83d6a7;--velox-warning:#ffce82;--velox-panel:linear-gradient(145deg,#38251a,#302017);--velox-shadow:0 8px 24px #0003;--velox-radius-panel:16px;--velox-radius-card:12px;--velox-radius-control:10px}
-body:not(.velox-ticket){color-scheme:dark;background:radial-gradient(ellipse at top right,#49301c66,transparent 38rem),var(--velox-page);color:var(--velox-text)}
-body:not(.velox-ticket) :is(header, .velox-acceso-marca,.velox-categoria-dialog-footer){background:var(--velox-panel);color:var(--velox-text)}
-body:not(.velox-ticket) :is(.bg-white,.bg-slate-50,.bg-gray-50,.bg-slate-100,.bg-gray-100){background-color:var(--velox-surface)!important}
-body:not(.velox-ticket) :is(.text-black,.text-slate-900,.text-slate-800,.text-gray-900,.text-gray-800){color:var(--velox-text)!important}
-body:not(.velox-ticket) :is(.text-slate-500,.text-gray-500,.text-gray-600,.text-slate-600){color:var(--velox-muted)!important}
-body:not(.velox-ticket) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),select,textarea){background-color:var(--velox-inset);color:var(--velox-text);border-color:var(--velox-border)}
-body:not(.velox-ticket) ::placeholder{color:var(--velox-muted);opacity:.8}
-body:not(.velox-ticket) :is(button,a).bg-red-600{background:linear-gradient(120deg,#efbd69,#c18a40);color:#21130c}
-body:not(.velox-ticket) :is(button,a).bg-red-600 .text-white{color:#21130c}
-body:not(.velox-ticket) :is(.bg-amber-500\/10,.bg-amber-950\/30,.bg-amber-950\/50){background-color:#51391c}
-body:not(.velox-ticket) :is(.bg-emerald-950\/40,.bg-emerald-950\/50){background-color:#193b2a}
-body:not(.velox-ticket) :is(.bg-red-700\/10,.bg-red-950\/40,.bg-red-950\/50){background-color:#48231f}
-body:not(.velox-ticket) :is(.text-red-200,.text-red-300,.text-red-400){color:#ffaaa0}
-body:not(.velox-ticket) :is(dialog,.velox-acceso,.velox-registro,.velox-plan){corner-shape:round}
-body:not(.velox-ticket) dialog:not(#velox-menu-lateral){background:var(--velox-panel);color:var(--velox-text);border-color:var(--velox-border)}
-body:not(.velox-ticket) dialog::backdrop{background:#130b08b8}
-#productos-body > article h3,#revision-menu-lista [id^="revision-nombre-"],#revision-edicion #revision-menu-lista label.text-slate-300{color:var(--velox-text)!important}
-#resumen-pedidos > .grid > div{background:var(--velox-surface);corner-shape:round}
-body.velox-dashboard #velox-menu-lateral .velox-menu-interior nav button[aria-current=page]{background:transparent!important;border-color:transparent!important;color:var(--velox-primary)!important}
-body.velox-repartidor :is(.panel,.shop,.offer,.resumen-turno){background:var(--velox-surface);border-color:var(--velox-border);color:var(--velox-text);box-shadow:none}
-body.velox-repartidor :is(p,.badge,.password-toggle){color:var(--velox-muted)}
-body.velox-repartidor :is(.brand,.resumen-turno h3,.resumen-turno summary,.resumen-cifras strong){color:var(--velox-primary)}
-body.velox-repartidor :is(.resumen-cifras>div,.resumen-efectivo){background:var(--velox-raised)}
-body.velox-repartidor button:not(.secondary):not(.presence-switch):not(.password-toggle){background:var(--velox-primary);color:#21130c}
-body.velox-repartidor :is(button.secondary,.push-row button){background:transparent;color:var(--velox-primary);border-color:var(--velox-border)}
-body.velox-repartidor .error{color:#ffaaa0!important}
-body.velox-repartidor :is(.push-row,.resumen-turno .row,#vinculos .shop){border-color:var(--velox-border)}
-@media print{body.velox-ticket{color-scheme:light;background:#fff;color:#000}}
