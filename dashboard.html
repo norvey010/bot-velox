@@ -280,7 +280,35 @@ body.velox-dashboard :is(#carta-ampliada,#revision-carta-ampliada){background:#2
 body.velox-dashboard :is(#carta-ampliada,#revision-carta-ampliada)>header{background:#302017!important;color:#fff5e8!important;border-color:#745334!important}
 body.velox-dashboard :is(#carta-ampliada,#revision-carta-ampliada)>header button{background:transparent!important;color:#efbd69!important;border:1px solid #987044!important;border-radius:12px!important}
 body.velox-dashboard :is(#carta-ampliada,#revision-carta-ampliada) iframe{background:#21130c!important}
-</style><style id="velox-carta-cerrar-fidelidad">html body #carta-ampliada>header button,html body #revision-carta-ampliada>header button{background:transparent!important;background-image:none!important;color:#efbd69!important;border:1px solid #b98a43!important;box-shadow:none!important;border-radius:999px!important}html body #carta-ampliada>header,html body #revision-carta-ampliada>header{background:#21130c!important;color:#fff5e8!important}</style></head>
+</style><style id="velox-carta-cerrar-fidelidad">html body #carta-ampliada>header button,html body #revision-carta-ampliada>header button{background:transparent!important;background-image:none!important;color:#efbd69!important;border:1px solid #b98a43!important;box-shadow:none!important;border-radius:999px!important}html body #carta-ampliada>header,html body #revision-carta-ampliada>header{background:#21130c!important;color:#fff5e8!important}</style><style id="velox-inicio-chocolate">
+body.velox-dashboard:has(#sec-inicio:not(.hidden)){background:radial-gradient(ellipse at 95% 16%,#49250f 0%,transparent 38%),radial-gradient(ellipse at 80% 100%,#44230f 0%,transparent 35%),#21130c!important;min-height:100dvh}
+body.velox-dashboard:has(#sec-inicio:not(.hidden))>header{background:#21130c!important;border-bottom:0!important}
+#sec-inicio{color:#fff5e8!important;gap:12px!important;isolation:isolate}
+#sec-inicio .vi-hero{background:linear-gradient(90deg,#21130c 0%,#21130ce8 32%,#21130c55 72%,#21130c15),linear-gradient(0deg,#21130c,transparent 25%),url('/fondo-velox.png.jpeg') right 76%/auto 250% no-repeat!important;min-height:145px;padding:22px 14px 18px!important;border-radius:0!important;position:relative}
+#sec-inicio .vi-hero h2{font-size:clamp(24px,5.8vw,38px)!important;color:#fff5e8!important;max-width:78%;text-shadow:0 2px 8px #21130c}
+#sec-inicio .vi-hero p{font-size:13px!important;color:#f1dfcb!important;text-shadow:0 1px 5px #21130c}
+#sec-inicio .vi-hero:after{content:"";display:block;width:42px;height:3px;border-radius:4px;background:#efbd69;margin-top:12px}
+body.velox-dashboard #sec-inicio .vi-card{background:linear-gradient(120deg,#382315,#28170e)!important;background-image:linear-gradient(120deg,#382315,#28170e)!important;color:#fff5e8!important;border:1px solid #745034!important;border-radius:15px!important;corner-shape:round!important;box-shadow:none!important;padding:12px!important}
+#sec-inicio .vi-card:before,#sec-inicio .vi-card:after{content:none!important}
+body.velox-dashboard #sec-inicio .vi-money{border-color:#efbd69!important;box-shadow:0 0 14px #e6a44b20!important;min-height:80px}
+#sec-inicio .vi-money strong{color:#efbd69!important;font-size:clamp(25px,7vw,38px)!important}
+#sec-inicio .vi-symbol{background:#54331a!important;color:#efbd69!important;border:1px solid #745034}
+#sec-inicio .vi-small{min-height:70px!important}
+#sec-inicio .vi-label{color:#fff5e8!important;font-size:12px!important}
+#sec-inicio .vi-small strong{color:#fff5e8!important}
+#sec-inicio .vi-small svg,#sec-inicio .vi-row svg{color:#efbd69!important}
+#sec-inicio .vi-heading{font:700 clamp(17px,4.6vw,24px)/1.3 system-ui,sans-serif!important;color:#fff5e8!important;border-color:#efbd69!important}
+#sec-inicio .vi-row{padding:9px 0!important;color:#fff5e8!important}
+#sec-inicio .vi-row+.vi-row{border-color:#745034!important}
+#sec-inicio .vi-row strong{color:#efbd69!important;background:#513019;border-radius:12px;min-width:38px;text-align:center;padding:3px 8px}
+#sec-inicio .vi-actions{background:#2b1a10!important;border:1px solid #745034!important;border-radius:15px!important;padding:6px!important}
+#sec-inicio .vi-actions button{color:#fff5e8!important;min-height:58px!important;background:transparent!important;box-shadow:none!important}
+#sec-inicio .vi-actions button:first-child{background:linear-gradient(120deg,#81501f,#513019)!important;border:1px solid #b98a43!important;border-radius:12px!important}
+#sec-inicio .vi-actions button+button{border-left:1px solid #745034!important}
+#sec-inicio .vi-actions button:disabled{opacity:.45}
+#sec-inicio #inicio-estado{color:#d5c2ae!important}
+@media(min-width:768px){#sec-inicio .vi-hero{min-height:210px;background-size:auto,auto,auto 240%!important}#sec-inicio .vi-card{padding:18px!important}}
+</style></head>
 <body class="velox-dashboard text-slate-100 min-h-screen font-sans">
 
   <!-- Header -->
