@@ -10,22 +10,22 @@
 }
 
 :root {
-  color-scheme: dark;
-  --velox-page: #302017;
-  --velox-surface: #39271c;
-  --velox-raised: #493124;
-  --velox-inset: #281a12;
-  --velox-border: #806044;
-  --velox-frame: #806044;
-  --velox-edge: #b58a54;
-  --velox-text: #fff5e8;
-  --velox-muted: #d5c2ae;
-  --velox-primary: #94652f;
-  --velox-primary-hover: #704923;
-  --velox-focus: #94652f;
-  --velox-success: #8bd8ad;
-  --velox-warning: #ffce82;
-  --velox-panel: linear-gradient(150deg, #39271c, #39271c 48%, #302017 84%);
+  color-scheme: light;
+  --velox-page: #FFF3DD;
+  --velox-surface: #FFF8EA;
+  --velox-raised: #F4E3C9;
+  --velox-inset: #F9EBD2;
+  --velox-border: #D9BA91;
+  --velox-frame: #D9BA91;
+  --velox-edge: #C9A777;
+  --velox-text: #3C2519;
+  --velox-muted: #675044;
+  --velox-primary: #8C392A;
+  --velox-primary-hover: #782B1D;
+  --velox-focus: #8C392A;
+  --velox-success: #176B4C;
+  --velox-warning: #8A591A;
+  --velox-panel: linear-gradient(150deg, #FFF8EA, #FFF8EA 48%, #FFF3DD 84%);
   --velox-shadow: 0 16px 44px rgb(97 59 32 / 12%), inset 0 1px rgb(213 227 255 / 9%);
   --velox-radius-panel: .35rem 1.35rem;
   --velox-radius-card: .3rem .85rem;
@@ -50,11 +50,11 @@ body:not(.velox-ticket) {
 body .text-slate-400 { color: var(--velox-muted); }
 body .bg-red-600 {
   background-color: var(--velox-primary);
-  background-image: linear-gradient(115deg, #94652f, #94652f);
+  background-image: linear-gradient(115deg, #8C392A, #8C392A);
 }
 body .hover\:bg-red-700:hover:not(:disabled) {
   background-color: var(--velox-primary-hover);
-  background-image: linear-gradient(115deg, #704923, #704923);
+  background-image: linear-gradient(115deg, #782B1D, #782B1D);
 }
 body :where(button, a).bg-red-600 { box-shadow: inset 0 1px rgb(255 255 255 / 22%), 0 5px 18px rgb(130 72 43 / 30%); }
 :where(a, button, summary, input, select, textarea):focus-visible {
@@ -104,7 +104,7 @@ body:is(.velox-dashboard, :has(#tab-menu)) :is(input:not([type=checkbox]):not([t
   pointer-events: none;
   inset: 0 12% auto;
   height: 1px;
-  background: linear-gradient(90deg, transparent, #C28361, transparent);
+  background: linear-gradient(90deg, transparent, #C9A777, transparent);
   z-index: 1;
 }
 .velox-acceso-marca {
@@ -113,7 +113,7 @@ body:is(.velox-dashboard, :has(#tab-menu)) :is(input:not([type=checkbox]):not([t
   overflow: hidden;
   background:
     radial-gradient(ellipse at 80% 28%, rgb(89 56 32 / 36%), transparent 56%),
-    linear-gradient(155deg, #493124, #302017 76%);
+    linear-gradient(155deg, #F4E3C9, #FFF3DD 76%);
 }
 .velox-acceso-marca::before {
   content: "";
@@ -162,7 +162,7 @@ body:is(.velox-dashboard, :has(#tab-menu)) :is(input:not([type=checkbox]):not([t
   text-transform: uppercase;
 }
 .velox-marca, body:is(.velox-dashboard, :has(#tab-menu)) > header > div:first-child > div:first-child {
-  background: linear-gradient(145deg, #94652f, #704923 76%);
+  background: linear-gradient(145deg, #8C392A, #782B1D 76%);
   border: 1px solid rgb(170 105 73 / 45%);
   border-radius: var(--velox-radius-card);
   corner-shape: round;
@@ -210,7 +210,7 @@ body:is(.velox-dashboard, :has(#tab-menu)) :is(input:not([type=checkbox]):not([t
 
 /* Panel y navegación compartida con la carta */
 body:is(.velox-dashboard, :has(#tab-menu)) > header, body:has(#contenedor-menu) > header {
-  background: linear-gradient(125deg, rgb(57 39 28 / 97%), rgb(48 32 23 / 96%) 65%);
+  background: linear-gradient(125deg, rgb(255 248 234 / 97%), rgb(255 243 221 / 96%) 65%);
   border-color: var(--velox-border);
   box-shadow: 0 10px 36px rgb(97 59 32 / 14%);
 }
@@ -283,7 +283,7 @@ body:is(.velox-dashboard, :has(#tab-menu)) > main { padding-block-start: clamp(1
   min-width: 0;
   border-radius: var(--velox-radius-card);
   corner-shape: round;
-  background: linear-gradient(145deg, #39271c, #302017);
+  background: linear-gradient(145deg, #FFF8EA, #FFF3DD);
   box-shadow: inset 0 1px rgb(255 255 255 / 7%);
 }
 #resumen-pedidos > .grid > div::before {
@@ -293,7 +293,7 @@ body:is(.velox-dashboard, :has(#tab-menu)) > main { padding-block-start: clamp(1
   height: 2px;
   margin-bottom: .55rem;
   border-radius: 2px;
-  background: #94652f;
+  background: #8C392A;
 }
 #resumen-pedidos > .grid h3 {
   font-family: var(--velox-font-display);
@@ -325,8 +325,8 @@ body:is(.velox-dashboard, :has(#tab-menu)) > main { padding-block-start: clamp(1
   box-shadow: none;
 }
 #productos-editor-categorias button[aria-pressed=true], #contenedor-categorias button.bg-red-600 {
-  background: linear-gradient(115deg, #94652f, #94652f);
-  border-color: #94652f;
+  background: linear-gradient(115deg, #8C392A, #8C392A);
+  border-color: #8C392A;
   color: var(--velox-text);
 }
 :is(#carta-miniatura, #revision-miniatura) {
@@ -377,7 +377,7 @@ body:is(.velox-dashboard, :has(#tab-menu)) > main { padding-block-start: clamp(1
 
 /* Carta pública, personalización y confirmación */
 body:has(#contenedor-menu) > header {
-  background: radial-gradient(ellipse at 85% 0%, rgb(89 56 32 / 8%), transparent 36rem), #302017;
+  background: radial-gradient(ellipse at 85% 0%, rgb(89 56 32 / 8%), transparent 36rem), #FFF3DD;
   padding: clamp(.75rem, 2.4vw, 1.35rem) clamp(.8rem, 3vw, 2rem) .45rem;
 }
 #nombre-restaurante {
@@ -408,17 +408,17 @@ body:has(#contenedor-menu) > header {
   corner-shape: round;
   box-shadow: var(--velox-shadow);
 }
-#contenedor-menu .menu-product-reveal:hover { border-color: #AD795D; }
+#contenedor-menu .menu-product-reveal:hover { border-color: #C9A777; }
 #contenedor-menu .menu-product-reveal > div:first-child {
-  background: #493124;
+  background: #F4E3C9;
   border-color: var(--velox-border);
 }
 #contenedor-menu .menu-product-reveal h3 { letter-spacing: -.018em; }
 #contenedor-menu .menu-product-reveal button[data-action] { min-height: 2.75rem; }
 #contenedor-menu .menu-product-reveal span, #total-carrito, #total-modal-carrito { font-variant-numeric: tabular-nums; }
 #barra-carrito {
-  background: rgb(57 39 28 / 96%);
-  border-color: #806044;
+  background: rgb(255 248 234 / 96%);
+  border-color: #D9BA91;
   border-radius: var(--velox-radius-card);
   corner-shape: round;
   box-shadow: 0 14px 40px rgb(0 0 0 / 45%), 0 0 24px rgb(130 72 43 / 20%);
@@ -463,7 +463,7 @@ body:has(#contenedor-menu) > header {
 /* La vista en pantalla distingue la comanda; la impresión usa su formato térmico. */
 @media screen {
   html:has(.velox-ticket) {
-    background: radial-gradient(ellipse at 50% 0%, #493124, transparent 28rem), var(--velox-page);
+    background: radial-gradient(ellipse at 50% 0%, #F4E3C9, transparent 28rem), var(--velox-page);
   }
   body.velox-ticket {
     max-width: calc(100% - 1.5rem);
@@ -479,9 +479,9 @@ body:has(#contenedor-menu) > header {
     min-height: 2.75rem;
     border: 1px solid rgb(170 105 73 / 38%);
     border-radius: var(--velox-radius-control);
-    background: linear-gradient(115deg, #94652f, #94652f);
+    background: linear-gradient(115deg, #8C392A, #8C392A);
   }
-  .velox-ticket .line { border-color: #806044; }
+  .velox-ticket .line { border-color: #D9BA91; }
   .velox-ticket h2 { letter-spacing: .04em; }
   .velox-ticket .total { font-variant-numeric: tabular-nums; }
 }
@@ -593,7 +593,7 @@ body:has(#contenedor-menu) > header {
 
 .velox-aviso-editar {
   margin: .45rem 0 0;
-  color: #fff5e8;
+  color: #3C2519;
   font-size: .9rem;
   line-height: 1.5;
 }
@@ -625,7 +625,7 @@ body:has(#contenedor-menu) > header {
   gap: .5rem;
 }
 #revision-foto-controles[hidden] { display: none; }
-#revision-foto-quitar { color: #94652f; }
+#revision-foto-quitar { color: #8C392A; }
 
 #productos-body [data-editar-tarjeta] {
   position: absolute;
@@ -640,7 +640,7 @@ body:has(#contenedor-menu) > header {
 #producto-imagen-quitar {
   min-width: 44px;
   min-height: 44px;
-  color: #94652f;
+  color: #8C392A;
 }
 
 /* Fotos de la carta pública y del borrador, con su encuadre original. */
@@ -681,13 +681,13 @@ body :is(.bg-slate-900, .bg-slate-900\/50, .bg-slate-900\/70, .bg-slate-900\/80)
 body :is(.bg-slate-750, .bg-slate-800) { background-color: var(--velox-surface); }
 body :is(.bg-slate-600, .bg-slate-700, .bg-white\/5) { background-color: var(--velox-raised); }
 body :is(.border-slate-500, .border-slate-600, .border-slate-700, .border-slate-800, .border-white\/10) { border-color: var(--velox-border); }
-body :is(.bg-amber-500\/10, .bg-amber-950\/30, .bg-amber-950\/50) { background-color: #50391e; }
+body :is(.bg-amber-500\/10, .bg-amber-950\/30, .bg-amber-950\/50) { background-color: #FFF0D6; }
 body :is(.text-amber-200, .text-amber-300) { color: var(--velox-warning); }
-body :is(.bg-emerald-950\/40, .bg-emerald-950\/50) { background-color: #193b2a; }
+body :is(.bg-emerald-950\/40, .bg-emerald-950\/50) { background-color: #E3F3E9; }
 body :is(.text-emerald-200, .text-emerald-300) { color: var(--velox-success); }
-body :is(.bg-red-700\/10, .bg-red-950\/40, .bg-red-950\/50) { background-color: #492521; }
+body :is(.bg-red-700\/10, .bg-red-950\/40, .bg-red-950\/50) { background-color: #FCEEEE; }
 body :is(.text-red-200, .text-red-300, .text-red-400) { color: var(--velox-primary); }
-body .hover\:bg-slate-600:hover, body .hover\:bg-slate-700:hover { background-color: #513725; }
+body .hover\:bg-slate-600:hover, body .hover\:bg-slate-700:hover { background-color: #F3DFD1; }
 body .hover\:text-white:hover { color: var(--velox-text); }
 
 body:is(.velox-dashboard, :has(#tab-menu)) > header > div:first-child > div:first-child { color: #fff; }
@@ -696,22 +696,22 @@ body:is(.velox-dashboard, :has(#tab-menu)) > header > div:first-child > div:firs
 /* Acciones de foto destacadas en Editar carta y en el borrador de IA. */
 #form-producto .velox-foto-acciones button,
 #revision-edicion .velox-foto-acciones button {
-  background-color: var(--velox-primary, #94652f) !important;
-  border-color: var(--velox-primary, #94652f) !important;
+  background-color: var(--velox-primary, #8C392A) !important;
+  border-color: var(--velox-primary, #8C392A) !important;
   color: #fff !important;
   font-weight: 700 !important;
   box-shadow: 0 4px 10px rgb(89 56 32 / 20%);
 }
 #form-producto .velox-foto-acciones button:hover:not(:disabled),
 #revision-edicion .velox-foto-acciones button:hover:not(:disabled) {
-  background-color: var(--velox-primary-hover, #704923) !important;
-  border-color: var(--velox-primary-hover, #704923) !important;
+  background-color: var(--velox-primary-hover, #782B1D) !important;
+  border-color: var(--velox-primary-hover, #782B1D) !important;
 }
 
 
 /* Etiquetas de campos con contraste alto en el editor del borrador. */
 #revision-edicion #revision-menu-lista label.text-slate-300 {
-  color: #fff5e8 !important;
+  color: #3C2519 !important;
   font-weight: 600;
 }
 
@@ -735,7 +735,7 @@ body:not(.velox-ticket) button {
 }
 #contenedor-menu .menu-product-reveal button.velox-accion-opciones:hover:not(:disabled) {
   color: var(--velox-primary-hover) !important;
-  background: #493124 !important;
+  background: #F4E3C9 !important;
   border-color: var(--velox-primary-hover) !important;
 }
 #contenedor-menu .menu-product-reveal button.velox-accion-opciones:focus-visible {
@@ -890,7 +890,7 @@ body:not(.velox-ticket) button {
   flex: none;
   padding: .75rem .85rem;
   border-block-start: 1px solid var(--velox-border);
-  background: rgb(57 39 28 / 85%);
+  background: rgb(255 248 234 / 85%);
 }
 .velox-categoria-nueva {
   width: 100%;
@@ -927,7 +927,7 @@ body:not(.velox-ticket) button {
 /* Mantén el nombre y la descripción del editor como aparecen en la carta pública. */
 #productos-body > article h3,
 #revision-menu-lista [id^="revision-nombre-"] {
-  color: #fff5e8 !important;
+  color: #3C2519 !important;
 }
 #form-producto #prod-descripcion,
 #revision-menu-lista textarea[id^="revision-descripcion-"] {
@@ -935,17 +935,26 @@ body:not(.velox-ticket) button {
 }
 
 /* Identidad compartida */
-:root{--velox-page:#302017;--velox-surface:#39271c;--velox-raised:#493124;--velox-border:#806044;--velox-primary:#94652f;--velox-focus:#efbd69;--velox-radius-panel:14px;--velox-radius-card:12px;--velox-radius-control:9px}
-body:not(.velox-ticket){background:#302017}
-body.velox-dashboard #velox-menu-lateral{background:#302017!important;color:#fff5e8!important}#velox-menu-lateral .velox-menu-interior nav button{color:#fff5e8!important;border-bottom:1px solid #ffffff12}#velox-menu-lateral .velox-menu-interior nav button[aria-current=page]{background:#684323!important;border:1px solid #b98a43;color:#fff!important}#velox-menu-lateral .velox-menu-salir{border-color:#a88a65;color:#fff5e8!important}#velox-menu-titulo{font-family:Georgia,serif;color:#f4d39b}#velox-menu-cerrar{color:#fff5e8!important}
+:root{--velox-page:#FFF3DD;--velox-surface:#FFF8EA;--velox-raised:#F4E3C9;--velox-border:#D9BA91;--velox-primary:#8C392A;--velox-focus:#8C392A;--velox-radius-panel:14px;--velox-radius-card:12px;--velox-radius-control:9px}
+body:not(.velox-ticket){background:#FFF3DD}
+body.velox-dashboard #velox-menu-lateral{background:#FFF3DD!important;color:#3C2519!important}#velox-menu-lateral .velox-menu-interior nav button{color:#3C2519!important;border-bottom:1px solid #ffffff12}#velox-menu-lateral .velox-menu-interior nav button[aria-current=page]{background:#F3DFD1!important;border:1px solid #C9A777;color:#fff!important}#velox-menu-lateral .velox-menu-salir{border-color:#D9BA91;color:#3C2519!important}#velox-menu-titulo{font-family:Georgia,serif;color:#3C2519}#velox-menu-cerrar{color:#3C2519!important}
 
 /* Cristal ahumado: superficies y texto en pares de contraste. */
-:root{--velox-primary:#94652f;--velox-primary-hover:#805323;--velox-focus:#efbd69;--velox-panel:linear-gradient(145deg,#412b1e,#302017);--velox-shadow:0 8px 24px #0003,inset 0 1px #ffffff0d}
-body:not(.velox-ticket){background:radial-gradient(ellipse at top right,#68432155,transparent 42rem),#302017;color:var(--velox-text)}
+:root{--velox-primary:#8C392A;--velox-primary-hover:#782B1D;--velox-focus:#8C392A;--velox-panel:linear-gradient(145deg,#FFF8EA,#FFF3DD);--velox-shadow:0 8px 24px #0003,inset 0 1px #ffffff0d}
+body:not(.velox-ticket){background:radial-gradient(ellipse at top right,#C9A77722,transparent 42rem),#FFF3DD;color:var(--velox-text)}
 body:not(.velox-ticket) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),textarea,select){color:var(--velox-text);background-color:var(--velox-inset);border-color:var(--velox-border)}
-body:not(.velox-ticket) ::placeholder{color:#c9b39d;opacity:1}
+body:not(.velox-ticket) ::placeholder{color:#765C4D;opacity:1}
 body:not(.velox-ticket) :is(.text-gray-900,.text-gray-800,.text-slate-900,.text-slate-800,.text-black){color:var(--velox-text)}
 body:not(.velox-ticket) :is(.text-gray-500,.text-gray-600,.text-slate-500,.text-slate-600){color:var(--velox-muted)}
 body:not(.velox-ticket) :is(.bg-white,.bg-gray-50,.bg-gray-100,.bg-slate-50,.bg-slate-100){background-color:var(--velox-surface)}
-body:not(.velox-ticket) :is(.text-red-200,.text-red-300,.text-red-400){color:#ffaaa0}
+body:not(.velox-ticket) :is(.text-red-200,.text-red-300,.text-red-400){color:#A33131}
 @media print{body.velox-ticket{background:white;color:black;color-scheme:light}}
+
+/* Paleta gastronómica única. Estados semánticos y comanda térmica conservan su función. */
+body:not(.velox-ticket) :is(input,textarea,select){accent-color:var(--velox-primary)}
+body:not(.velox-ticket):not(:has(#contenedor-menu)) :is(.bg-red-600,.bg-red-700,.velox-marca){color:#fff!important}
+body:not(.velox-ticket):not(:has(#contenedor-menu)) :is(.bg-red-600,.bg-red-700,.velox-marca) .text-white{color:#fff!important}
+body:not(.velox-ticket):not(:has(#contenedor-menu)) :is(.text-red-500,.text-red-600){color:var(--velox-primary)}
+body:not(.velox-ticket) :is(.velox-acceso,.velox-registro){border-color:#C9A777;box-shadow:inset 0 0 0 1px #fff,0 8px 24px #3c251915}
+body:not(.velox-ticket) .velox-acceso-marca{background:radial-gradient(ellipse at 80% 28%,#C9A77733,transparent 56%),linear-gradient(155deg,#FFF8EA,#FFF3DD 76%)}
+@media print{html:has(body.velox-ticket),body.velox-ticket{background:#fff!important;color:#000!important;color-scheme:light!important}body.velox-ticket .line{border-color:#000!important}}

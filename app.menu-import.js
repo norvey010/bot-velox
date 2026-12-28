@@ -770,7 +770,7 @@ function renderizarRevisionMenu(i) {
         <div class="mt-3 space-y-2 border-t border-slate-700 pt-3">
           <div class="grid gap-3">${campo('nombre','Nombre del producto',p.nombre,'maxlength="200"')}${campo('precio','Precio en pesos (COP)',formatearPrecioCOP(p.precio),'inputmode="numeric"')}
             <label class="block text-xs text-slate-300">Descripción e ingredientes<textarea id="revision-descripcion-${i}" maxlength="5000" oninput="editarDatoBorrador(${i}, 'descripcion', this.value)" class="mt-1 w-full rounded-lg border border-slate-600 bg-slate-900 p-2 text-sm text-white" rows="3">${escaparHtmlUI(p.descripcion||'')}</textarea></label>
-            <label class="block text-xs text-slate-300">Categoría<select data-campo-revision="categoria" onchange="cambiarCategoriaBorrador(${i},this.value)" class="mt-1 w-full rounded-lg border border-slate-300 bg-[#FFFBF5] p-2 text-sm text-[#34251E]"><option value="" disabled${p.categoria ? '' : ' selected'}>Elige una categoría</option>${categoriasHtml}<option value="__nueva_categoria__">＋ Crear categoría…</option></select><input data-revision-categoria-nueva="${i}" maxlength="120" value="" placeholder="Nombre de la nueva categoría" oninput="editarDatoBorrador(${i}, 'categoria', this.value)" class="mt-2 w-full rounded-lg border border-slate-300 bg-[#FFFBF5] p-2 text-sm text-[#34251E]" hidden></label>
+            <label class="block text-xs text-slate-300">Categoría<select data-campo-revision="categoria" onchange="cambiarCategoriaBorrador(${i},this.value)" class="mt-1 w-full rounded-lg border border-slate-300 bg-[#FFF8EA] p-2 text-sm text-[#3C2519]"><option value="" disabled${p.categoria ? '' : ' selected'}>Elige una categoría</option>${categoriasHtml}<option value="__nueva_categoria__">＋ Crear categoría…</option></select><input data-revision-categoria-nueva="${i}" maxlength="120" value="" placeholder="Nombre de la nueva categoría" oninput="editarDatoBorrador(${i}, 'categoria', this.value)" class="mt-2 w-full rounded-lg border border-slate-300 bg-[#FFF8EA] p-2 text-sm text-[#3C2519]" hidden></label>
           </div>
           <div class="velox-foto-producto space-y-2" role="group" aria-labelledby="revision-foto-titulo">
             <span id="revision-foto-titulo" class="block font-semibold">Foto del producto · Opcional</span>
@@ -787,9 +787,9 @@ function renderizarRevisionMenu(i) {
               <button id="revision-foto-quitar" type="button" aria-label="Quitar foto" onclick="quitarFotoBorradorMenu(${i})" class="min-h-11 min-w-11 rounded-lg text-2xl">×</button>
             </div>
           </div>
-          <section class="velox-editor-personalizacion mt-4 rounded-xl border border-[#D7C2AD] bg-[#FFFBF5] p-3 text-[#34251E]" id="revision-opciones-${i}">
+          <section class="velox-editor-personalizacion mt-4 rounded-xl border border-[#D9BA91] bg-[#FFF8EA] p-3 text-[#3C2519]" id="revision-opciones-${i}">
             <h3 class="text-base font-bold">Personalizar este producto</h3>
-            <p class="mt-1 text-sm text-[#76695F]">Puedes crear variantes para tu producto, como sabores o tamaños.</p>
+            <p class="mt-1 text-sm text-[#765C4D]">Puedes crear variantes para tu producto, como sabores o tamaños.</p>
             ${p.revision_opciones ? `<p role="status" class="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">Comprueba los nombres y el máximo de opciones que puede elegir el cliente.</p>` : ''}
             ${gruposParecidosCliente(p.opciones).map(([a,b])=>`<p class="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">¿«${escaparHtmlUI(a)}» y «${escaparHtmlUI(b)}» son el mismo grupo? Revisa sus nombres.</p>`).join('')}
             <div id="revision-elecciones-previa-${i}" class="mt-3">${crearVistaProductoCliente({...p, imagen_url:foto},`borrador-${i}`)}</div>

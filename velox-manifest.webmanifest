@@ -5,8 +5,8 @@
   "start_url": "/dashboard.html",
   "scope": "/dashboard.html",
   "display": "standalone",
-  "background_color": "#eee6dc",
-  "theme_color": "#593820",
+  "background_color": "#F9EBD2",
+  "theme_color": "#8C392A",
   "icons": [
     {
       "src": "/velox-icon-192.png",

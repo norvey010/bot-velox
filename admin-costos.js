@@ -81,7 +81,7 @@ function filaVacia(tbody, columnas, texto) {
   const fila = document.createElement('tr');
   const td = document.createElement('td');
   td.colSpan = columnas;
-  td.className = 'p-4 text-center text-sm text-[#69544A]';
+  td.className = 'p-4 text-center text-sm text-[#675044]';
   td.textContent = texto;
   fila.append(td);
   tbody.replaceChildren(fila);
@@ -165,7 +165,7 @@ function renderizarAlertaConsumoOpenAI(alerta) {
     return;
   }
   if (!alerta.limite_configurado) {
-    caja.classList.add('border-[#D7C2AD]', 'bg-[#FFFBF5]', 'text-[#69544A]');
+    caja.classList.add('border-[#D9BA91]', 'bg-[#FFF8EA]', 'text-[#675044]');
     caja.textContent = 'Consumo OpenAI conectado. Para calcular el porcentaje restante hace falta un límite mensual de gasto en OpenAI.';
     return;
   }
@@ -205,11 +205,11 @@ function renderizarCategorias(categorias) {
   filas.sort((a, b) => (Number(b[1].COP) + Number(b[1].USD)) - (Number(a[1].COP) + Number(a[1].USD)));
   for (const [categoria, valores] of filas) {
     const div = document.createElement('div');
-    div.className = 'flex flex-wrap justify-between gap-2 border-b border-[#E6D8C9] pb-2';
+    div.className = 'flex flex-wrap justify-between gap-2 border-b border-[#E5CFAC] pb-2';
     const nombre = document.createElement('span');
     nombre.textContent = nombresCategoria[categoria] || categoria;
     const total = document.createElement('span');
-    total.className = 'font-semibold text-[#2B211B]';
+    total.className = 'font-semibold text-[#3C2519]';
     total.textContent = mostrarMoneda(valores.COP, 'COP') +
       (Number(valores.USD) ? ' · ' + mostrarMoneda(valores.USD, 'USD') : '');
     div.append(nombre, total);
@@ -225,7 +225,7 @@ function renderizarMovimientos(movimientos, restaurantes) {
   const fragmento = document.createDocumentFragment();
   for (const mov of movimientos) {
     const fila = document.createElement('tr');
-    fila.className = 'border-t border-[#E6D8C9]';
+    fila.className = 'border-t border-[#E5CFAC]';
     celda(fila, mov.fecha);
     celda(fila, mov.tipo === 'ingreso' ? (mov.servicio_personalizado || 'Ingreso') : (mov.servicio_personalizado || nombresCategoria[mov.categoria] || 'Gasto'));
     const detalle = mov.descripcion + (mov.referencia ? ' · ' + mov.referencia : '');
@@ -236,7 +236,7 @@ function renderizarMovimientos(movimientos, restaurantes) {
     const boton = document.createElement('button');
     boton.type = 'button';
     boton.dataset.anular = mov.id;
-    boton.className = 'rounded-md border border-[#D7C2AD] px-2 py-1 text-xs hover:bg-[#F0E3D5]';
+    boton.className = 'rounded-md border border-[#D9BA91] px-2 py-1 text-xs hover:bg-[#F4E3C9]';
     boton.textContent = 'Anular';
     accion.append(boton);
     fragmento.append(fila);
@@ -252,7 +252,7 @@ function renderizarRestaurantes(restaurantes) {
     const fragmento = document.createDocumentFragment();
     for (const r of ordenUtilidad) {
       const fila = document.createElement('tr');
-      fila.className = 'border-t border-[#E6D8C9]';
+      fila.className = 'border-t border-[#E5CFAC]';
       celda(fila, r.restaurante);
       celda(fila, mostrarMoneda(r.ingresos_cop, 'COP'));
       celda(fila, mostrarMoneda(r.gastos_directos_cop, 'COP'));
@@ -290,7 +290,7 @@ async function solicitarAdmin(url, opciones = {}) {
 }
 function estadoFacturas(texto, conectado = false) {
   $('gmail-status').textContent = texto;
-  $('gmail-status').className = `rounded-lg border border-[#D7C2AD] p-3 text-sm ${conectado ? 'bg-emerald-50 text-emerald-900' : 'bg-[#FFF8EF] text-[#69544A]'}`;
+  $('gmail-status').className = `rounded-lg border border-[#D9BA91] p-3 text-sm ${conectado ? 'bg-emerald-50 text-emerald-900' : 'bg-[#FFF8EA] text-[#675044]'}`;
 }
 const fechaFactura = valor => valor ? new Date(valor).toLocaleDateString('es-CO') : 'Fecha no detectada';
 const dineroFactura = (valor, moneda) => valor == null ? 'Por revisar' : new Intl.NumberFormat('es-CO', { style: 'currency', currency: moneda || 'USD', maximumFractionDigits: 2 }).format(Number(valor));
@@ -375,24 +375,24 @@ async function cargarFacturas(auto = true) {
   list.replaceChildren();
   if (!registros.length) {
     const vacio = document.createElement('p');
-    vacio.className = 'py-4 text-sm text-[#69544A]';
+    vacio.className = 'py-4 text-sm text-[#675044]';
     vacio.textContent = 'No hay facturas ni movimientos para esos filtros.';
     list.append(vacio);
     return;
   }
   for (const registro of registros) {
     const card = document.createElement('details');
-    card.className = 'rounded-lg border border-[#E6D8C9] bg-white/50';
+    card.className = 'rounded-lg border border-[#E5CFAC] bg-white/50';
     const resumen = document.createElement('summary');
     resumen.className = 'flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-3 py-2.5';
     const texto = document.createElement('div');
     texto.className = 'min-w-0 flex-1';
     const titulo = document.createElement('p');
-    titulo.className = 'truncate text-sm font-semibold text-[#241A15]';
+    titulo.className = 'truncate text-sm font-semibold text-[#3C2519]';
     const detalle = document.createElement('p');
-    detalle.className = 'mt-0.5 text-xs text-[#69544A]';
+    detalle.className = 'mt-0.5 text-xs text-[#675044]';
     const valor = document.createElement('span');
-    valor.className = 'shrink-0 text-sm font-semibold text-[#241A15]';
+    valor.className = 'shrink-0 text-sm font-semibold text-[#3C2519]';
     if (registro.tipoRegistro === 'movimiento') {
       titulo.textContent = (registro.servicio_personalizado || nombres[registro.provider] || registro.provider || 'Otro') + ' · Movimiento de gasto';
       detalle.textContent = fechaFactura(registro.fecha) + ' · ' + (registro.anulado_en ? 'Anulado' : 'Movimiento manual');
@@ -403,7 +403,7 @@ async function cargarFacturas(auto = true) {
       const descripcion = [registro.descripcion, registro.referencia].filter(Boolean).join(' · ');
       if (descripcion) {
         const nota = document.createElement('p');
-        nota.className = 'border-t border-[#E6D8C9] px-3 py-2 text-xs text-[#69544A]';
+        nota.className = 'border-t border-[#E5CFAC] px-3 py-2 text-xs text-[#675044]';
         nota.textContent = descripcion;
         card.append(nota);
       }
@@ -422,18 +422,18 @@ async function cargarFacturas(auto = true) {
     resumen.append(texto, valor);
     card.append(resumen);
     const contenido = document.createElement('div');
-    contenido.className = 'flex flex-wrap items-center gap-2 border-t border-[#E6D8C9] p-3';
+    contenido.className = 'flex flex-wrap items-center gap-2 border-t border-[#E5CFAC] p-3';
     for (const [indice, archivo] of (Array.isArray(registro.files) ? registro.files : []).entries()) {
       const boton = document.createElement('button');
       boton.type = 'button';
-      boton.className = 'rounded-lg border border-[#D7C2AD] px-3 py-2 text-xs text-[#241A15]';
+      boton.className = 'rounded-lg border border-[#D9BA91] px-3 py-2 text-xs text-[#3C2519]';
       boton.textContent = registro.files.length === 1 ? 'Ver PDF' : 'Ver ' + (archivo.name || 'comprobante');
       boton.addEventListener('click', () => abrirComprobante(registro.id, indice).catch(error => { $('data-message').textContent = error.message; }));
       contenido.append(boton);
     }
     const editar = document.createElement('button');
     editar.type = 'button';
-    editar.className = 'rounded-lg border border-[#D7C2AD] px-3 py-2 text-xs text-[#241A15]';
+    editar.className = 'rounded-lg border border-[#D9BA91] px-3 py-2 text-xs text-[#3C2519]';
     editar.textContent = 'Corregir';
     editar.addEventListener('click', () => abrirEdicionFactura(registro));
     contenido.append(editar);
@@ -449,13 +449,13 @@ async function cargarFacturas(auto = true) {
     const notaRepetida = 'Importe, fecha y moneda revisados en el panel; comprobante original guardado. Sin uso de IA.';
     if (notaImportacion && notaImportacion !== notaRepetida) {
       const nota = document.createElement('p');
-      nota.className = 'w-full text-xs text-[#69544A]';
+      nota.className = 'w-full text-xs text-[#675044]';
       nota.textContent = notaImportacion;
       contenido.append(nota);
     }
     if (registro.description) {
       const descripcion = document.createElement('p');
-      descripcion.className = 'w-full text-xs text-[#69544A]';
+      descripcion.className = 'w-full text-xs text-[#675044]';
       descripcion.textContent = registro.description;
       contenido.append(descripcion);
     }
@@ -549,7 +549,7 @@ $('read-invoice').addEventListener('click', async () => {
   button.disabled = true;
   button.textContent = 'Leyendo PDF…';
   message.textContent = 'Extrayendo texto localmente; no se usa IA…';
-  message.className = 'text-sm text-[#69544A]';
+  message.className = 'text-sm text-[#675044]';
   try {
     const data = new FormData();
     data.append('provider', provider);
@@ -568,7 +568,7 @@ $('read-invoice').addEventListener('click', async () => {
     message.textContent = parsed.length
       ? 'Detecté ' + parsed.join(', ') + '. Revisa los datos y guarda.'
       : (fields.texto_detectado ? 'Revisa el proveedor y los datos del PDF antes de guardar.' : 'PDF escaneado: escribe los datos manualmente.');
-    message.className = 'text-sm ' + (parsed.length ? 'text-[#256444]' : 'text-[#69544A]');
+    message.className = 'text-sm ' + (parsed.length ? 'text-[#256444]' : 'text-[#675044]');
   } catch (error) {
     message.textContent = error.message;
     message.className = 'text-sm text-red-700';
@@ -585,7 +585,7 @@ $('manual-invoice-form').addEventListener('submit', async event => {
   button.textContent = 'Leyendo y guardando…';
   const message = $('manual-invoice-message');
   message.textContent = 'Guardando el comprobante privado y registrando el gasto…';
-  message.className = 'text-sm text-[#69544A]';
+  message.className = 'text-sm text-[#675044]';
   try {
     const result = await solicitarAdmin('/api/admin/facturas/manual', { method: 'POST', body: new FormData(form) });
     form.reset();
@@ -829,7 +829,7 @@ function activarPestana(nombre) {
     const activa = id === principal;
     boton.className = activa
       ? 'rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white'
-      : 'rounded-lg px-3 py-2 text-sm font-semibold text-[#69544A]';
+      : 'rounded-lg px-3 py-2 text-sm font-semibold text-[#675044]';
     boton.setAttribute('aria-selected', String(activa));
   }
 
@@ -978,7 +978,7 @@ async function cargarAcumulado() {
     if (!filas.length) return filaVacia(tbody, 2, 'No hay gastos en este período.');
     const fragmento = document.createDocumentFragment();
     for (const [nombre, servicio] of filas) {
-      const fila = document.createElement('tr'); fila.className = 'border-t border-[#E6D8C9]';
+      const fila = document.createElement('tr'); fila.className = 'border-t border-[#E5CFAC]';
       celda(fila, nombre);
       celda(fila, servicio.sinTasa ? 'Falta tasa para convertir a COP' : mostrarMoneda(servicio.totalCop, 'COP'));
       fragmento.append(fila);

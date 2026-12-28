@@ -3,8 +3,8 @@
   "short_name": "Velox Repartos",
   "start_url": "/domiciliario.html",
   "display": "standalone",
-  "background_color": "#f7eee2",
-  "theme_color": "#593820",
+  "background_color": "#FFF3DD",
+  "theme_color": "#8C392A",
   "icons": [
     {
       "src": "/domiciliario-icon.svg",
