@@ -73,14 +73,8 @@
         overflow-wrap: anywhere;
         line-height: 1.15;
     }
-    .carta-categorias-marco[data-mas]::after {
-        content: "";
-        position: absolute;
-        inset: 0 0 0 auto;
-        width: .85rem;
-        pointer-events: none;
-        background: linear-gradient(to right, transparent, var(--velox-surface));
-    }
+    /* Sin velo sobre los nombres de las categorías desplazables. */
+    .carta-categorias-marco[data-mas]::after { content: none; }
     #alternar-busqueda-carta {
         width: 2.75rem;
         height: 2.75rem;
@@ -173,7 +167,7 @@ body:has(#contenedor-menu)>header::before{background:none!important}
 #estado-servicio{color:#8A591A!important;background:#FFF0D6!important;border-color:#E8C58E!important}
 #navegacion-carta #contenedor-categorias button{display:inline-flex;align-items:center;gap:6px;padding:.5rem .65rem!important;background:transparent!important;background-image:none!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;color:#202927!important;box-shadow:none!important;white-space:nowrap}
 #navegacion-carta #contenedor-categorias button[aria-pressed=true]{color:#26766B!important;border-bottom-color:#26766B!important}
-#alternar-busqueda-carta,#buscar-plato-carta{background:#FFFDF9!important;color:#202927!important;border:1px solid #E7DED0!important;border-radius:12px!important}
+#buscar-plato-carta{background:#FFFDF9!important;color:#202927!important;border:1px solid #E7DED0!important;border-radius:12px!important}
 #contenedor-menu{padding-inline:clamp(.85rem,3vw,1.5rem)}
 #contenedor-menu h2{display:flex;align-items:center;gap:8px;border:0!important;padding:0!important;color:#202927!important;font-family:Georgia,serif;font-size:clamp(1.35rem,5vw,2.2rem)}
 #contenedor-menu h2>span{color:#202927!important}
@@ -268,7 +262,7 @@ body:has(#contenedor-menu)>header{
   background:transparent!important;color:#1B5E55!important;
   border-radius:0!important;border-bottom-color:#26766B!important
 }
-#alternar-busqueda-carta{background:rgba(255,255,255,.78)!important;border-color:rgba(197,179,153,.40)!important}
+#navegacion-carta #alternar-busqueda-carta{background:transparent!important;background-image:none!important;color:#202927!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 #contenedor-menu .menu-product-reveal{
   background:linear-gradient(155deg,rgba(255,255,255,.73),rgba(218,204,183,.16))!important;
   border:1px solid rgba(197,179,153,.52)!important;
