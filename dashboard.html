@@ -827,9 +827,15 @@ body.velox-dashboard #sec-inicio .vi-small+.vi-small{border-left:1px solid #7450
     </dialog>
   </dialog>
   <dialog id="carta-ampliada" aria-labelledby="carta-ampliada-titulo">
-    <div class="flex items-center justify-between gap-3 border-b border-slate-700 p-3">
+    <div class="velox-carta-barra flex items-center justify-between gap-3 border-b border-slate-700 p-3">
       <h2 id="carta-ampliada-titulo" class="font-semibold">Carta publicada</h2>
-      <button type="button" onclick="document.getElementById('carta-ampliada').close()" class="rounded-lg bg-slate-700 px-4 py-2 text-sm" autofocus>Cerrar ✕</button>
+      <div class="velox-carta-controles">
+        <button id="carta-ampliar-pantalla" type="button" onclick="alternarPantallaCarta()" aria-label="Pantalla completa de la carta" aria-pressed="false" title="Ampliar carta">
+          <svg class="velox-carta-icono-ampliar" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
+          <svg class="velox-carta-icono-reducir" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h5V3m8 0v5h5M8 21v-5H3m13 5v-5h5"/></svg>
+        </button>
+        <button type="button" onclick="document.getElementById('carta-ampliada').close()" class="rounded-lg bg-slate-700 px-4 py-2 text-sm" autofocus>Cerrar ✕</button>
+      </div>
     </div>
     <iframe id="carta-ampliada-frame" title="Carta del restaurante en tamaño completo"></iframe>
     <footer id="carta-borrador-acceso" class="shrink-0 border-t border-slate-700 bg-slate-900 p-3" hidden>
@@ -2444,6 +2450,15 @@ body.velox-dashboard #sec-inicio .vi-small+.vi-small{border-left:1px solid #7450
       document.body.style.overflow = 'hidden';
     }
 
+    function alternarPantallaCarta() {
+      const dialogo = document.getElementById('carta-ampliada');
+      if (!dialogo.open) return;
+      const ampliada = dialogo.toggleAttribute('data-pantalla-completa');
+      const boton = document.getElementById('carta-ampliar-pantalla');
+      boton.setAttribute('aria-pressed', String(ampliada));
+      boton.title = ampliada ? 'Restaurar tamaño' : 'Ampliar carta';
+    }
+
     async function irAlBorradorDesdeCarta() {
       if (!borradorMenu) { actualizarAccesoBorradorCarta(); return; }
       const dialogo = document.getElementById('carta-ampliada');
@@ -2455,6 +2470,10 @@ body.velox-dashboard #sec-inicio .vi-small+.vi-small{border-left:1px solid #7450
     }
 
     document.getElementById('carta-ampliada').addEventListener('close', () => {
+      document.getElementById('carta-ampliada').removeAttribute('data-pantalla-completa');
+      const botonAmpliar = document.getElementById('carta-ampliar-pantalla');
+      botonAmpliar.setAttribute('aria-pressed', 'false');
+      botonAmpliar.title = 'Ampliar carta';
       document.body.style.overflow = '';
       document.getElementById('carta-ampliada-frame').removeAttribute('src');
       document.getElementById('carta-miniatura').focus();
@@ -3049,6 +3068,32 @@ body.velox-dashboard #velox-menu-lateral .velox-menu-interior nav button[aria-cu
 body.velox-dashboard #velox-menu-lateral .velox-menu-interior nav button:disabled{color:#697671!important}
 body.velox-dashboard #velox-menu-lateral .velox-menu-salir{color:#202927!important}
 @media(min-width:768px){body.velox-dashboard #sec-inicio .vi-hero{min-height:180px;background-size:auto,auto,auto 235%!important}}
+</style>
+<style id="velox-carta-ampliar-pantalla">
+  #carta-ampliada .velox-carta-barra { flex: 0 0 auto; }
+  #carta-ampliada .velox-carta-controles { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  #carta-ampliar-pantalla { display:grid; place-items:center; width:44px; height:44px; padding:0; border:1px solid var(--velox-edge); border-radius:10px; color:var(--velox-text); background:transparent; }
+  #carta-ampliar-pantalla:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+  #carta-ampliar-pantalla .velox-carta-icono-reducir,
+  #carta-ampliar-pantalla[aria-pressed="true"] .velox-carta-icono-ampliar { display:none; }
+  #carta-ampliar-pantalla[aria-pressed="true"] .velox-carta-icono-reducir { display:block; }
+  body.velox-dashboard #carta-ampliada[open][data-pantalla-completa] {
+    position:fixed!important; inset:0!important; margin:0!important;
+    width:100%!important; max-width:none!important;
+    height:100vh!important; height:100dvh!important; max-height:none!important;
+    box-sizing:border-box; border:0!important; border-radius:0!important; overflow:hidden;
+    padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+  }
+  #carta-ampliada[data-pantalla-completa] .velox-carta-barra { padding:4px 10px; gap:6px; }
+  #carta-ampliada[data-pantalla-completa] .velox-carta-barra h2 { min-width:0; font-size:.88rem; }
+  #carta-ampliada[data-pantalla-completa] .velox-carta-controles { gap:6px; }
+  #carta-ampliada[data-pantalla-completa] .velox-carta-controles>button:last-child { min-height:44px; padding:4px 10px; }
+  #carta-ampliada[data-pantalla-completa] #carta-ampliada-frame { display:block; flex:1 1 0; width:100%; min-height:0; }
+  @media(max-width:360px) {
+    #carta-ampliada .velox-carta-barra { gap:6px; padding-inline:8px; }
+    #carta-ampliada .velox-carta-controles { gap:4px; }
+    #carta-ampliada .velox-carta-controles>button:last-child { padding-inline:8px; }
+  }
 </style>
 </body>
 </html>
