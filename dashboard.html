@@ -445,6 +445,34 @@ body.velox-dashboard #sec-inicio #inicio-estado{font-size:11px;color:#675044!imp
 #sec-inicio #inicio-estado.vi-inicio-estado-ok{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(min-width:768px){body.velox-dashboard #sec-inicio:not(.hidden){gap:24px!important;padding:12px 12px 24px}.vi-inicio-fila{min-height:50px}}
 </style>
+<style id="velox-resumen-dia">
+/* Resumen del día: bloque único. Mantiene los estilos de la identidad vigente. */
+body.velox-dashboard #sec-inicio .vi-resumen-dia{width:100%;min-width:0;overflow:hidden;background:#FFF8EA;border:1px solid #E5CFAC;border-radius:18px;box-shadow:0 5px 14px #3C251916}
+body.velox-dashboard #sec-inicio #inicio-resumen-titulo{display:flex;align-items:center;gap:10px;margin:0;padding:12px 15px;background:#8C392A;color:#fff!important;font-size:17px;line-height:1.3;font-weight:700}
+#sec-inicio #inicio-resumen-titulo svg{flex:none}
+#sec-inicio .vi-resumen-contenido{padding:13px 14px}
+body.velox-dashboard #sec-inicio .vi-resumen-dia .vi-inicio-total{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center;gap:12px;padding:0 0 13px!important}
+#sec-inicio .vi-inicio-cobro{min-width:0}
+#sec-inicio .vi-resumen-dia .vi-inicio-etiqueta{font-size:14px;font-weight:650}
+#sec-inicio .vi-resumen-dia #inicio-cobrado{font-size:clamp(26px,7vw,43px);margin-top:4px}
+#sec-inicio .vi-resumen-dia #inicio-metodos{margin:0;min-width:0;border-left:1px solid #E5CFAC;padding-left:12px;display:flex;flex-direction:column-reverse;gap:6px}
+#sec-inicio .vi-resumen-dia .vi-pagos-detalle{display:flex;flex-direction:column;gap:7px;margin:0}
+#sec-inicio .vi-resumen-dia .vi-pagos-detalle>div{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+#sec-inicio .vi-resumen-dia .vi-pagos-detalle>div>span{font-size:12px;font-weight:500;min-width:0;overflow-wrap:anywhere}
+#sec-inicio .vi-resumen-dia .vi-pagos-detalle strong{font-size:13px;line-height:1.3;margin:0;text-align:right;min-width:0}
+#sec-inicio .vi-resumen-dia .vi-pagos-barra{height:3px}
+#sec-inicio .vi-inicio-pedidos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.65fr);align-items:center;gap:8px;padding-top:13px}
+#sec-inicio .vi-inicio-pedidos h3{display:flex;align-items:center;gap:6px;margin:0;font-size:12px;font-weight:700;line-height:1.25;color:#3C2519}
+#sec-inicio .vi-inicio-pedidos h3 svg{flex:none;color:#8C392A}
+#sec-inicio .vi-resumen-dia .vi-inicio-indicadores{gap:0;padding:0;border:0;text-align:center}
+#sec-inicio .vi-resumen-dia .vi-inicio-indicadores>div{border-left:1px solid #E5CFAC;padding:0 3px}
+#sec-inicio .vi-resumen-dia .vi-inicio-indicadores strong{font-size:clamp(20px,5.5vw,28px);overflow-wrap:anywhere}
+#sec-inicio .vi-resumen-dia .vi-inicio-indicadores span{font-size:11px;line-height:1.3}
+body.velox-dashboard #sec-inicio .vi-inicio-grupo .vi-inicio-fila{padding:10px 12px;background:#FFF8EA;border-radius:13px;box-shadow:0 4px 12px #3C25190b}
+body.velox-dashboard #sec-inicio .vi-inicio-grupo .vi-inicio-fila strong{background:#F4E3C9;color:#8C392A!important;border-radius:10px;min-width:40px;text-align:center;padding:5px 8px}
+@media(max-width:350px){#sec-inicio .vi-resumen-contenido{padding:12px 10px}#sec-inicio .vi-inicio-pedidos{grid-template-columns:1fr;gap:8px}#sec-inicio .vi-inicio-pedidos h3 span br{display:none}#sec-inicio .vi-resumen-dia .vi-inicio-indicadores>div:first-child{border-left:0}#sec-inicio .vi-resumen-dia .vi-inicio-indicadores span{font-size:12px}}
+@media(min-width:768px){#sec-inicio .vi-resumen-contenido{padding:18px 22px}#sec-inicio .vi-inicio-pedidos h3{font-size:15px}#sec-inicio .vi-resumen-dia .vi-pagos-detalle>div>span,#sec-inicio .vi-resumen-dia .vi-pagos-detalle strong,#sec-inicio .vi-resumen-dia .vi-inicio-indicadores span{font-size:14px}}
+</style>
 <style id="velox-identidad-gastronomica">
 /* Identidad administrativa gastronómica. La carta ya aprobada conserva su estilo. */
 html:has(body.velox-dashboard){color-scheme:light}
@@ -657,25 +685,29 @@ body.velox-dashboard #producto-imagen-quitar{background:#39251B!important;color:
 
 <section id="sec-inicio" aria-label="Inicio">
   <div class="vi-hero"><p>Bienvenido,</p><h2 id="vi-restaurante">Tu restaurante</h2><p>Gestión y control en tiempo real.</p></div>
+  <div class="vi-resumen-dia" aria-labelledby="inicio-resumen-titulo">
+    <h2 id="inicio-resumen-titulo"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M3 12h4v9H3zM10 3h4v18h-4zM17 8h4v13h-4z"/></svg>Resumen del día</h2>
+    <div class="vi-resumen-contenido">
   <div class="vi-inicio-total">
-    <span class="vi-inicio-etiqueta">Total cobrado hoy</span><strong id="inicio-cobrado">—</strong>
+    <div class="vi-inicio-cobro"><span class="vi-inicio-etiqueta">Total cobrado</span><strong id="inicio-cobrado">—</strong></div>
     <div id="inicio-metodos" aria-label="Métodos de pago">
       <div class="vi-pagos-barra" aria-hidden="true"><span id="inicio-barra-efectivo" style="width:0%;background:#8C392A"></span><span id="inicio-barra-transferencia" style="width:0%;background:#9cb8a0"></span><span id="inicio-barra-datafono" style="width:0%;background:#ce9570"></span><span id="inicio-barra-otros" style="width:0%;background:#b5a294"></span></div>
       <div class="vi-pagos-detalle" aria-live="polite"><div id="inicio-metodo-efectivo"><span><i aria-hidden="true" style="background:#8C392A"></i>Efectivo</span><strong id="inicio-pago-efectivo">—</strong></div><div id="inicio-metodo-transferencia"><span><i aria-hidden="true" style="background:#9cb8a0"></i>Transferencia</span><strong id="inicio-pago-transferencia">—</strong></div><div id="inicio-metodo-datafono"><span><i aria-hidden="true" style="background:#ce9570"></i>Datáfono</span><strong id="inicio-pago-datafono">—</strong></div><div id="inicio-metodo-otros" hidden><span><i aria-hidden="true" style="background:#b5a294"></i>Otros / sin registrar</span><strong id="inicio-pago-otros">—</strong></div></div>
     </div>
   </div>
-  <div class="vi-inicio-grupo">
-    <h2>Pedidos de hoy</h2>
+  <div class="vi-inicio-pedidos">
+    <h3><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v14H3z M3 7l4-4h10l4 4 M9 12h6"/></svg><span>Pedidos <br>de hoy</span></h3>
     <div class="vi-inicio-indicadores">
       <div><strong id="inicio-recibidos">—</strong><span>Recibidos</span></div>
       <div><strong id="inicio-entregados">—</strong><span>Entregados</span></div>
-      <div><strong id="inicio-activos">—</strong><span>Activos</span></div>
+      <div><strong id="inicio-reparto">—</strong><span>En reparto</span></div>
+    </div>
+  </div>
     </div>
   </div>
   <div class="vi-inicio-grupo">
     <h2>Operación en tiempo real</h2>
     <div class="vi-inicio-fila"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v14H3z M3 7l4-4h10l4 4 M9 12h6"/></svg><span>Pendientes sin asignar</span><strong id="inicio-preparacion">—</strong></div>
-    <div class="vi-inicio-fila"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M15 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M6 17l4-8h5l3 8"/></svg><span>En reparto</span><strong id="inicio-reparto">—</strong></div>
     <div class="vi-inicio-fila" hidden style="display:none!important"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M20 21v-2a4 4 0 0 0-3-4"/></svg><span>Repartidores disponibles</span><strong id="inicio-disponibles">—</strong></div>
   </div>
   <div id="inicio-alertas" class="vi-inicio-alertas" hidden aria-label="Pedidos que requieren atención" aria-live="polite">
@@ -1444,33 +1476,45 @@ body.velox-dashboard #producto-imagen-quitar{background:#39251B!important;color:
         if(id==='otros')document.getElementById('inicio-metodo-otros').hidden=!pagos||valor===0;
       });
     }
+    function contarRepartoInicio(asignados,rango){
+      const desde=Date.parse(rango.desde), hasta=Date.parse(rango.hasta);
+      return new Set(asignados.filter(p=>{
+        const t=Date.parse(p.created_at);
+        return t>=desde&&t<hasta;
+      }).map(p=>p.id)).size;
+    }
     async function cargarInicio(){
       const viNombre=document.getElementById('nombre-restaurante-header');if(viNombre&&viNombre.textContent.trim()!=='Cargando...')document.getElementById('vi-restaurante').textContent=viNombre.textContent.trim();
       if(inicioCargando||!RESTAURANTE_ID||document.getElementById('sec-inicio').classList.contains('hidden'))return;
       inicioCargando=true;
       const estado=document.getElementById('inicio-estado'), poner=(k,v)=>document.getElementById('inicio-'+k).textContent=v;
-      const rango=obtenerRangoPeriodoPedidos('hoy'), rid=RESTAURANTE_ID;
+      const rango=rangoTurnoPedidos(true), rid=RESTAURANTE_ID;
       const contar=()=>supabaseClient.from('pedidos').select('id',{count:'exact',head:true}).eq('restaurante_id',rid);
       try{
-        const [m,e,p,d,a,i]=await Promise.allSettled([obtenerMetricasPedidosPeriodo(rango),contar().gte('created_at',rango.desde).lt('created_at',rango.hasta).ilike('estado','entregado'),contar().ilike('estado','pendiente').is('domiciliario_id',null),solicitarApiDomiciliarios('/api/domiciliarios?restaurante_id='+encodeURIComponent(rid)),contar().gte('created_at',rango.desde).lt('created_at',rango.hasta).not('estado','in','(entregado,cancelado)'),contar().ilike('estado','pendiente').not('inconveniente_domicilio','is',null).neq('inconveniente_domicilio','')]);
+        const [m,e,p,d,i]=await Promise.allSettled([
+          rango?obtenerMetricasPedidosPeriodo(rango):Promise.resolve({cantidad:0,total:0,pagos:{}}),
+          rango?contar().gte('created_at',rango.desde).lt('created_at',rango.hasta).ilike('estado','entregado'):Promise.resolve({count:0}),
+          contar().ilike('estado','pendiente').is('domiciliario_id',null),
+          solicitarApiDomiciliarios('/api/domiciliarios?restaurante_id='+encodeURIComponent(rid)),
+          contar().ilike('estado','pendiente').not('inconveniente_domicilio','is',null).neq('inconveniente_domicilio','')
+        ]);
         if(rid!==RESTAURANTE_ID)return;
         const ok=x=>x.status==='fulfilled'&&!x.value?.error;
         poner('cobrado',ok(m)?'$'+m.value.total.toLocaleString('es-CO'):'—');
         renderPagosInicio(ok(m)?m.value:null);
         poner('recibidos',ok(m)?m.value.cantidad:'—');
         poner('entregados',ok(e)?e.value.count??0:'—');
-        poner('activos',ok(a)?a.value.count??0:'—');
         poner('preparacion',ok(p)?p.value.count??0:'—');
         const valido=ok(d)&&Array.isArray(d.value.domiciliarios)&&Array.isArray(d.value.pedidos_asignados);
         const asignados=valido?d.value.pedidos_asignados:[], ocupados=new Set(asignados.map(x=>x.domiciliario_id));
-        poner('reparto',valido?new Set(asignados.map(x=>x.id)).size:'—');
+        poner('reparto',!rango?0:valido?contarRepartoInicio(asignados,rango):'—');
         poner('disponibles',valido?d.value.domiciliarios.filter(x=>x.estado==='activo'&&x.disponible_para_pedidos&&!ocupados.has(x.id)).length:'—');
         const agotados=ok(d)&&Array.isArray(d.value.pedidos_agotados)?new Set(d.value.pedidos_agotados.map(x=>x.id)).size:0;
         const incidencias=ok(i)?i.value.count??0:0;
         const alerta=(tipo,n)=>{const boton=document.getElementById('inicio-alerta-'+tipo);boton.hidden=n===0;if(n>0)document.getElementById('inicio-alerta-'+tipo+'-titulo').textContent=n===1?'1 pedido requiere atención':n+' pedidos requieren atención';};
         alerta('reparto',agotados);alerta('incidencia',incidencias);
         document.getElementById('inicio-alertas').hidden=agotados===0&&incidencias===0;
-        const completo=ok(m)&&ok(e)&&ok(p)&&ok(a)&&ok(i)&&valido&&Array.isArray(d.value.pedidos_agotados);
+        const completo=ok(m)&&ok(e)&&ok(p)&&ok(i)&&valido&&Array.isArray(d.value.pedidos_agotados);
         estado.textContent=completo?'Indicadores actualizados':'Algunos indicadores o alertas no están disponibles. Reintentando…';
         estado.classList.toggle('vi-inicio-estado-ok',completo);
       }finally{inicioCargando=false;}
@@ -1643,7 +1687,7 @@ body.velox-dashboard #producto-imagen-quitar{background:#39251B!important;color:
       paginaActual=0;
       cargarPedidos();
     }
-    function rangoTurnoPedidos() {
+    function rangoTurnoPedidos(sinTurnoEnDiaCerrado=false) {
       const hoy=obtenerRangoPeriodoPedidos('hoy');
       const horario=CONFIGURACION_ACTUAL.horario_atencion;
       if (!horario?.usar_horario) return hoy;
@@ -1660,7 +1704,7 @@ body.velox-dashboard #producto-imagen-quitar{background:#39251B!important;color:
       }
       const anterior=intervalo(inicio-86400000);
       if(anterior && ahora<Date.parse(anterior.hasta)&&ahora>=Date.parse(anterior.desde))return anterior;
-      return intervalo(inicio)||hoy;
+      return intervalo(inicio)||(sinTurnoEnDiaCerrado?null:hoy);
     }
     function renderIncidenciasActivas(resultado) {
       const panel=document.getElementById('velox-incidencias'), lista=document.getElementById('velox-incidencias-lista');
