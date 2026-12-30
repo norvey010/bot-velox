@@ -705,12 +705,8 @@ body.velox-dashboard #producto-imagen-quitar{background:#39251B!important;color:
   </div>
     </div>
   </div>
-  <div class="vi-inicio-grupo">
-    <h2>Operación en tiempo real</h2>
-    <div class="vi-inicio-fila"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v14H3z M3 7l4-4h10l4 4 M9 12h6"/></svg><span>Pendientes sin asignar</span><strong id="inicio-preparacion">—</strong></div>
-    <div class="vi-inicio-fila" hidden style="display:none!important"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M20 21v-2a4 4 0 0 0-3-4"/></svg><span>Repartidores disponibles</span><strong id="inicio-disponibles">—</strong></div>
-  </div>
-  <div id="inicio-alertas" class="vi-inicio-alertas" hidden aria-label="Pedidos que requieren atención" aria-live="polite">
+  <div id="inicio-alertas" class="vi-inicio-grupo vi-inicio-alertas" hidden aria-labelledby="inicio-operacion-titulo" aria-live="polite">
+    <h2 id="inicio-operacion-titulo">Operación en tiempo real</h2>
     <button type="button" id="inicio-alerta-reparto" class="vi-inicio-alerta" hidden onclick="cambiarSeccion('domiciliarios')"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.8 2.5 17a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z M12 9v4 M12 17h.01"/></svg><span><strong id="inicio-alerta-reparto-titulo"></strong><small>Sin repartidor disponible</small></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
     <button type="button" id="inicio-alerta-incidencia" class="vi-inicio-alerta" hidden onclick="cambiarSeccion('pedidos')"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.8 2.5 17a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z M12 9v4 M12 17h.01"/></svg><span><strong id="inicio-alerta-incidencia-titulo"></strong><small>Inconveniente reportado</small></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
   </div>
@@ -1476,9 +1472,9 @@ body.velox-dashboard #producto-imagen-quitar{background:#39251B!important;color:
         if(id==='otros')document.getElementById('inicio-metodo-otros').hidden=!pagos||valor===0;
       });
     }
-    function contarRepartoInicio(asignados,rango){
+    function contarPedidosInicioEnTurno(pedidos,rango){
       const desde=Date.parse(rango.desde), hasta=Date.parse(rango.hasta);
-      return new Set(asignados.filter(p=>{
+      return new Set(pedidos.filter(p=>{
         const t=Date.parse(p.created_at);
         return t>=desde&&t<hasta;
       }).map(p=>p.id)).size;
@@ -1489,14 +1485,14 @@ body.velox-dashboard #producto-imagen-quitar{background:#39251B!important;color:
       inicioCargando=true;
       const estado=document.getElementById('inicio-estado'), poner=(k,v)=>document.getElementById('inicio-'+k).textContent=v;
       const rango=rangoTurnoPedidos(true), rid=RESTAURANTE_ID;
-      const contar=()=>supabaseClient.from('pedidos').select('id',{count:'exact',head:true}).eq('restaurante_id',rid);
+      const turnoAbierto=!!rango&&Date.now()>=Date.parse(rango.desde)&&Date.now()<Date.parse(rango.hasta);
+      const contarEnTurno=()=>supabaseClient.from('pedidos').select('id',{count:'exact',head:true}).eq('restaurante_id',rid).gte('created_at',rango.desde).lt('created_at',rango.hasta);
       try{
-        const [m,e,p,d,i]=await Promise.allSettled([
+        const [m,e,d,i]=await Promise.allSettled([
           rango?obtenerMetricasPedidosPeriodo(rango):Promise.resolve({cantidad:0,total:0,pagos:{}}),
-          rango?contar().gte('created_at',rango.desde).lt('created_at',rango.hasta).ilike('estado','entregado'):Promise.resolve({count:0}),
-          contar().ilike('estado','pendiente').is('domiciliario_id',null),
-          solicitarApiDomiciliarios('/api/domiciliarios?restaurante_id='+encodeURIComponent(rid)),
-          contar().ilike('estado','pendiente').not('inconveniente_domicilio','is',null).neq('inconveniente_domicilio','')
+          rango?contarEnTurno().ilike('estado','entregado'):Promise.resolve({count:0}),
+          rango?solicitarApiDomiciliarios('/api/domiciliarios?restaurante_id='+encodeURIComponent(rid)):Promise.resolve({domiciliarios:[],pedidos_asignados:[],pedidos_agotados:[]}),
+          turnoAbierto?contarEnTurno().ilike('estado','pendiente').not('inconveniente_domicilio','is',null).neq('inconveniente_domicilio',''):Promise.resolve({count:0})
         ]);
         if(rid!==RESTAURANTE_ID)return;
         const ok=x=>x.status==='fulfilled'&&!x.value?.error;
@@ -1504,17 +1500,17 @@ body.velox-dashboard #producto-imagen-quitar{background:#39251B!important;color:
         renderPagosInicio(ok(m)?m.value:null);
         poner('recibidos',ok(m)?m.value.cantidad:'—');
         poner('entregados',ok(e)?e.value.count??0:'—');
-        poner('preparacion',ok(p)?p.value.count??0:'—');
-        const valido=ok(d)&&Array.isArray(d.value.domiciliarios)&&Array.isArray(d.value.pedidos_asignados);
-        const asignados=valido?d.value.pedidos_asignados:[], ocupados=new Set(asignados.map(x=>x.domiciliario_id));
-        poner('reparto',!rango?0:valido?contarRepartoInicio(asignados,rango):'—');
-        poner('disponibles',valido?d.value.domiciliarios.filter(x=>x.estado==='activo'&&x.disponible_para_pedidos&&!ocupados.has(x.id)).length:'—');
-        const agotados=ok(d)&&Array.isArray(d.value.pedidos_agotados)?new Set(d.value.pedidos_agotados.map(x=>x.id)).size:0;
-        const incidencias=ok(i)?i.value.count??0:0;
+        const valido=ok(d)&&Array.isArray(d.value.pedidos_asignados);
+        poner('reparto',!rango?0:valido?contarPedidosInicioEnTurno(d.value.pedidos_asignados,rango):'—');
+        // Solo alertas finales del motor de reparto; nunca pendientes de asignación normal.
+        const alertasValidas=ok(d)&&Array.isArray(d.value.pedidos_agotados);
+        const sigueAbierto=turnoAbierto&&Date.now()<Date.parse(rango.hasta);
+        const agotados=sigueAbierto&&alertasValidas?contarPedidosInicioEnTurno(d.value.pedidos_agotados,rango):0;
+        const incidencias=sigueAbierto&&ok(i)?i.value.count??0:0;
         const alerta=(tipo,n)=>{const boton=document.getElementById('inicio-alerta-'+tipo);boton.hidden=n===0;if(n>0)document.getElementById('inicio-alerta-'+tipo+'-titulo').textContent=n===1?'1 pedido requiere atención':n+' pedidos requieren atención';};
         alerta('reparto',agotados);alerta('incidencia',incidencias);
         document.getElementById('inicio-alertas').hidden=agotados===0&&incidencias===0;
-        const completo=ok(m)&&ok(e)&&ok(p)&&ok(i)&&valido&&Array.isArray(d.value.pedidos_agotados);
+        const completo=ok(m)&&ok(e)&&ok(i)&&valido&&(!sigueAbierto||alertasValidas);
         estado.textContent=completo?'Indicadores actualizados':'Algunos indicadores o alertas no están disponibles. Reintentando…';
         estado.classList.toggle('vi-inicio-estado-ok',completo);
       }finally{inicioCargando=false;}
