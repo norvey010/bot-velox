@@ -468,6 +468,16 @@ body.velox-dashboard #sec-inicio .vi-resumen-dia .vi-inicio-total{display:grid;g
 #sec-inicio .vi-resumen-dia .vi-inicio-indicadores>div{border-left:1px solid #E5CFAC;padding:0 3px}
 #sec-inicio .vi-resumen-dia .vi-inicio-indicadores strong{font-size:clamp(20px,5.5vw,28px);overflow-wrap:anywhere}
 #sec-inicio .vi-resumen-dia .vi-inicio-indicadores span{font-size:11px;line-height:1.3}
+/* Última fila del mismo resumen; no modifica la cuadrícula de pedidos ni los totales. */
+#sec-inicio .vi-resumen-atencion{border-top:1px solid #E5CFAC;margin-top:13px;padding-top:11px}
+body.velox-dashboard #sec-inicio .vi-resumen-atencion>button{display:flex;align-items:center;text-align:left;gap:9px;width:100%;min-height:32px;padding:0!important;background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#3C2519!important;opacity:1!important;cursor:pointer}
+body.velox-dashboard #sec-inicio .vi-resumen-atencion>button:disabled{cursor:default}
+#sec-inicio .vi-resumen-atencion>button>svg{flex:none;color:#8C392A}
+#sec-inicio .vi-resumen-atencion>button>span{flex:1;min-width:0;font-size:clamp(11px,3.4vw,15px);font-weight:550;line-height:1.35;overflow-wrap:normal;word-break:normal}
+#sec-inicio #inicio-atencion-cantidad{flex:none;text-align:right;font-size:clamp(20px,5.5vw,28px);line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums;color:#3C2519}
+#sec-inicio #inicio-atencion[data-hay-atencion="true"] #inicio-atencion-cantidad{color:#8C392A}
+#sec-inicio #inicio-atencion-opciones{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+body.velox-dashboard #sec-inicio #inicio-atencion-opciones>button{flex:1 1 140px;min-height:36px;padding:6px 8px;color:#3C2519!important;background:#F4E3C9!important;border:1px solid #E5CFAC!important;border-radius:8px;font-size:12px;box-shadow:none!important}
 body.velox-dashboard #sec-inicio .vi-inicio-grupo .vi-inicio-fila{padding:10px 12px;background:#FFF8EA;border-radius:13px;box-shadow:0 4px 12px #3C25190b}
 body.velox-dashboard #sec-inicio .vi-inicio-grupo .vi-inicio-fila strong{background:#F4E3C9;color:#8C392A!important;border-radius:10px;min-width:40px;text-align:center;padding:5px 8px}
 @media(max-width:350px){#sec-inicio .vi-resumen-contenido{padding:12px 10px}#sec-inicio .vi-inicio-pedidos{grid-template-columns:1fr;gap:8px}#sec-inicio .vi-inicio-pedidos h3 span br{display:none}#sec-inicio .vi-resumen-dia .vi-inicio-indicadores>div:first-child{border-left:0}#sec-inicio .vi-resumen-dia .vi-inicio-indicadores span{font-size:12px}}
@@ -703,12 +713,17 @@ body.velox-dashboard #producto-imagen-quitar{background:#39251B!important;color:
       <div><strong id="inicio-reparto">—</strong><span>En reparto</span></div>
     </div>
   </div>
+  <div class="vi-resumen-atencion">
+    <button type="button" id="inicio-atencion" disabled aria-expanded="false" aria-controls="inicio-atencion-opciones" onclick="abrirAtencionInicio()">
+      <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.8 2.5 17a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z M12 9v4 M12 17h.01"/></svg>
+      <span>Pedidos que requieren atención</span><strong id="inicio-atencion-cantidad" aria-live="polite">—</strong>
+    </button>
+    <div id="inicio-atencion-opciones" hidden>
+      <button type="button" onclick="cambiarSeccion('domiciliarios')">Sin repartidor disponible</button>
+      <button type="button" onclick="cambiarSeccion('pedidos')">Inconvenientes reportados</button>
     </div>
   </div>
-  <div id="inicio-alertas" class="vi-inicio-grupo vi-inicio-alertas" hidden aria-labelledby="inicio-operacion-titulo" aria-live="polite">
-    <h2 id="inicio-operacion-titulo">Operación en tiempo real</h2>
-    <button type="button" id="inicio-alerta-reparto" class="vi-inicio-alerta" hidden onclick="cambiarSeccion('domiciliarios')"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.8 2.5 17a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z M12 9v4 M12 17h.01"/></svg><span><strong id="inicio-alerta-reparto-titulo"></strong><small>Sin repartidor disponible</small></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-    <button type="button" id="inicio-alerta-incidencia" class="vi-inicio-alerta" hidden onclick="cambiarSeccion('pedidos')"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.8 2.5 17a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z M12 9v4 M12 17h.01"/></svg><span><strong id="inicio-alerta-incidencia-titulo"></strong><small>Inconveniente reportado</small></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+    </div>
   </div>
   <p id="inicio-estado" role="status" class="vi-inicio-estado">Cargando indicadores…</p>
 </section>
@@ -1472,12 +1487,50 @@ body.velox-dashboard #producto-imagen-quitar{background:#39251B!important;color:
         if(id==='otros')document.getElementById('inicio-metodo-otros').hidden=!pagos||valor===0;
       });
     }
-    function contarPedidosInicioEnTurno(pedidos,rango){
+    function idsPedidosInicioEnTurno(pedidos,rango){
       const desde=Date.parse(rango.desde), hasta=Date.parse(rango.hasta);
       return new Set(pedidos.filter(p=>{
         const t=Date.parse(p.created_at);
-        return t>=desde&&t<hasta;
-      }).map(p=>p.id)).size;
+        return p.id!=null&&t>=desde&&t<hasta;
+      }).map(p=>p.id));
+    }
+    function contarPedidosInicioEnTurno(pedidos,rango){
+      return idsPedidosInicioEnTurno(pedidos,rango).size;
+    }
+    async function obtenerIdsIncidenciasInicio(rid,rango){
+      const ids=new Set(),tamano=500;
+      for(let offset=0;;offset+=tamano){
+        const {data,error}=await supabaseClient.from('pedidos').select('id').eq('restaurante_id',rid)
+          .gte('created_at',rango.desde).lt('created_at',rango.hasta).ilike('estado','pendiente')
+          .not('inconveniente_domicilio','is',null).neq('inconveniente_domicilio','')
+          .order('id').range(offset,offset+tamano-1);
+        if(error||!Array.isArray(data))throw error||new Error('No se pudieron consultar las incidencias');
+        for(const p of data)if(p.id!=null)ids.add(p.id);
+        if(data.length<tamano)return [...ids];
+      }
+    }
+    function renderAtencionInicio(total,reparto=false,incidencia=false){
+      const boton=document.getElementById('inicio-atencion'), opciones=document.getElementById('inicio-atencion-opciones');
+      document.getElementById('inicio-atencion-cantidad').textContent=total===null?'—':total.toLocaleString('es-CO');
+      const hay=total!==null&&total>0;
+      boton.disabled=!hay;
+      boton.dataset.hayAtencion=String(hay);
+      boton.dataset.reparto=String(hay&&reparto);
+      boton.dataset.incidencia=String(hay&&incidencia);
+      if(!hay||!reparto||!incidencia){
+        opciones.hidden=true;
+        boton.setAttribute('aria-expanded','false');
+      }
+    }
+    function abrirAtencionInicio(){
+      const boton=document.getElementById('inicio-atencion'), opciones=document.getElementById('inicio-atencion-opciones');
+      if(boton.disabled)return;
+      const reparto=boton.dataset.reparto==='true', incidencia=boton.dataset.incidencia==='true';
+      if(reparto&&incidencia){
+        opciones.hidden=!opciones.hidden;
+        boton.setAttribute('aria-expanded',String(!opciones.hidden));
+      }else if(reparto)cambiarSeccion('domiciliarios');
+      else if(incidencia)cambiarSeccion('pedidos');
     }
     async function cargarInicio(){
       const viNombre=document.getElementById('nombre-restaurante-header');if(viNombre&&viNombre.textContent.trim()!=='Cargando...')document.getElementById('vi-restaurante').textContent=viNombre.textContent.trim();
@@ -1492,7 +1545,7 @@ body.velox-dashboard #producto-imagen-quitar{background:#39251B!important;color:
           rango?obtenerMetricasPedidosPeriodo(rango):Promise.resolve({cantidad:0,total:0,pagos:{}}),
           rango?contarEnTurno().ilike('estado','entregado'):Promise.resolve({count:0}),
           rango?solicitarApiDomiciliarios('/api/domiciliarios?restaurante_id='+encodeURIComponent(rid)):Promise.resolve({domiciliarios:[],pedidos_asignados:[],pedidos_agotados:[]}),
-          turnoAbierto?contarEnTurno().ilike('estado','pendiente').not('inconveniente_domicilio','is',null).neq('inconveniente_domicilio',''):Promise.resolve({count:0})
+          turnoAbierto?obtenerIdsIncidenciasInicio(rid,rango):Promise.resolve([])
         ]);
         if(rid!==RESTAURANTE_ID)return;
         const ok=x=>x.status==='fulfilled'&&!x.value?.error;
@@ -1505,12 +1558,15 @@ body.velox-dashboard #producto-imagen-quitar{background:#39251B!important;color:
         // Solo alertas finales del motor de reparto; nunca pendientes de asignación normal.
         const alertasValidas=ok(d)&&Array.isArray(d.value.pedidos_agotados);
         const sigueAbierto=turnoAbierto&&Date.now()<Date.parse(rango.hasta);
-        const agotados=sigueAbierto&&alertasValidas?contarPedidosInicioEnTurno(d.value.pedidos_agotados,rango):0;
-        const incidencias=sigueAbierto&&ok(i)?i.value.count??0:0;
-        const alerta=(tipo,n)=>{const boton=document.getElementById('inicio-alerta-'+tipo);boton.hidden=n===0;if(n>0)document.getElementById('inicio-alerta-'+tipo+'-titulo').textContent=n===1?'1 pedido requiere atención':n+' pedidos requieren atención';};
-        alerta('reparto',agotados);alerta('incidencia',incidencias);
-        document.getElementById('inicio-alertas').hidden=agotados===0&&incidencias===0;
-        const completo=ok(m)&&ok(e)&&ok(i)&&valido&&(!sigueAbierto||alertasValidas);
+        const incidenciasValidas=ok(i)&&Array.isArray(i.value);
+        if(!sigueAbierto)renderAtencionInicio(0);
+        else if(alertasValidas&&incidenciasValidas){
+          const agotados=idsPedidosInicioEnTurno(d.value.pedidos_agotados,rango);
+          const incidencias=new Set(i.value);
+          // Un pedido con ambos motivos cuenta una sola vez.
+          renderAtencionInicio(new Set([...agotados,...incidencias]).size,agotados.size>0,incidencias.size>0);
+        }else renderAtencionInicio(null);
+        const completo=ok(m)&&ok(e)&&valido&&(!sigueAbierto||(alertasValidas&&incidenciasValidas));
         estado.textContent=completo?'Indicadores actualizados':'Algunos indicadores o alertas no están disponibles. Reintentando…';
         estado.classList.toggle('vi-inicio-estado-ok',completo);
       }finally{inicioCargando=false;}
