@@ -314,7 +314,7 @@ html[data-ejemplo-producto] body:has(#contenedor-menu){
 #contenedor-menu .velox-acciones-publicadas>[role="status"]{grid-column:1/-1}
 </style>
 <style id="velox-carta-comercial">
-/* Carta publicada: carta clásica, adaptable, sin alterar el editor ni la compra. */
+/* Carta publicada: acabado editorial clásico, sin modificar editor, datos ni compra. */
 html[data-carta-publicada] body:has(#contenedor-menu){
   box-sizing:border-box;
   width:100%;max-width:780px;
@@ -331,12 +331,13 @@ html[data-carta-publicada] body:has(#contenedor-menu)>header{
   box-shadow:none!important;overflow:visible;
 }
 html[data-carta-publicada] #marca-restaurante{
-  box-sizing:border-box;min-height:114px;padding:15px 8px 11px;
+  box-sizing:border-box;min-height:108px;padding:12px 9px 9px;
   background:none!important;border-radius:0;
 }
 html[data-carta-publicada] #identidad-restaurante{padding:0;gap:2px}
 html[data-carta-publicada] .velox-chef svg{width:32px;height:32px}
 html[data-carta-publicada] #nombre-restaurante{
+  font-family:Georgia,"Times New Roman",serif!important;font-weight:700;
   font-size:clamp(1.55rem,6vw,2.45rem);line-height:1.12;overflow-wrap:anywhere
 }
 html[data-carta-publicada] .velox-carta-subtitulo{font-size:clamp(.8rem,3.5vw,.95rem)}
@@ -345,21 +346,22 @@ html[data-carta-publicada] #navegacion-carta{
   margin-top:0!important;padding:0!important;background:transparent!important;
 }
 html[data-carta-publicada] #navegacion-carta #contenedor-categorias{
-  gap:3px;padding:0;min-width:0;
+  gap:2px;padding:0;min-width:0;
 }
 html[data-carta-publicada] #navegacion-carta #contenedor-categorias button{
-  min-height:44px;font-size:clamp(.78rem,3.2vw,.91rem);font-weight:650;
-  padding:.45rem .58rem!important;
+  min-height:44px;font-size:clamp(.76rem,3.05vw,.91rem);font-weight:600;
+  padding:.45rem .48rem!important;
 }
 html[data-carta-publicada] #navegacion-carta #contenedor-categorias button[aria-pressed=true]{
-  font-weight:750;border-bottom-width:2px!important;border-bottom-color:#8C392A!important;
+  font-weight:700;border-bottom-width:2px!important;border-bottom-color:#8C392A!important;
 }
 html[data-carta-publicada] #contenedor-menu{
   box-sizing:border-box;width:100%;
   padding:14px clamp(12px,3.6vw,26px) 20px!important;
 }
 html[data-carta-publicada] #contenedor-menu h2{
-  font-size:clamp(1.35rem,5.65vw,2rem);
+  font-family:Georgia,"Times New Roman",serif!important;
+  font-weight:700;font-size:clamp(1.4rem,5.6vw,2rem);
   margin:0 0 8px!important;line-height:1.2;overflow-wrap:anywhere;
 }
 html[data-carta-publicada] #contenedor-menu h2>span{display:none}
@@ -368,8 +370,8 @@ html[data-carta-publicada] #contenedor-menu .grid{
   grid-template-columns:minmax(0,1fr)!important;gap:0!important;
 }
 html[data-carta-publicada] #contenedor-menu .menu-product-reveal{
-  min-width:0;display:flex;flex-direction:row!important;align-items:flex-start;
-  padding:12px 0!important;gap:clamp(9px,3vw,18px);
+  min-width:0;display:flex;flex-direction:row!important;align-items:center;
+  padding:12px 0!important;gap:clamp(10px,3.2vw,18px);
   background:none!important;border:0!important;border-bottom:1px solid #D9BA91!important;
   border-radius:0!important;box-shadow:none!important;transform:none!important;
 }
@@ -377,45 +379,46 @@ html[data-carta-publicada] #contenedor-menu .menu-product-reveal:last-child{
   border-bottom:0!important;
 }
 html[data-carta-publicada] #contenedor-menu .menu-product-reveal>div:first-child{
-  width:31%!important;max-width:220px;height:auto!important;aspect-ratio:4/3;
-  flex:none;align-self:flex-start;
+  width:32%!important;max-width:195px;height:auto!important;aspect-ratio:1/1;
+  flex:none;align-self:center;
   border-radius:10px!important;background:#F4E3C9!important;box-shadow:none!important;
 }
 html[data-carta-publicada] #contenedor-menu .menu-product-reveal>div:first-child>img{
-  display:block;width:100%;height:100%;object-fit:contain;
+  display:block;width:100%;height:100%;object-fit:cover!important;object-position:center;
 }
 html[data-carta-publicada] #contenedor-menu .menu-product-reveal>div:nth-child(2){
   flex:1;min-width:0;padding:0!important;align-self:center;
 }
 html[data-carta-publicada] #contenedor-menu .menu-product-reveal h3{
-  margin:0;font-family:system-ui,sans-serif!important;
-  font-size:clamp(.99rem,4.25vw,1.25rem);font-weight:750;line-height:1.2;
+  margin:0;font-family:Georgia,"Times New Roman",serif!important;
+  font-size:clamp(1.08rem,4.6vw,1.42rem);font-weight:700;line-height:1.14;
   letter-spacing:-.025em;overflow-wrap:anywhere;
 }
 html[data-carta-publicada] #contenedor-menu .menu-product-reveal p{
-  color:#51382A!important;font-size:clamp(.78rem,3.3vw,.94rem);
-  line-height:1.35!important;margin:4px 0 0;overflow-wrap:anywhere;
+  color:#51382A!important;font-family:system-ui,sans-serif;
+  font-size:clamp(.78rem,3.35vw,.97rem);font-weight:400;
+  line-height:1.36!important;margin:4px 0 0;overflow-wrap:anywhere;
 }
 html[data-carta-publicada] #contenedor-menu .menu-product-reveal p:empty{display:none}
 html[data-carta-publicada] #contenedor-menu .velox-fila-acciones.velox-acciones-publicadas{
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
-  width:100%;max-width:none;min-width:0;gap:6px 9px;margin-top:9px!important;
+  width:100%;max-width:330px;min-width:0;gap:5px 8px;margin-top:8px!important;
 }
 html[data-carta-publicada] #contenedor-menu .velox-fila-acciones.velox-acciones-publicadas>.velox-precio-carta{
   flex:0 0 auto;display:inline-flex;justify-content:flex-start;align-self:center;
   width:auto!important;max-width:100%!important;min-height:0!important;min-width:0;
   padding:0!important;background:none!important;border:0!important;border-radius:0!important;
   color:#782B1D!important;box-shadow:none!important;
-  font-size:clamp(.98rem,4.2vw,1.3rem)!important;font-weight:800;
+  font-size:clamp(1rem,4.2vw,1.25rem)!important;font-weight:700;
   white-space:nowrap;line-height:1.2;
 }
 html[data-carta-publicada] #contenedor-menu .menu-product-reveal .velox-fila-acciones.velox-acciones-publicadas>button[data-action]{
-  flex:0 1 auto;width:auto!important;max-width:100%!important;min-width:0;min-height:44px!important;height:auto!important;
-  align-self:center;margin-left:auto;padding:6px 10px!important;
-  border:1px solid #8C392A!important;border-radius:10px!important;
+  flex:0 1 auto;width:auto!important;max-width:100%!important;min-width:0;min-height:38px!important;height:auto!important;
+  align-self:center;margin-left:auto;padding:6px 11px!important;
+  border:1px solid #8C392A!important;border-radius:999px!important;
   background:transparent!important;background-image:none!important;
-  color:#782B1D!important;font-size:clamp(.76rem,3.15vw,.94rem)!important;
-  font-weight:700;box-shadow:none!important;white-space:normal;overflow-wrap:anywhere;
+  color:#782B1D!important;font-size:clamp(.75rem,3.15vw,.92rem)!important;
+  font-weight:650;box-shadow:none!important;white-space:normal;overflow-wrap:anywhere;
 }
 html[data-carta-publicada] #contenedor-menu .menu-product-reveal .velox-fila-acciones.velox-acciones-publicadas>button[data-action]:hover:not(:disabled){
   background:#F3DFD1!important;color:#782B1D!important;border-color:#782B1D!important;
@@ -425,21 +428,21 @@ html[data-carta-publicada] #contenedor-menu .velox-acciones-publicadas .velox-ac
   display:flex;align-items:center;justify-content:center;gap:5px;max-width:100%;min-width:0;
 }
 html[data-carta-publicada] #contenedor-menu .velox-acciones-publicadas .velox-accion-compacta>.velox-carrito-mas{
-  display:block;width:17px;height:17px;flex:none;color:inherit;
+  display:block;width:16px;height:16px;flex:none;color:inherit;
 }
 html[data-carta-publicada] #contenedor-menu .velox-acciones-publicadas .velox-accion-compacta>span{
   min-width:0;overflow-wrap:anywhere;
 }
 @media(max-width:360px){
-  html[data-carta-publicada] #contenedor-menu .menu-product-reveal>div:first-child{width:30%!important}
-  html[data-carta-publicada] #contenedor-menu .menu-product-reveal .velox-fila-acciones.velox-acciones-publicadas>button[data-action]{padding:5px 7px!important}
+  html[data-carta-publicada] #contenedor-menu .menu-product-reveal>div:first-child{width:31%!important}
+  html[data-carta-publicada] #contenedor-menu .menu-product-reveal .velox-fila-acciones.velox-acciones-publicadas>button[data-action]{padding:5px 8px!important}
   html[data-carta-publicada] #contenedor-menu .velox-acciones-publicadas .velox-accion-compacta{gap:4px}
 }
 @media(min-width:640px){
-  html[data-carta-publicada] #marca-restaurante{min-height:145px;padding-top:20px}
+  html[data-carta-publicada] #marca-restaurante{min-height:126px;padding-top:16px}
   html[data-carta-publicada] #contenedor-menu .menu-product-reveal{padding:16px 0!important}
-  html[data-carta-publicada] #contenedor-menu .menu-product-reveal>div:first-child{width:29%!important}
-  html[data-carta-publicada] #contenedor-menu .menu-product-reveal .velox-fila-acciones.velox-acciones-publicadas>button[data-action]{min-width:125px;padding:7px 13px!important}
+  html[data-carta-publicada] #contenedor-menu .menu-product-reveal>div:first-child{width:27%!important}
+  html[data-carta-publicada] #contenedor-menu .menu-product-reveal .velox-fila-acciones.velox-acciones-publicadas>button[data-action]{min-width:115px;padding:6px 14px!important}
 }
 </style>
 </head>
@@ -734,7 +737,7 @@ function renderizarProductos(listaProds, mensajeVacio = 'Aún no hay productos e
                 const { selectores, preferencias } = obtenerPersonalizacionProducto(producto);
                 const textoBoton = window.VELOX_EDITAR_PERSONALIZACION && selectores.length ? 'Editar opciones' : selectores.length ? textoBotonPersonalizacion(selectores) : preferencias.length ? 'Personalizar' : '+ Agregar';
                 const contenidoBoton = !window.VELOX_VISTA_BORRADOR
-                    ? `<span class="velox-accion-compacta">${!selectores.length && !preferencias.length ? '<svg class="velox-carrito-mas" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l3 12h11l2-7H8M17 2v6M14 5h6"/><circle cx="9" cy="20" r="1.5"/><circle cx="19" cy="20" r="1.5"/></svg>' : ''}<span>${escaparHtml(textoBoton.replace(/^\+\s*/,''))}</span></span>`
+                    ? `<span class="velox-accion-compacta">${(!selectores.length || textoBoton === 'Personalizar') ? '<svg class="velox-carrito-mas" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l3 12h11l2-7H8M17 2v6M14 5h6"/><circle cx="9" cy="20" r="1.5"/><circle cx="19" cy="20" r="1.5"/></svg>' : ''}<span>${escaparHtml(textoBoton.replace(/^\+\s*/,''))}</span></span>`
                     : window.VELOX_EDITAR_PERSONALIZACION && selectores.length
                     ? `<span class="velox-opciones-accion-con-icono"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg><span>Editar opciones</span></span>`
                     : `<span class="velox-accion-compacta">${selectores.length || preferencias.length ? '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18M8 3v6M16 9v6M10 15v6"/></svg>' : '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l3 12h11l3-9H6M9 20h.01M19 20h.01"/><circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/></svg>'}<span>${escaparHtml(textoBoton.replace(/^\+\s*/,''))}</span>${selectores.length || preferencias.length ? '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>' : ''}</span>`;
