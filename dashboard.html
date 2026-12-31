@@ -360,44 +360,6 @@ body.velox-dashboard #sec-inicio .vi-small+.vi-small{border-left:1px solid #D9BA
 #sec-inicio .vi-actions button{font-weight:600}
 #sec-inicio .vi-actions button svg{width:25px;height:25px}
 </style>
-<style id="velox-mi-carta-abierta">
-body.velox-dashboard:has(#sec-menu-ia:not(.hidden) #menu-inicio:not(.hidden)){background:var(--velox-background)!important}
-body.velox-dashboard main>#sec-menu-ia:not(.hidden):has(#menu-inicio:not(.hidden)),body.velox-dashboard #sec-menu-ia:has(#menu-inicio:not(.hidden))>div{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
-body.velox-dashboard #menu-inicio{color:#3C2519;padding:8px 4px 20px}
-body.velox-dashboard #menu-inicio-titulo{font:700 25px/1.2 Georgia,serif;color:#3C2519!important;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid #C9A77755}
-body.velox-dashboard #menu-inicio button:is(#menu-acceso-importar,#menu-acceso-editar){background:transparent!important;background-image:none!important;border:0!important;border-bottom:1px solid #C9A77755!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:15px 4px!important;min-height:64px;color:#3C2519!important}
-body.velox-dashboard #menu-inicio button:is(#menu-acceso-importar,#menu-acceso-editar):hover{background:#ffffff08!important}
-body.velox-dashboard #menu-inicio button strong{font-size:16px;color:#3C2519!important}
-body.velox-dashboard #menu-inicio button strong svg{color:#8C392A!important;width:23px;height:23px;margin-right:8px}
-body.velox-dashboard #menu-inicio h3{font-size:19px;color:#3C2519!important}
-body.velox-dashboard #compartir-carta{color:#8C392A!important;background:transparent!important;border:0!important;box-shadow:none!important;min-height:48px;padding:8px 4px!important}
-body.velox-dashboard #carta-miniatura:not([hidden]){display:block;width:100%!important;max-width:520px!important;margin:10px auto 0!important;background:#FFF3DD!important;border:1px solid #C9A77755!important;box-shadow:none!important}
-body.velox-dashboard #carta-miniatura>span{background:linear-gradient(transparent,#FFF3DD 35%)!important;color:#3C2519!important;text-shadow:0 1px 3px #000}
-body.velox-dashboard #menu-inicio button:focus-visible{outline:2px solid #8C392A;outline-offset:3px}
-</style>
-<style id="velox-mi-carta-limpia">
-body.velox-dashboard:has(#sec-menu-ia:not(.hidden) #menu-inicio:not(.hidden))>header{border-bottom:0!important}
-body.velox-dashboard #menu-inicio-titulo{border:0!important;padding-bottom:0!important;margin-bottom:10px!important}
-body.velox-dashboard #menu-inicio button:is(#menu-acceso-importar,#menu-acceso-editar){border:0!important;min-height:58px;padding:12px 4px!important}
-body.velox-dashboard #menu-inicio button strong svg,body.velox-dashboard #compartir-carta svg{color:#3C2519!important;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-body.velox-dashboard #menu-inicio button strong svg{width:22px;height:22px}
-body.velox-dashboard #compartir-carta{color:#3C2519!important}
-body.velox-dashboard #carta-miniatura:not([hidden]){width:min(100%, 240px)!important;max-width:100%!important}
-</style>
-<style id="velox-mi-carta-compacta">
-body.velox-dashboard:has(#sec-menu-ia:not(.hidden) #menu-inicio:not(.hidden)){background:var(--velox-background)!important;min-height:100dvh}
-body.velox-dashboard #menu-inicio{padding:0 4px 16px}
-body.velox-dashboard #menu-inicio-titulo{font-family:inherit;font-size:26px;margin:0 0 8px!important}
-body.velox-dashboard #menu-inicio-titulo svg{width:25px;height:25px;margin-right:9px;vertical-align:middle}
-body.velox-dashboard #menu-inicio button:is(#menu-acceso-importar,#menu-acceso-editar){min-height:48px!important;padding:8px 4px!important}
-body.velox-dashboard #menu-inicio>div{margin-top:8px}
-body.velox-dashboard #menu-inicio h3{margin:4px 0!important;font-size:18px}
-body.velox-dashboard #compartir-carta{min-height:42px!important;color:#8C392A!important}
-body.velox-dashboard #carta-miniatura:not([hidden]){width:min(100%, 312px)!important;height:360px!important;border-radius:18px!important;overflow:hidden;position:relative;container-type:inline-size;background:linear-gradient(145deg,#FFF8EA,#FFF3DD)!important;border:1px solid #C9A77777!important;margin:6px auto 0!important}
-body.velox-dashboard #carta-miniatura iframe{position:absolute;top:0;left:0;width:390px;height:532px;transform:scale(.8);transform-origin:top left}
-@supports(width:1cqw){body.velox-dashboard #carta-miniatura iframe{width:125cqw;height:calc(125cqw * 1.365);transform:scale(.8)}}
-body.velox-dashboard #carta-miniatura>span{padding:13px!important;background:linear-gradient(transparent,#FFF3DD 35%)!important}
-</style>
 <style id="velox-identidad-fondo">
 /* Fondo oficial Velox: una sola fuente para todos los paneles del dashboard. */
 body.velox-dashboard{--velox-background:radial-gradient(ellipse at 85% 12%,#FFF8EA 0%,transparent 48%),linear-gradient(160deg,#FFF3DD 0%,#F9EBD2 65%,#FFF3DD 100%);background:var(--velox-background)!important}
@@ -746,6 +708,78 @@ body.velox-dashboard #ajustes-limites-pedido .velox-limites-guardar{background:#
 #ajustes-limites-pedido fieldset:disabled .velox-limites-guardar{opacity:.55}
 @media(max-width:360px){#ajustes-limites-pedido .velox-limites-fila{gap:8px}#ajustes-limites-pedido .velox-limites-fila label{font-size:13px}}
 </style>
+<style id="velox-mi-carta-boceto">
+/* Mi carta: estructura aprobada; no afecta importador, editor, carta pública ni otros paneles. */
+body.velox-dashboard main>#sec-menu-ia:not(.hidden):has(#menu-inicio:not(.hidden)){
+  width:100%;max-width:780px;min-width:0;margin:0 auto!important;padding:5px 4px 20px!important;
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+body.velox-dashboard #sec-menu-ia:has(#menu-inicio:not(.hidden))>div{
+  background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;min-width:0;
+}
+body.velox-dashboard #menu-inicio:not(.hidden){display:flex;flex-direction:column;gap:22px;min-width:0;padding:0;color:var(--velox-text)}
+body.velox-dashboard #menu-inicio-titulo{
+  display:flex;align-items:center;gap:11px;margin:0;padding:0;border:0;
+  font:750 clamp(23px,5.8vw,30px)/1.2 system-ui,sans-serif;color:var(--velox-text)!important;
+}
+#menu-inicio-titulo>svg{display:block;width:27px;height:27px;flex:none;color:var(--velox-text)}
+#menu-inicio .velox-carta-acciones{
+  position:relative;min-width:0;border:1px solid var(--velox-edge);border-radius:14px;
+  background:transparent;padding:0 12px;
+}
+body.velox-dashboard #menu-inicio .velox-carta-accion{
+  display:flex;align-items:center;gap:10px;min-height:58px;width:100%;padding:12px 3px!important;margin:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  color:var(--velox-text)!important;text-align:left;transform:none!important;cursor:pointer;
+}
+body.velox-dashboard #menu-inicio .velox-carta-accion+.velox-carta-accion{border-top:1px solid var(--velox-border)!important}
+body.velox-dashboard #menu-inicio .velox-carta-accion:hover{background:#F4E3C955!important}
+#menu-inicio .velox-carta-accion>span:first-child{flex:1;min-width:0}
+body.velox-dashboard #menu-inicio .velox-carta-accion strong{
+  display:flex;align-items:center;gap:12px;font-size:clamp(15px,4.3vw,18px);font-weight:700;line-height:1.3;
+}
+body.velox-dashboard #menu-inicio .velox-carta-accion strong svg{
+  display:block;width:24px;height:24px;flex:none;margin:0!important;color:var(--velox-primary)!important;
+  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+}
+#menu-inicio .velox-carta-accion>span:last-child{font-size:25px;line-height:1;color:var(--velox-text);flex:none}
+#menu-inicio #cargar-carta-ayuda:empty{display:none}
+#menu-inicio #cargar-carta-ayuda:not(:empty){display:block;margin:4px 0 0 36px;color:var(--velox-muted);font-size:12px}
+#menu-inicio .velox-carta-publicada{display:flex;flex-direction:column;gap:12px;min-width:0}
+#menu-inicio .velox-carta-publicada-cabecera{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+body.velox-dashboard #menu-inicio .velox-carta-publicada-cabecera h3{margin:0;font-size:clamp(16px,4.8vw,22px);font-weight:700;line-height:1.3;color:var(--velox-text)!important}
+body.velox-dashboard #menu-inicio #compartir-carta:not([hidden]){
+  display:inline-flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:4px 0!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  color:var(--velox-primary)!important;font-size:clamp(13px,4vw,16px);font-weight:650;white-space:nowrap;transform:none!important;
+}
+#menu-inicio #compartir-carta svg{width:20px;height:20px;flex:none;color:var(--velox-primary)!important}
+#menu-inicio #compartir-carta[hidden],#menu-inicio #carta-preview-status[hidden],#menu-inicio #carta-miniatura[hidden]{display:none!important}
+#menu-inicio #carta-preview-status{margin:0;font-size:13px;color:var(--velox-muted)}
+body.velox-dashboard #menu-inicio #carta-miniatura:not([hidden]){
+  display:block;position:relative;container-type:inline-size;width:100%!important;max-width:none!important;min-width:0;
+  aspect-ratio:0.86;height:auto!important;min-height:300px;max-height:560px;margin:0!important;padding:0;
+  overflow:hidden;border-radius:18px!important;background:#FFF3DD!important;border:1px solid #C9A77777!important;box-shadow:none!important;transform:none!important;
+}
+body.velox-dashboard #menu-inicio #carta-miniatura iframe{
+  position:absolute;top:0;left:0;width:390px;height:532px;transform:scale(.8);transform-origin:top left;
+}
+@supports(width:1cqw){
+  body.velox-dashboard #menu-inicio #carta-miniatura iframe{width:125cqw;height:calc(125cqw * 1.365);transform:scale(.8)}
+}
+body.velox-dashboard #menu-inicio #carta-miniatura>span{
+  display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:13px!important;
+  background:linear-gradient(transparent,#FFF3DD 35%)!important;color:#3C2519!important;text-shadow:none!important;
+  font-size:14px;font-weight:650;
+}
+#menu-inicio #carta-miniatura>span svg{width:15px;height:15px;flex:none}
+body.velox-dashboard #menu-inicio button:focus-visible{outline:2px solid #8C392A;outline-offset:-3px}
+@media(max-width:350px){
+  #menu-inicio .velox-carta-acciones{padding-inline:9px}
+  body.velox-dashboard #menu-inicio .velox-carta-accion strong{gap:9px}
+  body.velox-dashboard #menu-inicio #compartir-carta:not([hidden]){gap:5px}
+}
+</style>
 </head>
 <body class="velox-dashboard text-slate-100 min-h-screen font-sans">
 
@@ -946,23 +980,25 @@ body.velox-dashboard #ajustes-limites-pedido .velox-limites-guardar{background:#
     <section id="sec-menu-ia" class="hidden order-1 space-y-4">
       <div class="rounded-xl border border-slate-700 bg-slate-800 p-3 sm:p-4 shadow-lg">
         <div id="menu-inicio">
-          <h2 id="menu-inicio-titulo" class="mb-3 text-lg font-bold text-white" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="13" height="18" rx="2"/><path d="M12 8h5m-5 4h5M3 3v6m2-6v6M3 9h2m-1 0v12"/></svg>Mi carta</h2>
-          <div class="space-y-2">
-            <button id="menu-acceso-importar" type="button" onclick="mostrarPantallaMenu('importar-menu-fotos')" aria-controls="importar-menu-fotos" class="flex min-h-16 w-full items-center gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-left hover:border-red-500">
+          <h2 id="menu-inicio-titulo" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="13" height="18" rx="2"/><path d="M12 8h5m-5 4h5M3 3v6m2-6v6M3 9h2m-1 0v12"/></svg>Mi carta</h2>
+          <div class="velox-carta-acciones">
+            <button id="menu-acceso-importar" type="button" onclick="mostrarPantallaMenu('importar-menu-fotos')" aria-controls="importar-menu-fotos" class="velox-carta-accion">
               <span class="min-w-0 flex-1">
                 <strong id="cargar-carta-titulo" class="block text-sm text-white velox-con-icono"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M3 12h18m-12-3 3-3 3 3m-6 6 3 3 3-3"/></svg> Crear carta con IA</strong>
                 <small id="cargar-carta-ayuda" class="block text-xs text-slate-400" aria-live="polite"></small>
               </span>
               <span class="text-lg text-slate-400" aria-hidden="true">›</span>
             </button>
-            <button id="menu-acceso-editar" type="button" onclick="mostrarPantallaMenu('editar-menu')" aria-controls="editar-menu" class="flex min-h-16 w-full items-center gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-left hover:border-red-500">
+            <button id="menu-acceso-editar" type="button" onclick="mostrarPantallaMenu('editar-menu')" aria-controls="editar-menu" class="velox-carta-accion">
               <span class="min-w-0 flex-1"><strong id="editar-menu-acceso-titulo" class="text-sm text-white velox-con-icono"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M4 16 16 4l4 4L8 20H4z m10-10 4 4M12 20h8"/></svg> Editar menú</strong></span>
               <span class="text-lg text-slate-400" aria-hidden="true">›</span>
             </button>
           </div>
-          <div class="space-y-3 pt-3">
-            <h3 class="text-sm font-semibold text-white">Carta publicada</h3>
-            <button id="compartir-carta" type="button" onclick="compartirCarta()" class="velox-volver inline-flex items-center gap-2" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg><span>Compartir carta</span></button>
+          <div class="velox-carta-publicada">
+            <div class="velox-carta-publicada-cabecera">
+              <h3>Carta publicada</h3>
+            <button id="compartir-carta" type="button" onclick="compartirCarta()" aria-label="Compartir carta" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg><span>Compartir</span></button>
+            </div>
             
 <dialog id="compartir-carta-dialogo" aria-labelledby="compartir-carta-titulo" class="m-auto w-[90%] max-w-sm rounded-xl bg-slate-800 p-5 text-white backdrop:bg-black/60">
               <h3 id="compartir-carta-titulo" class="text-lg font-bold">Compartir carta</h3>
@@ -977,7 +1013,7 @@ body.velox-dashboard #ajustes-limites-pedido .velox-limites-guardar{background:#
             <p id="carta-preview-status" class="text-xs text-slate-400" role="status">Cargando vista previa…</p>
             <button id="carta-miniatura" type="button" onclick="abrirMenuEnVivo()" class="carta-miniatura" aria-label="Ampliar vista previa de mi carta" aria-haspopup="dialog" hidden>
               <iframe id="carta-preview-frame" title="Miniatura de la carta" tabindex="-1" aria-hidden="true" loading="lazy"></iframe>
-              <span aria-hidden="true">⤢ Ampliar</span>
+              <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M3 3l6 6m12-6-6 6M3 21l6-6m12 6-6-6"/></svg>Ampliar</span>
             </button>
           </div>
         </div>
