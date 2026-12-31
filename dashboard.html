@@ -738,6 +738,19 @@ body.velox-dashboard #sec-personal .velox-personal-lista>button{display:flex;ali
 @media(min-width:768px){body.velox-dashboard #sec-inicio .vi-hero{min-height:155px;padding:20px 4px!important}body.velox-dashboard #sec-pedidos .velox-pedido-fila>summary{grid-template-columns:minmax(0,1fr) 120px 150px}#sec-pedidos .velox-pedido-fila{padding:12px 0}}
 
 </style>
+<style id="velox-ajustes-limites">
+#ajustes-limites-pedido .velox-limites-titulo{font-size:clamp(18px,5vw,24px);font-weight:750;color:#3C2519;margin:3px 0 14px}
+#ajustes-limites-pedido fieldset{border:0;margin:0;padding:0;min-width:0}
+#ajustes-limites-pedido .velox-limites-fila{display:grid;grid-template-columns:minmax(0,1fr) minmax(103px,0.65fr);align-items:center;gap:12px;min-height:68px;border-bottom:1px solid #E5CFAC;padding:9px 0}
+#ajustes-limites-pedido .velox-limites-fila label{font-size:14px;font-weight:600;line-height:1.35;color:#3C2519}
+#ajustes-limites-pedido .velox-limites-fila label small{display:block;font-size:11px;font-weight:400;color:#675044}
+body.velox-dashboard #ajustes-limites-pedido .velox-limites-fila input{min-width:0;width:100%;min-height:44px;box-sizing:border-box;background:#FFF8EA!important;border:1px solid #E5CFAC!important;border-radius:9px;padding:8px 10px;font:inherit;color:#3C2519!important;text-align:right;font-variant-numeric:tabular-nums}
+#ajustes-limites-pedido .velox-limites-fila input::placeholder{color:#176B4C!important;font-size:13px}
+#ajustes-limites-pedido #limites-pedido-ayuda{font-size:12px;color:#675044;margin:13px 0 17px;line-height:1.45}
+body.velox-dashboard #ajustes-limites-pedido .velox-limites-guardar{background:#8C392A!important;color:#fff!important;width:100%;border:0!important;border-radius:10px;min-height:46px;padding:10px 12px;font-size:15px;font-weight:700;box-shadow:none!important}
+#ajustes-limites-pedido fieldset:disabled .velox-limites-guardar{opacity:.55}
+@media(max-width:360px){#ajustes-limites-pedido .velox-limites-fila{gap:8px}#ajustes-limites-pedido .velox-limites-fila label{font-size:13px}}
+</style>
 </head>
 <body class="velox-dashboard text-slate-100 min-h-screen font-sans">
 
@@ -1045,10 +1058,37 @@ body.velox-dashboard #sec-personal .velox-personal-lista>button{display:flex;ali
             <button type="button" onclick="abrirCategoriaAjustes('negocio')" class="flex min-h-16 w-full items-center gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-left hover:border-red-500">
               <span class="text-xl velox-con-icono" aria-hidden="true"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M3 9l3-5h12l3 5v3H3z M5 12v8h14v-8m-9 8v-5h4v5"/></svg></span><span class="min-w-0 flex-1"><strong class="block text-sm text-white">Datos del negocio</strong><small class="text-xs text-slate-400">Nombre, WhatsApp y horario</small></span><span class="text-lg text-slate-400" aria-hidden="true">›</span>
             </button>
+            <button type="button" onclick="abrirLimitesPedidos()" class="flex min-h-16 w-full items-center gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-left hover:border-red-500">
+              <span class="text-xl velox-con-icono" aria-hidden="true"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true"><path d="M5 3h14v18H5z M8 8h8M8 12h8M8 16h5"/></svg></span><span class="min-w-0 flex-1"><strong class="block text-sm text-white">Configuración de pedidos</strong><small class="text-xs text-slate-400">Límites de cantidades y valor</small></span><span class="text-lg text-slate-400" aria-hidden="true">›</span>
+            </button>
             <button type="button" onclick="abrirCategoriaAjustes('impresion')" class="flex min-h-16 w-full items-center gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-left hover:border-red-500">
-              <span class="text-xl velox-con-icono" aria-hidden="true"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M7 8V4h10v4M6 17H3V9h18v8h-3M7 14h10v6H7z m10-2h1"/></svg></span><span class="min-w-0 flex-1"><strong class="block text-sm text-white">Pedidos e impresión</strong><small class="text-xs text-slate-400">Tamaño del papel de tus comandas</small></span><span class="text-lg text-slate-400" aria-hidden="true">›</span>
+              <span class="text-xl velox-con-icono" aria-hidden="true"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M7 8V4h10v4M6 17H3V9h18v8h-3M7 14h10v6H7z m10-2h1"/></svg></span><span class="min-w-0 flex-1"><strong class="block text-sm text-white">Impresión</strong><small class="text-xs text-slate-400">Tamaño del papel de tus comandas</small></span><span class="text-lg text-slate-400" aria-hidden="true">›</span>
             </button>
           </div>
+        </div>
+
+        <div id="ajustes-limites-pedido" class="hidden">
+          <button type="button" onclick="mostrarInicioAjustes()" class="velox-volver mb-2">‹ Ajustes</button>
+          <h2 class="velox-limites-titulo">Configuración de pedidos</h2>
+          <form id="form-ajuste-limites" onsubmit="guardarLimitesPedidos(event)">
+            <fieldset id="limites-pedido-campos" disabled>
+              <div class="velox-limites-fila">
+                <label for="limite-unidades-producto">Cantidad máxima por producto</label>
+                <input id="limite-unidades-producto" type="number" inputmode="numeric" min="1" max="100000" step="1" required aria-label="Cantidad máxima por producto">
+              </div>
+              <div class="velox-limites-fila">
+                <label for="limite-unidades-pedido">Unidades máximas por pedido</label>
+                <input id="limite-unidades-pedido" type="number" inputmode="numeric" min="1" max="100000" step="1" required aria-label="Unidades máximas por pedido">
+              </div>
+              <div class="velox-limites-fila">
+                <label for="limite-valor-pedido">Valor máximo por pedido <small>(COP)</small></label>
+                <input id="limite-valor-pedido" type="number" inputmode="numeric" min="1" max="9999999999" step="1" placeholder="Sin límite" aria-describedby="limites-pedido-ayuda">
+              </div>
+              <p id="limites-pedido-ayuda">Deja el valor vacío para recibir pedidos sin límite comercial de valor. Las cantidades se suman incluso si un producto tiene distintas opciones.</p>
+              <button id="btn-guardar-limites" type="submit" class="velox-limites-guardar">Guardar configuración</button>
+            </fieldset>
+          </form>
+          <p id="limites-pedido-status" class="mt-3 hidden rounded-lg border px-3 py-2 text-sm" role="status" aria-live="polite"></p>
         </div>
 
         <div id="ajustes-categoria" class="hidden">
@@ -1696,15 +1736,79 @@ body.velox-dashboard #sec-personal .velox-personal-lista>button{display:flex;ali
     }
 
     function mostrarInicioAjustes() {
+      document.getElementById('ajustes-limites-pedido').classList.add('hidden');
       document.getElementById('ajustes-inicio').classList.remove('hidden');
       document.getElementById('ajustes-categoria').classList.add('hidden');
       document.getElementById('ajustes-editor').classList.add('hidden');
     }
 
+    const CAMPOS_AJUSTE_LIMITES = 'max_unidades_producto, max_unidades_pedido, max_valor_pedido';
+    let revisionLimitesPedidos = 0;
+    function renderLimitesPedidos(data) {
+      document.getElementById('limite-unidades-producto').value = String(data.max_unidades_producto);
+      document.getElementById('limite-unidades-pedido').value = String(data.max_unidades_pedido);
+      document.getElementById('limite-valor-pedido').value = data.max_valor_pedido == null ? '' : String(data.max_valor_pedido);
+    }
+    async function abrirLimitesPedidos() {
+      const revision = ++revisionLimitesPedidos;
+      const rid = RESTAURANTE_ID;
+      const panel = document.getElementById('ajustes-limites-pedido'), campos = document.getElementById('limites-pedido-campos'), estado = document.getElementById('limites-pedido-status');
+      for(const id of ['ajustes-inicio','ajustes-categoria','ajustes-editor'])document.getElementById(id).classList.add('hidden');
+      panel.classList.remove('hidden');
+      campos.disabled=true;
+      document.getElementById('btn-guardar-limites').textContent='Guardar configuración';
+      document.getElementById('limite-unidades-producto').value='';
+      document.getElementById('limite-unidades-pedido').value='';
+      document.getElementById('limite-valor-pedido').value='';
+      mostrarAviso(estado,'Cargando configuración…','info');
+      try {
+        if(!rid)throw new Error('Sesión no disponible.');
+        const {data,error}=await supabaseClient.from('restaurantes').select(CAMPOS_AJUSTE_LIMITES).eq('id',rid).single();
+        if(revision!==revisionLimitesPedidos||rid!==RESTAURANTE_ID)return;
+        if(error||!data)throw error||new Error('Configuración no disponible.');
+        renderLimitesPedidos(data);
+        estado.classList.add('hidden');
+        campos.disabled=false;
+      }catch(error){
+        if(revision!==revisionLimitesPedidos||rid!==RESTAURANTE_ID)return;
+        mostrarAviso(estado,'No se pudieron cargar los límites. Vuelve a Ajustes y reintenta.','error');
+      }
+    }
+    async function guardarLimitesPedidos(event) {
+      event.preventDefault();
+      const rid=RESTAURANTE_ID, revision=revisionLimitesPedidos;
+      const campos=document.getElementById('limites-pedido-campos'), boton=document.getElementById('btn-guardar-limites'), estado=document.getElementById('limites-pedido-status');
+      if(!rid||campos.disabled)return;
+      const max_unidades_producto=Number(document.getElementById('limite-unidades-producto').value);
+      const max_unidades_pedido=Number(document.getElementById('limite-unidades-pedido').value);
+      const valor=document.getElementById('limite-valor-pedido').value.trim();
+      const max_valor_pedido=valor===''?null:Number(valor);
+      if(!Number.isSafeInteger(max_unidades_producto)||max_unidades_producto<1||max_unidades_producto>100000||
+         !Number.isSafeInteger(max_unidades_pedido)||max_unidades_pedido<max_unidades_producto||max_unidades_pedido>100000){
+        mostrarAviso(estado,'Elige cantidades enteras entre 1 y 100.000. El límite por pedido debe ser igual o mayor al límite por producto.','error');return;
+      }
+      if(max_valor_pedido!==null&&(!Number.isSafeInteger(max_valor_pedido)||max_valor_pedido<1||max_valor_pedido>9999999999)){
+        mostrarAviso(estado,'Escribe un valor entero válido en COP o deja el campo vacío.','error');return;
+      }
+      campos.disabled=true;boton.textContent='Guardando…';
+      try{
+        const {data,error}=await supabaseClient.from('restaurantes')
+          .update({max_unidades_producto,max_unidades_pedido,max_valor_pedido}).eq('id',rid).select(CAMPOS_AJUSTE_LIMITES).maybeSingle();
+        if(revision!==revisionLimitesPedidos||rid!==RESTAURANTE_ID)return;
+        if(error||!data)throw error||new Error('No se confirmó el guardado.');
+        renderLimitesPedidos(data);
+        mostrarAviso(estado,'Configuración guardada. Aplica a los nuevos pedidos de la carta y WhatsApp.','exito');
+      }catch(error){
+        if(revision===revisionLimitesPedidos&&rid===RESTAURANTE_ID)mostrarAviso(estado,'No se guardaron los límites. Revisa tu sesión o conexión e inténtalo de nuevo.','error');
+      }finally{
+        if(revision===revisionLimitesPedidos&&rid===RESTAURANTE_ID){campos.disabled=false;boton.textContent='Guardar configuración';}
+      }
+    }
+
     function abrirCategoriaAjustes(categoria) {
       CATEGORIA_AJUSTES_ACTUAL = categoria === 'impresion' ? 'impresion' : 'negocio';
       const esNegocio = CATEGORIA_AJUSTES_ACTUAL === 'negocio';
-      const titulo = esNegocio ? 'Datos del negocio' : 'Pedidos e impresión';
+      const titulo = esNegocio ? 'Datos del negocio' : 'Impresión';
       const descripcion = esNegocio ? 'Toca un dato para consultarlo o cambiarlo.' : 'Configura cómo salen las comandas del restaurante.';
       const opciones = esNegocio
         ? [
