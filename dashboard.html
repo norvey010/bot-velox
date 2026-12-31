@@ -563,50 +563,6 @@ body.velox-dashboard #velox-menu-lateral .velox-menu-interior nav button:disable
 body.velox-dashboard #velox-menu-lateral .velox-menu-salir{color:#3C2519!important}
 @media(min-width:768px){body.velox-dashboard #sec-inicio .vi-hero{min-height:180px;background-size:auto,auto,auto 235%!important}}
 </style>
-<style id="velox-carta-ampliar-pantalla">
-  #carta-ampliada .velox-carta-barra { flex: 0 0 auto; }
-  #carta-ampliada .velox-carta-controles { display:flex; align-items:center; gap:8px; flex-shrink:0; }
-  #carta-ampliar-pantalla { display:grid; place-items:center; width:44px; height:44px; padding:0; border:1px solid var(--velox-edge); border-radius:10px; color:var(--velox-text); background:transparent; }
-  #carta-ampliar-pantalla:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
-  #carta-ampliar-pantalla .velox-carta-icono-reducir,
-  #carta-ampliar-pantalla[aria-pressed="true"] .velox-carta-icono-ampliar { display:none; }
-  #carta-ampliar-pantalla[aria-pressed="true"] .velox-carta-icono-reducir { display:block; }
-  body.velox-dashboard #carta-ampliada[open][data-pantalla-completa] {
-    position:fixed!important; inset:0!important; margin:0!important;
-    width:100%!important; max-width:none!important;
-    height:100vh!important; height:100dvh!important; max-height:none!important;
-    box-sizing:border-box; border:0!important; border-radius:0!important; overflow:hidden;
-    padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
-  }
-  #carta-ampliada[data-pantalla-completa] .velox-carta-barra { padding:4px 10px; gap:6px; }
-  #carta-ampliada[data-pantalla-completa] .velox-carta-barra h2 { min-width:0; font-size:.88rem; }
-  #carta-ampliada[data-pantalla-completa] .velox-carta-controles { gap:6px; }
-  #carta-ampliada[data-pantalla-completa] .velox-carta-controles>button:last-child { min-height:44px; padding:4px 10px; }
-  #carta-ampliada[data-pantalla-completa] #carta-ampliada-frame { display:block; flex:1 1 0; width:100%; min-height:0; }
-  @media(max-width:360px) {
-    #carta-ampliada .velox-carta-barra { gap:6px; padding-inline:8px; }
-    #carta-ampliada .velox-carta-controles { gap:4px; }
-    #carta-ampliada .velox-carta-controles>button:last-child { padding-inline:8px; }
-  }
-</style>
-<style id="velox-carta-publicada-gastronomica">
-  /* Solo la vista previa de la carta publicada; no modifica los demás paneles. */
-  body.velox-dashboard #carta-ampliada {
-    --velox-page:#39251B;--velox-surface:#4B3224;--velox-raised:#5B3928;
-    --velox-border:#C9A777;--velox-edge:#C9A777;--velox-text:#FFF3DD;
-    background:#39251B!important;color:#FFF3DD!important;border-color:#C9A777!important;
-  }
-  body.velox-dashboard #carta-ampliada .velox-carta-barra {
-    background:#39251B!important;color:#FFF3DD!important;border-color:#C9A777!important;
-  }
-  body.velox-dashboard #carta-ampliada #carta-ampliar-pantalla {
-    background:transparent!important;color:#FFF3DD!important;border-color:#C9A777!important;box-shadow:none!important;
-  }
-  body.velox-dashboard #carta-ampliada .velox-carta-controles>button:last-child {
-    background:#5B3928!important;color:#FFF3DD!important;box-shadow:none!important;
-  }
-  body.velox-dashboard #carta-ampliada #carta-ampliada-frame { background:#EBDAC0!important; }
-</style>
 <style id="velox-gastronomia-contraste">
 /* Las vistas de carta mantienen el marco oscuro ya aprobado; el editor y la operación usan crema. */
 body.velox-dashboard #revision-carta-ampliada {background:#39251B!important;color:#FFF3DD!important;border-color:#C9A777!important;--velox-text:#FFF3DD;--velox-muted:#E5CFAC;--velox-page:#39251B;--velox-surface:#4B3224;--velox-raised:#5B3928;--velox-border:#C9A777;--velox-primary:#8C392A;--velox-focus:#C9A777}
@@ -736,7 +692,7 @@ body.velox-dashboard #menu-inicio .velox-carta-accion+.velox-carta-accion{border
 body.velox-dashboard #menu-inicio .velox-carta-accion:hover{background:#F4E3C955!important}
 #menu-inicio .velox-carta-accion>span:first-child{flex:1;min-width:0}
 body.velox-dashboard #menu-inicio .velox-carta-accion strong{
-  display:flex;align-items:center;gap:12px;font-size:clamp(15px,4.3vw,18px);font-weight:700;line-height:1.3;
+  display:flex;align-items:center;justify-content:flex-start!important;text-align:left;gap:12px;width:100%;font-family:var(--velox-font,system-ui,sans-serif)!important;font-size:1rem!important;font-weight:600!important;line-height:1.35;letter-spacing:normal!important;
 }
 body.velox-dashboard #menu-inicio .velox-carta-accion strong svg{
   display:block;width:24px;height:24px;flex:none;margin:0!important;color:var(--velox-primary)!important;
@@ -779,6 +735,32 @@ body.velox-dashboard #menu-inicio button:focus-visible{outline:2px solid #8C392A
   body.velox-dashboard #menu-inicio .velox-carta-accion strong{gap:9px}
   body.velox-dashboard #menu-inicio #compartir-carta:not([hidden]){gap:5px}
 }
+</style>
+<style id="velox-carta-publicada-pantalla-completa">
+/* Únicamente la carta publicada ampliada; el borrador y el editor conservan su vista. */
+body.velox-dashboard #carta-ampliada[open]{
+  display:flex;flex-direction:column;position:fixed!important;inset:0!important;margin:0!important;
+  width:100%!important;max-width:none!important;height:100vh!important;height:100dvh!important;max-height:none!important;
+  box-sizing:border-box;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  overflow:hidden;background:#FFF3DD!important;color:#3C2519!important;color-scheme:light;
+}
+body.velox-dashboard #carta-ampliada::backdrop{background:#FFF3DD!important}
+body.velox-dashboard #carta-ampliada #carta-ampliada-frame{
+  display:block;flex:1 1 0;min-height:0;width:100%;height:0;border:0!important;background:#FFF3DD!important;
+}
+body.velox-dashboard #carta-ampliada #carta-cerrar-ampliada{
+  position:absolute;z-index:3;top:max(10px,env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));
+  display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0!important;
+  background:#FFF8EA!important;color:#3C2519!important;border:1px solid #C9A777!important;border-radius:50%!important;
+  box-shadow:0 2px 7px #3C25191a!important;transform:none!important;cursor:pointer;
+}
+body.velox-dashboard #carta-ampliada #carta-cerrar-ampliada:focus-visible{outline:2px solid #8C392A;outline-offset:2px}
+#carta-ampliada #carta-cerrar-ampliada svg{display:block;width:22px;height:22px}
+body.velox-dashboard #carta-ampliada #carta-borrador-acceso:not([hidden]){
+  flex:none;background:#FFF8EA!important;color:#3C2519!important;border-color:#E5CFAC!important;
+  padding-bottom:max(.75rem,env(safe-area-inset-bottom,0px));
+}
+body.velox-dashboard #carta-ampliada #carta-borrador-acceso>button{color:#3C2519!important;border-color:#C9A777!important}
 </style>
 </head>
 <body class="velox-dashboard text-slate-100 min-h-screen font-sans">
@@ -984,13 +966,13 @@ body.velox-dashboard #menu-inicio button:focus-visible{outline:2px solid #8C392A
           <div class="velox-carta-acciones">
             <button id="menu-acceso-importar" type="button" onclick="mostrarPantallaMenu('importar-menu-fotos')" aria-controls="importar-menu-fotos" class="velox-carta-accion">
               <span class="min-w-0 flex-1">
-                <strong id="cargar-carta-titulo" class="block text-sm text-white velox-con-icono"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M3 12h18m-12-3 3-3 3 3m-6 6 3 3 3-3"/></svg> Crear carta con IA</strong>
+                <strong id="cargar-carta-titulo" class="block text-sm text-white"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M3 12h18m-12-3 3-3 3 3m-6 6 3 3 3-3"/></svg> Crear carta con IA</strong>
                 <small id="cargar-carta-ayuda" class="block text-xs text-slate-400" aria-live="polite"></small>
               </span>
               <span class="text-lg text-slate-400" aria-hidden="true">›</span>
             </button>
             <button id="menu-acceso-editar" type="button" onclick="mostrarPantallaMenu('editar-menu')" aria-controls="editar-menu" class="velox-carta-accion">
-              <span class="min-w-0 flex-1"><strong id="editar-menu-acceso-titulo" class="text-sm text-white velox-con-icono"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M4 16 16 4l4 4L8 20H4z m10-10 4 4M12 20h8"/></svg> Editar menú</strong></span>
+              <span class="min-w-0 flex-1"><strong id="editar-menu-acceso-titulo" class="text-sm text-white"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M4 16 16 4l4 4L8 20H4z m10-10 4 4M12 20h8"/></svg> Editar menú</strong></span>
               <span class="text-lg text-slate-400" aria-hidden="true">›</span>
             </button>
           </div>
@@ -1264,17 +1246,10 @@ body.velox-dashboard #menu-inicio button:focus-visible{outline:2px solid #8C392A
       </footer>
     </dialog>
   </dialog>
-  <dialog id="carta-ampliada" aria-labelledby="carta-ampliada-titulo">
-    <div class="velox-carta-barra flex items-center justify-between gap-3 border-b border-slate-700 p-3">
-      <h2 id="carta-ampliada-titulo" class="font-semibold">Carta publicada</h2>
-      <div class="velox-carta-controles">
-        <button id="carta-ampliar-pantalla" type="button" onclick="alternarPantallaCarta()" aria-label="Pantalla completa de la carta" aria-pressed="false" title="Ampliar carta">
-          <svg class="velox-carta-icono-ampliar" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
-          <svg class="velox-carta-icono-reducir" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h5V3m8 0v5h5M8 21v-5H3m13 5v-5h5"/></svg>
-        </button>
-        <button type="button" onclick="document.getElementById('carta-ampliada').close()" class="rounded-lg bg-slate-700 px-4 py-2 text-sm" autofocus>Cerrar ✕</button>
-      </div>
-    </div>
+  <dialog id="carta-ampliada" aria-label="Carta publicada">
+    <button id="carta-cerrar-ampliada" type="button" onclick="document.getElementById('carta-ampliada').close()" aria-label="Cerrar carta y regresar a Mi carta" title="Cerrar carta" autofocus>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
     <iframe id="carta-ampliada-frame" title="Carta del restaurante en tamaño completo"></iframe>
     <footer id="carta-borrador-acceso" class="shrink-0 border-t border-slate-700 bg-slate-900 p-3" hidden>
       <button type="button" class="min-h-11 w-full rounded-lg border border-slate-600 px-3 py-2 text-sm text-white"
@@ -3036,15 +3011,6 @@ body.velox-dashboard #menu-inicio button:focus-visible{outline:2px solid #8C392A
       document.body.style.overflow = 'hidden';
     }
 
-    function alternarPantallaCarta() {
-      const dialogo = document.getElementById('carta-ampliada');
-      if (!dialogo.open) return;
-      const ampliada = dialogo.toggleAttribute('data-pantalla-completa');
-      const boton = document.getElementById('carta-ampliar-pantalla');
-      boton.setAttribute('aria-pressed', String(ampliada));
-      boton.title = ampliada ? 'Restaurar tamaño' : 'Ampliar carta';
-    }
-
     async function irAlBorradorDesdeCarta() {
       if (!borradorMenu) { actualizarAccesoBorradorCarta(); return; }
       const dialogo = document.getElementById('carta-ampliada');
@@ -3056,10 +3022,6 @@ body.velox-dashboard #menu-inicio button:focus-visible{outline:2px solid #8C392A
     }
 
     document.getElementById('carta-ampliada').addEventListener('close', () => {
-      document.getElementById('carta-ampliada').removeAttribute('data-pantalla-completa');
-      const botonAmpliar = document.getElementById('carta-ampliar-pantalla');
-      botonAmpliar.setAttribute('aria-pressed', 'false');
-      botonAmpliar.title = 'Ampliar carta';
       document.body.style.overflow = '';
       document.getElementById('carta-ampliada-frame').removeAttribute('src');
       document.getElementById('carta-miniatura').focus();
