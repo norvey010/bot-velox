@@ -684,12 +684,9 @@ body.velox-dashboard #sec-pedidos #resumen-pedidos{border:0!important;padding:0!
 body.velox-dashboard #sec-pedidos #pedidos-periodo{background:#FFF8EA!important;margin:0!important;border-radius:8px;font-weight:500;min-height:42px}
 #sec-pedidos #registro-pedidos{margin-top:12px!important}
 body.velox-dashboard #sec-pedidos #controles-registro-pedidos:not(.hidden){display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
-#sec-pedidos .velox-busqueda{display:flex;align-items:center;position:relative;flex:1;min-width:0}
+#sec-pedidos .velox-busqueda{display:flex;align-items:center;position:relative;flex:1;min-width:0;width:100%}
 #sec-pedidos .velox-busqueda svg{position:absolute;left:11px;pointer-events:none;color:#675044}
 body.velox-dashboard #sec-pedidos #input-search{background:#FFF8EA!important;padding-left:36px!important;border-radius:8px;min-height:42px}
-#sec-pedidos .velox-actualizar{flex:none}
-body.velox-dashboard #sec-pedidos #btn-actualizar-pedidos{width:44px;min-height:44px;padding:0!important;display:grid;place-items:center;background:transparent!important;color:#3C2519!important;font-size:25px;line-height:1;box-shadow:none!important;border:0!important}
-#sec-pedidos #btn-actualizar-pedidos[aria-busy=true]{opacity:.6}
 body.velox-dashboard #sec-pedidos #tabla-pedidos-normal{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible}
 #sec-pedidos #pedidos-cards{display:block!important;padding:0!important;margin:0!important}
 #sec-pedidos #tabla-pedidos-normal>.overflow-x-auto{display:none!important}
@@ -707,8 +704,6 @@ body.velox-dashboard #sec-pedidos #tabla-pedidos-normal{background:transparent!i
 #sec-pedidos .velox-estado-alerta{color:#8C392A;background:#F3DFD1;border-color:#D79797}
 #sec-pedidos .velox-pedido-detalle{padding:10px 0 3px;color:#675044;overflow-wrap:anywhere}
 #sec-pedidos .velox-pedido-detalle button{min-height:40px;color:#3C2519!important}
-body.velox-dashboard #sec-pedidos #tabla-pedidos-normal>div:last-child{background:transparent!important;border:0!important;padding:14px 2px!important;gap:8px}
-body.velox-dashboard #sec-pedidos :is(#btn-prev,#btn-next){background:#F3DFD1!important;color:#3C2519!important;border-radius:999px;padding:6px 9px;min-height:36px;font-size:12px}
 #sec-pedidos .velox-pedidos-vacio{padding:30px 12px;text-align:center;color:#675044}
 #sec-pedidos .velox-pedidos-vacio p+p{margin-top:6px;font-size:13px}
 #sec-pedidos .velox-hist-card{background:#FFF8EA;border:1px solid #E5CFAC;border-radius:10px;padding:11px 12px;margin-top:9px!important}
@@ -887,9 +882,6 @@ body.velox-dashboard #ajustes-limites-pedido .velox-limites-guardar{background:#
                  class="min-w-0 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-red-400 focus:outline-none">
 
         </div>
-        <div class="velox-actualizar">
-          <button id="btn-actualizar-pedidos" onclick="actualizarPedidosManual()" class="w-full rounded-lg bg-slate-700 px-4 py-2.5 text-sm text-white transition hover:bg-slate-600 sm:w-auto" aria-label="Actualizar pedidos" title="Actualizar pedidos">↻</button>
-        </div>
       </div>
       <p id="pedidos-refresh-status" class="hidden w-full text-xs" role="status" aria-live="polite"></p>
 
@@ -919,13 +911,6 @@ body.velox-dashboard #ajustes-limites-pedido .velox-limites-guardar{background:#
           </table>
         </div>
 
-        <div class="p-4 border-t border-slate-700 flex justify-between items-center bg-slate-800">
-          <span id="page-info" class="text-xs text-slate-400">Página 1</span>
-          <div class="flex gap-2">
-            <button id="btn-prev" onclick="cambiarPagina(-1)" class="bg-slate-700 hover:bg-slate-600 disabled:opacity-50 px-3 py-1 rounded text-xs text-white">Anterior</button>
-            <button id="btn-next" onclick="cambiarPagina(1)" class="bg-slate-700 hover:bg-slate-600 disabled:opacity-50 px-3 py-1 rounded text-xs text-white">Siguiente</button>
-          </div>
-        </div>
       </div>
       </section>
     </section>
@@ -1321,8 +1306,7 @@ body.velox-dashboard #ajustes-limites-pedido .velox-limites-guardar{background:#
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im96YWlsdml5aW1yam1lYnJpbGJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUxMTA5MTEsImV4cCI6MjEwMDY4NjkxMX0.rkWEtTGV4uFB_w62sC-vygZoLbfEgx_KKTSd9oS-5CM';
 
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    let paginaActual = 0;
-    const porPagina = 5;
+
     const pedidosRenderizados = new Map();
     const DIAS_HORARIO_MENU = [
       { id: 'monday', corto: 'Lun' }, { id: 'tuesday', corto: 'Mar' }, { id: 'wednesday', corto: 'Mié' },
@@ -1928,7 +1912,6 @@ body.velox-dashboard #ajustes-limites-pedido .velox-limites-guardar{background:#
       document.getElementById('pedidos-periodo').value = turno ? 'hoy' : '7dias';
       document.getElementById('pedidos-fecha-control').classList.add('hidden');
       document.getElementById('input-search').value = '';
-      paginaActual=0;
       cargarPedidos();
     }
     function rangoTurnoPedidos(sinTurnoEnDiaCerrado=false) {
@@ -2011,7 +1994,31 @@ body.velox-dashboard #ajustes-limites-pedido .velox-limites-guardar{background:#
       el.onclick=e=>{const b=e.target.closest('[data-print-order]');if(b){const p=pedidosRenderizados.get(b.dataset.printOrder);if(p)imprimirTicketAutomatico(p,{permitirReimpresion:true});}};
     }
     let revisionCargaPedidos = 0;
-    async function cargarPedidos(opciones = {}) {
+    // Todos los pedidos del turno, en lotes internos; sin controles de paginación.
+    // El orden (fecha, id) y el cursor permiten seguir leyendo aunque lleguen pedidos nuevos.
+    async function consultarPedidosTurnoCompleto(rango,busqueda,revision){
+      const tamano=200, rid=RESTAURANTE_ID, filas=new Map();
+      const filtroBusqueda=busqueda?`cliente_nombre.ilike.%${busqueda}%,cliente_telefono.ilike.%${busqueda}%`:'';
+      let cursor=null;
+      for(;;){
+        if(revision!==revisionCargaPedidos||rid!==RESTAURANTE_ID)return {data:[]};
+        let consulta=supabaseClient.from('pedidos').select('*').eq('restaurante_id',rid)
+          .gte('created_at',rango.desde).lt('created_at',rango.hasta)
+          .order('created_at',{ascending:false}).order('id',{ascending:false}).limit(tamano);
+        const filtroCursor=cursor?`created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.lt.${cursor.id})`:'';
+        if(filtroBusqueda&&filtroCursor)consulta=consulta.or(`and(or(${filtroBusqueda}),or(${filtroCursor}))`);
+        else if(filtroBusqueda||filtroCursor)consulta=consulta.or(filtroBusqueda||filtroCursor);
+        const {data,error}=await consulta;
+        if(revision!==revisionCargaPedidos||rid!==RESTAURANTE_ID)return {data:[]};
+        if(error||!Array.isArray(data))throw error||new Error('No se pudo leer el turno completo.');
+        for(const pedido of data)filas.set(String(pedido.id),pedido);
+        if(data.length<tamano)return {data:[...filas.values()]};
+        const ultimo=data[data.length-1];
+        if(!ultimo?.created_at||!ultimo?.id||(cursor&&cursor.id===ultimo.id&&cursor.created_at===ultimo.created_at))throw new Error('La consulta de pedidos no avanzó.');
+        cursor=ultimo;
+      }
+    }
+    async function cargarPedidos() {
       if (!RESTAURANTE_ID) return false;
       const revision = ++revisionCargaPedidos;
       const periodo = document.getElementById('pedidos-periodo').value;
@@ -2024,20 +2031,8 @@ body.velox-dashboard #ajustes-limites-pedido .velox-limites-guardar{background:#
         .trim();
 
       try {
-        let queryPedidos = supabaseClient
-          .from('pedidos')
-          .select('*', { count: 'exact' })
-          .eq('restaurante_id', RESTAURANTE_ID)
-          .gte('created_at', rango.desde)
-          .lt('created_at', rango.hasta)
-          .order('created_at', { ascending: false })
-          .order('id', { ascending: false })
-          .range(paginaActual * porPagina, (paginaActual + 1) * porPagina - 1);
-
-        if (busqueda) queryPedidos = queryPedidos.or(`cliente_nombre.ilike.%${busqueda}%,cliente_telefono.ilike.%${busqueda}%`);
-
         const [resultadoPedidos, resultadoMetricas, resultadoIncidencias, resultadoReparto] = await Promise.all([
-          vistaPedidos==='historial'?consultarHistorialTurnos(rango,busqueda):queryPedidos, vistaPedidos==='turno'?obtenerMetricasPedidosPeriodo(rango):Promise.resolve(null), vistaPedidos==='turno'&&Date.now()>=Date.parse(rango.desde)&&Date.now()<Date.parse(rango.hasta)?supabaseClient.from('pedidos').select('id,cliente_nombre,total,inconveniente_domicilio',{count:'exact'}).eq('restaurante_id',RESTAURANTE_ID).gte('created_at',rango.desde).lt('created_at',rango.hasta).ilike('estado','pendiente').not('inconveniente_domicilio','is',null).neq('inconveniente_domicilio','').order('created_at',{ascending:false}).limit(50):Promise.resolve({data:[],count:0}), vistaPedidos==='turno'?solicitarApiDomiciliarios('/api/domiciliarios?restaurante_id='+encodeURIComponent(RESTAURANTE_ID)).catch(()=>null):Promise.resolve(null)
+          vistaPedidos==='historial'?consultarHistorialTurnos(rango,busqueda):consultarPedidosTurnoCompleto(rango,busqueda,revision), vistaPedidos==='turno'?obtenerMetricasPedidosPeriodo(rango):Promise.resolve(null), vistaPedidos==='turno'&&Date.now()>=Date.parse(rango.desde)&&Date.now()<Date.parse(rango.hasta)?supabaseClient.from('pedidos').select('id,cliente_nombre,total,inconveniente_domicilio',{count:'exact'}).eq('restaurante_id',RESTAURANTE_ID).gte('created_at',rango.desde).lt('created_at',rango.hasta).ilike('estado','pendiente').not('inconveniente_domicilio','is',null).neq('inconveniente_domicilio','').order('created_at',{ascending:false}).limit(50):Promise.resolve({data:[],count:0}), vistaPedidos==='turno'?solicitarApiDomiciliarios('/api/domiciliarios?restaurante_id='+encodeURIComponent(RESTAURANTE_ID)).catch(()=>null):Promise.resolve(null)
         ]);
         if (revision !== revisionCargaPedidos) return true;
         if (resultadoPedidos.error) throw resultadoPedidos.error;
@@ -2051,32 +2046,16 @@ body.velox-dashboard #ajustes-limites-pedido .velox-limites-guardar{background:#
             for(const id of idsPedidosInicioEnTurno(resultadoReparto?.pedidos_agotados||[],rango))atencion.add(String(id));
             for(const p of resultadoPedidos.data||[])if(String(p.estado).toLowerCase()==='pendiente'&&String(p.inconveniente_domicilio||'').trim())atencion.add(String(p.id));
           }
-          renderTablaPedidos(resultadoPedidos.data,nombres,{asignados,atencion});actualizarPaginacion(resultadoPedidos.count || 0);
+          renderTablaPedidos(resultadoPedidos.data,nombres,{asignados,atencion});
         }
         if(vistaPedidos==='turno')calcularMetricas(resultadoMetricas, periodo, fecha);
-        if (opciones.mostrarExito) {
-          mostrarAviso(document.getElementById('pedidos-refresh-status'), 'Pedidos y resumen actualizados.', 'exito', 4000);
-        }
+        document.getElementById('pedidos-refresh-status').classList.add('hidden');
         return true;
       } catch (error) {
+        if(revision!==revisionCargaPedidos)return true;
         console.error('Error al actualizar pedidos:', error);
-        mostrarAviso(document.getElementById('pedidos-refresh-status'), 'No se pudieron actualizar los pedidos. Revisa tu conexión e inténtalo de nuevo.', 'error');
+        mostrarAviso(document.getElementById('pedidos-refresh-status'), 'No se pudieron actualizar los pedidos. Reintentando automáticamente…', 'error');
         return false;
-      }
-    }
-
-    async function actualizarPedidosManual() {
-      const boton = document.getElementById('btn-actualizar-pedidos');
-      const textoOriginal = boton.textContent;
-      boton.disabled = true;
-      boton.setAttribute('aria-busy','true');
-      boton.textContent = '↻';
-      try {
-        await cargarPedidos({ mostrarExito: true });
-      } finally {
-        boton.disabled = false;
-        boton.removeAttribute('aria-busy');
-        boton.textContent = textoOriginal;
       }
     }
 
@@ -2087,13 +2066,11 @@ body.velox-dashboard #ajustes-limites-pedido .velox-limites-guardar{background:#
       if (usarFecha && !inputFecha.value) {
         inputFecha.value = obtenerRangoPeriodoPedidos('hoy').desde.slice(0, 10);
       }
-      paginaActual = 0;
       cargarPedidos();
     });
 
     document.getElementById('input-fecha-pedido').addEventListener('change', event => {
       if (!event.target.value) event.target.value = obtenerRangoPeriodoPedidos('hoy').desde.slice(0, 10);
-      paginaActual = 0;
       cargarPedidos();
     });
 
@@ -3388,19 +3365,7 @@ body.velox-dashboard #ajustes-limites-pedido .velox-limites-guardar{background:#
       }
     });
 
-    function cambiarPagina(delta) {
-      paginaActual += delta;
-      if (paginaActual < 0) paginaActual = 0;
-      cargarPedidos();
-    }
-
-    function actualizarPaginacion(totalCount) {
-      document.getElementById('page-info').innerText = `Página ${paginaActual + 1} de ${Math.ceil(totalCount / porPagina) || 1}`;
-      document.getElementById('btn-prev').disabled = paginaActual === 0;
-      document.getElementById('btn-next').disabled = (paginaActual + 1) * porPagina >= totalCount;
-    }
-
-    document.getElementById('input-search').addEventListener('input', () => { paginaActual = 0; cargarPedidos(); });
+    document.getElementById('input-search').addEventListener('input', () => cargarPedidos());
 
     // Inicializar al cargar la página
     inicializarDashboard();
