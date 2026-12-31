@@ -337,7 +337,18 @@ html[data-carta-publicada] #nombre-restaurante{
 }
 html[data-carta-publicada] .velox-carta-subtitulo{font-family:inherit;font-size:clamp(.8rem,3.5vw,.95rem)}
 html[data-carta-publicada] #estado-pedidos-directos{font-size:.76rem}
-html[data-carta-publicada] #navegacion-carta{margin-top:0!important;padding:0!important;background:transparent!important}
+html[data-carta-publicada] #navegacion-carta{margin-top:0!important;padding:0 0 9px!important;background:transparent!important}
+html[data-carta-publicada] #alternar-busqueda-carta{display:none!important}
+html[data-carta-publicada] #busqueda-carta:not([hidden]){position:relative;display:block;margin-top:9px!important}
+html[data-carta-publicada] #busqueda-carta .velox-buscar-producto-icono{
+  display:block;position:absolute;top:50%;left:12px;transform:translateY(-50%);color:#765C4D;pointer-events:none;
+}
+html:not([data-carta-publicada]) #busqueda-carta .velox-buscar-producto-icono{display:none}
+html[data-carta-publicada] #buscar-plato-carta{
+  display:block;width:100%;max-width:none!important;min-height:44px;box-sizing:border-box;
+  padding:9px 12px 9px 39px!important;border:1px solid #D9BA91!important;border-radius:12px!important;background:#FFF8EA!important;
+  font-family:inherit;font-size:.88rem;
+}
 html[data-carta-publicada] #navegacion-carta #contenedor-categorias{gap:2px;padding:0;min-width:0}
 html[data-carta-publicada] #navegacion-carta #contenedor-categorias button{
   min-height:44px;font-family:inherit;font-size:clamp(.76rem,3.05vw,.91rem);font-weight:600;
@@ -461,7 +472,8 @@ html[data-carta-publicada] #contenedor-menu .velox-acciones-publicadas .velox-ac
             </div>
             <div id="busqueda-carta" class="mt-2" hidden>
                 <label class="sr-only" for="buscar-plato-carta">Buscar un plato en toda la carta</label>
-                <input id="buscar-plato-carta" type="search" placeholder="Buscar por plato o ingrediente" class="min-h-11 w-full rounded-lg border border-slate-700 bg-[#FFF8EF] px-3 text-sm text-slate-100 sm:max-w-sm">
+                <svg class="velox-buscar-producto-icono" aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+                <input id="buscar-plato-carta" type="search" placeholder="Buscar producto" class="min-h-11 w-full rounded-lg border border-slate-700 bg-[#FFF8EF] px-3 text-sm text-slate-100 sm:max-w-sm">
                 <span id="resultados-busqueda-carta" role="status" class="sr-only"></span>
             </div>
         </div>
@@ -621,6 +633,12 @@ function mostrarCartaMenu(restData, productos) {
     }));
 
     document.getElementById('navegacion-carta').hidden = !todosLosProductos.length;
+    if (!window.VELOX_VISTA_BORRADOR) {
+        document.getElementById('alternar-busqueda-carta').hidden = true;
+        document.getElementById('busqueda-carta').hidden = false;
+    } else {
+        document.getElementById('buscar-plato-carta').placeholder = 'Buscar por plato o ingrediente';
+    }
 
     // Extraer categorías únicas para los botones superiores
     const categoriasSet = new Set();
@@ -851,6 +869,15 @@ function alternarBusquedaCarta(abrir, devolverFoco = false) {
     const panel = document.getElementById('busqueda-carta');
     const boton = document.getElementById('alternar-busqueda-carta');
     const campo = document.getElementById('buscar-plato-carta');
+    if (!window.VELOX_VISTA_BORRADOR) {
+        panel.hidden = false;
+        if (abrir) campo.focus();
+        else {
+            campo.value = '';
+            if (devolverFoco && indiceCategoriaActiva >= 0) filtrarCategoria(categoriasMenu[indiceCategoriaActiva]);
+        }
+        return;
+    }
     panel.hidden = !abrir;
     boton.setAttribute('aria-expanded', String(abrir));
     boton.setAttribute('aria-label', abrir ? 'Cerrar búsqueda' : 'Buscar en la carta');
@@ -873,7 +900,7 @@ document.getElementById('alternar-busqueda-carta').addEventListener('click', eve
     alternarBusquedaCarta(abrir, !abrir);
 });
 document.getElementById('navegacion-carta').addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !document.getElementById('busqueda-carta').hidden) {
+    if (event.key === 'Escape' && !document.getElementById('busqueda-carta').hidden && (window.VELOX_VISTA_BORRADOR || document.getElementById('buscar-plato-carta').value.trim())) {
         event.preventDefault();
         alternarBusquedaCarta(false, true);
     }
