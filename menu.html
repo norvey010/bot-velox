@@ -286,7 +286,34 @@ html[data-ejemplo-producto] body:has(#contenedor-menu){
   width:100%;max-width:none;min-height:0;margin:0;border:0;border-radius:0;
   box-shadow:none;background:transparent!important;padding-bottom:0!important
 }
-</style></head>
+</style><style id="velox-carta-controles-uniformes">
+/* Solo las tarjetas de la carta publicada: mismo tamaño de precio y acción. */
+#contenedor-menu .velox-fila-acciones.velox-acciones-publicadas{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;
+  width:100%;max-width:360px;gap:6px;min-width:0;
+}
+#contenedor-menu .velox-fila-acciones.velox-acciones-publicadas>.velox-precio-carta,
+#contenedor-menu .menu-product-reveal .velox-fila-acciones.velox-acciones-publicadas>button[data-action]{
+  display:flex;align-items:center;justify-content:center;align-self:stretch;box-sizing:border-box;
+  width:100%!important;max-width:none!important;min-width:0;min-height:38px!important;height:auto!important;
+  margin:0;padding:4px 5px!important;text-align:center;
+  font-family:var(--velox-font,system-ui,sans-serif)!important;font-size:clamp(.7rem,3vw,.875rem)!important;
+  font-weight:700!important;font-style:normal!important;line-height:1.2;letter-spacing:normal!important;font-variant-numeric:tabular-nums;
+  border:1px solid #8C392A!important;border-radius:999px!important;background:transparent!important;
+  background-image:none!important;color:#782B1D!important;box-shadow:none!important;
+}
+#contenedor-menu .velox-fila-acciones.velox-acciones-publicadas>.velox-precio-carta{white-space:nowrap}
+#contenedor-menu .menu-product-reveal .velox-fila-acciones.velox-acciones-publicadas>button[data-action]{
+  white-space:normal;overflow-wrap:anywhere;
+}
+#contenedor-menu .velox-acciones-publicadas .velox-accion-compacta{display:block;max-width:100%;min-width:0}
+#contenedor-menu .velox-acciones-publicadas .velox-accion-compacta>svg{display:none}
+#contenedor-menu .velox-acciones-publicadas .velox-accion-compacta>span{display:block;overflow-wrap:normal;font:inherit;letter-spacing:inherit}
+#contenedor-menu .menu-product-reveal .velox-fila-acciones.velox-acciones-publicadas>button[data-action]:hover:not(:disabled){background:#F3DFD1!important}
+#contenedor-menu .velox-acciones-publicadas>button[data-action]:focus-visible{outline:2px solid #8C392A;outline-offset:2px}
+#contenedor-menu .velox-acciones-publicadas>[role="status"]{grid-column:1/-1}
+</style>
+</head>
 
 <body class="text-slate-100 min-h-screen pb-28">
 
@@ -617,7 +644,7 @@ function renderizarProductos(listaProds, mensajeVacio = 'Aún no hay productos e
                             <h3 class="font-semibold text-white text-sm sm:text-lg leading-snug">${nombre}</h3>
                             <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">${producto.descripcion ? escaparHtml(formatoVisualMenu(producto.descripcion)) : ''}</p>
                         </div>
-                        <div class="velox-fila-acciones mt-2 flex flex-wrap items-center gap-2">
+                        <div class="velox-fila-acciones mt-2 flex flex-wrap items-center gap-2 ${window.VELOX_VISTA_BORRADOR ? '' : 'velox-acciones-publicadas'}">
                             ${precio}
                             ${pendientes}
                             ${accionHtml}
