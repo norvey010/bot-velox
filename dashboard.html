@@ -979,6 +979,167 @@ body.velox-dashboard #sec-menu-ia #importar-menu-fotos #form-importar-ia #btn-pr
   #menu-file-options>button::before{flex-basis:17px;width:17px;height:17px}
 }
 </style>
+
+<style id="velox-producto-formulario-unificado">
+/* Formulario compartido Agregar/Editar producto. Conserva el dialogo nativo
+   y todos los controles, operaciones y estados de su editor original. */
+body.velox-dashboard dialog#editor-producto:not(#velox-menu-lateral):not(#carta-ampliada):not(#revision-carta-ampliada){
+  box-sizing:border-box;margin:auto;padding:0!important;
+  width:min(39rem,calc(100% - 2rem))!important;max-width:39rem!important;
+  max-height:calc(100dvh - 2rem);overflow:auto;overscroll-behavior:contain;
+  background:var(--velox-page,#FFF3DD)!important;color:#3C2519!important;
+  border:1px solid #E5CFAC!important;border-radius:16px!important;
+  box-shadow:none!important;font-family:var(--velox-font);
+}
+body.velox-dashboard #editor-producto>.velox-producto-cabecera{
+  padding:18px 20px 0!important;background:transparent!important;
+  border:0!important;display:flex;flex-direction:column;align-items:flex-start;gap:12px;
+}
+body.velox-dashboard #editor-producto>.velox-producto-cabecera>.velox-volver{
+  display:inline-flex;align-items:center;gap:6px;min-height:44px;
+  margin:0!important;padding:0!important;background:transparent!important;
+  border:0!important;box-shadow:none!important;color:#8C392A!important;
+  font-size:15px;font-weight:600;transform:none!important;
+}
+body.velox-dashboard #editor-producto #producto-form-summary-text{
+  font:700 clamp(24px,6vw,30px)/1.2 var(--velox-font);letter-spacing:-.02em;
+  margin:0!important;color:#3C2519!important;
+}
+body.velox-dashboard #editor-producto #form-producto{
+  display:flex;flex-direction:column;min-width:0;gap:16px!important;
+  padding:14px 20px 24px!important;
+}
+body.velox-dashboard #editor-producto #producto-editor-formulario-principal{
+  display:flex;flex-direction:column;min-width:0;gap:16px;
+}
+body.velox-dashboard #editor-producto #producto-editor-formulario-principal>div{min-width:0}
+body.velox-dashboard #editor-producto #producto-editor-formulario-principal>p{
+  margin:0 0 3px!important;color:#675044!important;font-size:14px;line-height:1.5;font-weight:500;
+}
+body.velox-dashboard #editor-producto #form-producto label,
+body.velox-dashboard #editor-producto #prod-categoria-label{
+  display:block;margin:0 0 7px!important;color:#3C2519!important;
+  font:600 15px/1.35 var(--velox-font);
+}
+body.velox-dashboard #editor-producto #form-producto :is(#prod-nombre,#prod-precio,#prod-descripcion,#prod-categoria-nueva),
+body.velox-dashboard #editor-producto #prod-categoria-trigger{
+  box-sizing:border-box;width:100%;min-width:0;min-height:46px;
+  background:#F9EBD2!important;border:1px solid #E5CFAC!important;
+  border-radius:12px!important;color:#3C2519!important;
+  padding:10px 14px!important;font:500 16px/1.4 var(--velox-font);
+  box-shadow:none!important;
+}
+body.velox-dashboard #editor-producto #form-producto #prod-precio{padding-left:42px!important}
+body.velox-dashboard #editor-producto #prod-categoria-trigger{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;
+}
+#editor-producto #prod-categoria-trigger svg{flex:none;color:#675044}
+#editor-producto #prod-categoria-trigger-valor{min-width:0;overflow-wrap:anywhere}
+body.velox-dashboard #editor-producto #form-producto :is(#prod-nombre,#prod-precio,#prod-descripcion,#prod-categoria-nueva):focus{
+  border-color:#8C392A!important;box-shadow:0 0 0 3px #8C392A20!important;
+}
+body.velox-dashboard #editor-producto #form-producto ::placeholder{color:#806A58!important;font-weight:500;opacity:1}
+body.velox-dashboard #editor-producto #producto-editor-formulario-principal>.velox-producto-disponibilidad{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:54px;padding:8px 0!important;margin:0!important;
+  background:transparent!important;border:0!important;border-top:1px solid #E5CFAC!important;
+  border-bottom:1px solid #E5CFAC!important;border-radius:0!important;
+}
+body.velox-dashboard #editor-producto .velox-producto-disponibilidad strong{
+  font:600 16px/1.3 var(--velox-font);color:#3C2519!important;
+}
+body.velox-dashboard #editor-producto #prod-disponible-boton{
+  display:inline-flex;align-items:center;flex:0 0 auto;gap:8px;min-height:44px;
+  padding:0!important;background:transparent!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;
+  color:#855A16!important;font:600 14px/1.2 var(--velox-font);transform:none!important;
+}
+body.velox-dashboard #editor-producto #prod-disponible-boton[aria-pressed=true]{color:#176B4C!important}
+body.velox-dashboard #editor-producto #prod-disponible-punto{
+  position:relative;display:block;flex:none;box-sizing:border-box;width:42px;height:25px;
+  border-radius:999px;background:#A88B69!important;
+}
+body.velox-dashboard #editor-producto #prod-disponible-boton[aria-pressed=true] #prod-disponible-punto{background:#228054!important}
+#editor-producto #prod-disponible-punto::after{
+  content:"";position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;
+  background:#fff;transition:transform .16s ease;
+}
+#editor-producto #prod-disponible-boton[aria-pressed=true] #prod-disponible-punto::after{transform:translateX(17px)}
+body.velox-dashboard #editor-producto #producto-editor-formulario-principal>.velox-foto-producto{
+  display:flex;flex-direction:column;gap:12px;min-width:0;margin:0!important;padding:0!important;
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+body.velox-dashboard #editor-producto #producto-foto-titulo{font:600 16px/1.3 var(--velox-font);color:#3C2519!important}
+body.velox-dashboard #editor-producto #form-producto .velox-foto-acciones{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0!important;
+}
+body.velox-dashboard #editor-producto #form-producto .velox-foto-acciones>button{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:46px;
+  padding:8px 8px!important;background:transparent!important;border:1px solid #8C392A!important;
+  border-radius:999px!important;color:#8C392A!important;box-shadow:none!important;
+  font:600 clamp(13px,3.5vw,15px)/1.25 var(--velox-font)!important;white-space:normal;text-align:center;transform:none!important;
+}
+body.velox-dashboard #editor-producto #form-producto .velox-foto-acciones>button:hover:not(:disabled){background:#F3DFD1!important}
+#editor-producto .velox-foto-acciones>button::before{
+  content:"";display:block;flex:0 0 19px;width:19px;height:19px;background-color:currentColor;
+  -webkit-mask:var(--velox-producto-icono) center/contain no-repeat;mask:var(--velox-producto-icono) center/contain no-repeat;
+}
+#editor-producto .velox-foto-acciones>button[aria-controls="prod-imagen-file"]{
+  --velox-producto-icono:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpath d='m3 17 5-5 4 4 3-3 6 6'/%3E%3C/svg%3E");
+}
+#editor-producto #btn-foto-ia-editor{
+  --velox-producto-icono:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='m13 3 2.7 6.3L22 12l-6.3 2.7L13 21l-2.7-6.3L4 12l6.3-2.7L13 3zM4 3v4M2 5h4'/%3E%3C/svg%3E");
+}
+body.velox-dashboard #editor-producto #producto-imagen-preview:not([hidden]){order:0;margin:0!important}
+body.velox-dashboard #editor-producto #producto-personalizar-panel{
+  background:transparent!important;border:0!important;border-top:1px solid #E5CFAC!important;
+  border-bottom:1px solid #E5CFAC!important;border-radius:0!important;box-shadow:none!important;
+  padding:0!important;margin:2px 0!important;min-width:0;
+}
+body.velox-dashboard #editor-producto #producto-personalizar-panel>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:12px 0!important;min-height:54px;color:#3C2519!important;
+  font:600 16px/1.3 var(--velox-font);cursor:pointer;list-style:none;
+}
+#editor-producto #producto-personalizar-panel>summary::-webkit-details-marker{display:none}
+#editor-producto #producto-personalizar-panel>summary svg{flex:none;transition:transform .16s ease}
+#editor-producto #producto-personalizar-panel[open]>summary svg{transform:rotate(90deg)}
+#editor-producto #producto-personalizar-panel>div.velox-producto-personalizacion{padding:0 0 12px;min-width:0}
+#editor-producto #producto-personalizar-panel:not([open])>.velox-producto-personalizacion{display:none!important}
+body.velox-dashboard #editor-producto #producto-personalizar-panel .velox-producto-personalizacion>p{
+  color:#675044!important;font:500 14px/1.4 var(--velox-font);margin:0 0 8px;
+}
+body.velox-dashboard #editor-producto #btn-guardar-producto{
+  width:100%!important;min-height:48px;box-sizing:border-box;padding:12px 16px!important;
+  background:#8C392A!important;color:#FFF8EA!important;border:0!important;
+  border-radius:12px!important;box-shadow:none!important;font:600 16px/1.3 var(--velox-font);
+  transform:none!important;
+}
+body.velox-dashboard #editor-producto #btn-guardar-producto:hover:not(:disabled){background:#782B1D!important}
+#editor-producto :is(button,summary):focus-visible{outline:2px solid #8C392A;outline-offset:3px}
+#editor-producto #form-producto [hidden]{display:none!important}
+@media(max-width:639px){
+  body.velox-dashboard dialog#editor-producto:not(#velox-menu-lateral):not(#carta-ampliada):not(#revision-carta-ampliada){
+    position:fixed;inset:var(--velox-producto-header-height,68px) 0 0;
+    margin:0!important;width:100%!important;max-width:none!important;height:auto;max-height:none!important;
+    border:0!important;border-radius:0!important;
+  }
+  body.velox-dashboard #editor-producto::backdrop{background:transparent!important}
+  body.velox-dashboard #editor-producto>.velox-producto-cabecera{padding:12px 18px 0!important;gap:8px}
+  body.velox-dashboard #editor-producto #form-producto{
+    padding:12px 18px max(24px,env(safe-area-inset-bottom,0px))!important;
+  }
+}
+@media(max-width:350px){
+  body.velox-dashboard #editor-producto>.velox-producto-cabecera{padding-inline:13px!important}
+  body.velox-dashboard #editor-producto #form-producto{padding-inline:13px!important;gap:13px!important}
+  body.velox-dashboard #editor-producto #producto-editor-formulario-principal{gap:13px}
+  #editor-producto .velox-foto-acciones>button::before{flex-basis:16px;width:16px;height:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  #editor-producto #prod-disponible-punto::after,#editor-producto #producto-personalizar-panel>summary svg{transition:none}
+}
+</style>
 </head>
 <body class="velox-dashboard text-slate-100 min-h-screen font-sans">
 
@@ -1369,8 +1530,8 @@ body.velox-dashboard #sec-menu-ia #importar-menu-fotos #form-importar-ia #btn-pr
 
   </main>
   <dialog id="editor-producto" aria-labelledby="producto-form-summary-text">
-    <div class="px-4 pt-3 sm:px-5">
-      <button type="button" onclick="volverDesdeEditorProducto()" class="velox-volver mb-2" autofocus>‹ Volver</button>
+    <div class="velox-producto-cabecera px-4 pt-3 sm:px-5">
+      <button type="button" onclick="volverDesdeEditorProducto()" class="velox-volver mb-2" autofocus><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg> Editar menú</button>
       <h2 id="producto-form-summary-text" class="text-lg font-bold text-white">Agregar producto</h2>
     </div>
     <form id="form-producto" onsubmit="guardarProducto(event)" class="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-5">
@@ -1392,13 +1553,6 @@ body.velox-dashboard #sec-menu-ia #importar-menu-fotos #form-importar-ia #btn-pr
         <label for="prod-descripcion">Descripción (opcional)</label>
         <input type="text" id="prod-descripcion" placeholder="Ej: Carne, queso y salsa especial" class="w-full rounded-lg border border-slate-700 bg-slate-900 p-2 text-sm text-white focus:border-red-400 focus:outline-none">
       </div>
-      <div class="sm:col-span-2 flex items-center justify-between gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3">
-        <span><strong class="block text-sm text-white">Disponibilidad</strong><small class="block text-xs text-slate-400">Toca para cambiar el estado</small></span>
-        <button type="button" id="prod-disponible-boton" onclick="alternarDisponibilidadEditor()" aria-pressed="true" class="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold">
-          <span id="prod-disponible-punto" aria-hidden="true" class="h-2 w-2 rounded-full bg-emerald-700"></span>
-          <span id="prod-disponible-texto">Disponible</span>
-        </button>
-      </div>
       <div id="prod-categoria-panel" class="sm:col-span-2">
         <input type="hidden" id="prod-categoria" value="General">
         <span id="prod-categoria-label" class="mb-1 block">Categoría</span>
@@ -1411,6 +1565,13 @@ body.velox-dashboard #sec-menu-ia #importar-menu-fotos #form-importar-ia #btn-pr
           <label for="prod-categoria-nueva" class="block mt-2 text-sm">Nueva categoría</label>
           <input id="prod-categoria-nueva" maxlength="120" placeholder="Ej: Postres" oninput="asignarCategoriaProducto(this.value)" class="w-full rounded-lg border border-slate-700 bg-slate-900 p-2 text-sm text-white">
         </div>
+      </div>
+      <div class="velox-producto-disponibilidad sm:col-span-2 flex items-center justify-between gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3">
+        <span><strong class="block text-sm text-white">Disponibilidad</strong></span>
+        <button type="button" id="prod-disponible-boton" onclick="alternarDisponibilidadEditor()" aria-pressed="true" class="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold">
+          <span id="prod-disponible-punto" aria-hidden="true" class="h-2 w-2 rounded-full bg-emerald-700"></span>
+          <span id="prod-disponible-texto">Disponible</span>
+        </button>
       </div>
       <div class="velox-foto-producto sm:col-span-2" role="group" aria-labelledby="producto-foto-titulo">
         <span id="producto-foto-titulo" class="block font-semibold">Foto del producto · Opcional</span>
@@ -1432,11 +1593,13 @@ body.velox-dashboard #sec-menu-ia #importar-menu-fotos #form-importar-ia #btn-pr
 
       </div>
       </div>
-      <section id="producto-personalizar-panel" class="sm:col-span-2 space-y-3 rounded-xl border border-slate-700 bg-slate-900 p-3" aria-labelledby="producto-personalizar-titulo">
-        <h3 id="producto-personalizar-titulo" class="text-base font-bold text-white">Personalizar este producto</h3>
-        <p class="text-sm text-slate-300">Puedes crear variantes para tu producto, como sabores o tamaños.</p>
-        <div id="producto-elecciones-previa" class="min-w-0"></div>
-      </section>
+      <details id="producto-personalizar-panel" class="sm:col-span-2" aria-labelledby="producto-personalizar-titulo">
+        <summary id="producto-personalizar-titulo">Personalizar este producto <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></summary>
+        <div class="velox-producto-personalizacion">
+          <p class="text-sm text-slate-300">Puedes crear variantes para tu producto, como sabores o tamaños.</p>
+          <div id="producto-elecciones-previa" class="min-w-0"></div>
+        </div>
+      </details>
       <div id="producto-opciones-editor-interno" hidden aria-hidden="true">
         <div id="prod-grupos" class="space-y-3"></div>
         <datalist id="prod-grupos-sugeridos"><option value="Proteína"><option value="Sabores"><option value="Gaseosas"><option value="Salsas"><option value="Acompañamiento"><option value="Tamaño"></datalist>
@@ -2748,13 +2911,36 @@ function formatoVisualEditorMenu(valor) {
       cerrarEditorProducto();
     }
 
+    function ajustarCabeceraEditorProducto() {
+      const cabecera = document.querySelector('body.velox-dashboard > header');
+      if (!cabecera) return;
+      document.getElementById('editor-producto').style.setProperty('--velox-producto-header-height', Math.max(0, Math.round(cabecera.getBoundingClientRect().bottom)) + 'px');
+    }
+
+    function abrirFormularioProducto() {
+      const dialogo = document.getElementById('editor-producto');
+      ajustarCabeceraEditorProducto();
+      dialogo.showModal();
+      dialogo.scrollTop = 0;
+    }
+
+    window.addEventListener('resize', () => {
+      if (document.getElementById('editor-producto').open) ajustarCabeceraEditorProducto();
+    });
+    if (typeof ResizeObserver === 'function') {
+      const cabecera = document.querySelector('body.velox-dashboard > header');
+      if (cabecera) new ResizeObserver(() => {
+        if (document.getElementById('editor-producto').open) ajustarCabeceraEditorProducto();
+      }).observe(cabecera);
+    }
+
     function nuevoProducto() {
       if (guardandoProducto) return;
       limpiarFormProducto();
       prepararCategoriaProducto(categoriaEditorActiva || 'General');
       document.getElementById('producto-form-summary-text').textContent = 'Agregar producto';
       actualizarEstadoGuardarProducto();
-      document.getElementById('editor-producto').showModal();
+      abrirFormularioProducto();
     }
 
     function cerrarEditorProducto() {
@@ -3105,7 +3291,7 @@ function formatoVisualEditorMenu(valor) {
       mostrarMiniaturaProducto();
       document.getElementById('producto-form-summary-text').textContent = 'Editar producto';
       actualizarEstadoGuardarProducto();
-      dialogo.showModal();
+      abrirFormularioProducto();
     }
 
     let fotoBorradorIA = null;
@@ -3166,6 +3352,7 @@ function formatoVisualEditorMenu(valor) {
 
     function limpiarFormProducto() {
       document.getElementById('form-producto').reset();
+      document.getElementById('producto-personalizar-panel').open = false;
       opcionesGuardadasProducto = [];
       cargarGruposProducto([]);
       actualizarVistaEleccionesProducto();
