@@ -670,21 +670,21 @@ body.velox-dashboard main>#sec-menu-ia:not(.hidden):has(#menu-inicio:not(.hidden
   width:100%;max-width:780px;min-width:0;margin:0 auto!important;padding:5px 4px 20px!important;
   background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
 }
-body.velox-dashboard #sec-menu-ia:has(#menu-inicio:not(.hidden))>div{
-  background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;min-width:0;
+body.velox-dashboard main>#sec-menu-ia:not(.hidden):has(>div>#menu-inicio:not(.hidden))>div.bg-slate-800:has(>#menu-inicio:not(.hidden)){
+  /* El fondo del contenedor compartido no debe verse en Mi carta. */
+  background:transparent!important;background-color:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;min-width:0;
 }
-body.velox-dashboard #menu-inicio:not(.hidden){display:flex;flex-direction:column;gap:22px;min-width:0;padding:0;color:var(--velox-text)}
+body.velox-dashboard #menu-inicio:not(.hidden){display:flex;flex-direction:column;gap:12px;min-width:0;padding:0;background:transparent!important;color:var(--velox-text)}
 body.velox-dashboard #menu-inicio-titulo{
-  display:flex;align-items:center;gap:11px;margin:0;padding:0;border:0;
+  display:block;margin:0;padding:0;border:0;
   font:700 clamp(23px,5.8vw,30px)/1.2 var(--velox-font);color:var(--velox-text)!important;
 }
-#menu-inicio-titulo>svg{display:block;width:27px;height:27px;flex:none;color:var(--velox-text)}
 #menu-inicio .velox-carta-acciones{
   position:relative;min-width:0;border:0!important;border-radius:0!important;
-  background:transparent;padding:0 12px;box-shadow:none!important;
+  background:transparent;padding:0;box-shadow:none!important;
 }
 body.velox-dashboard #menu-inicio .velox-carta-accion{
-  display:flex;align-items:center;gap:10px;min-height:58px;width:100%;padding:12px 3px!important;margin:0!important;
+  display:flex;align-items:center;gap:10px;min-height:56px;width:100%;padding:8px 12px!important;margin:0!important;
   border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
   color:var(--velox-text)!important;text-align:left;transform:none!important;cursor:pointer;
 }
@@ -730,7 +730,7 @@ body.velox-dashboard #menu-inicio #carta-miniatura>span{
 #menu-inicio #carta-miniatura>span svg{width:15px;height:15px;flex:none}
 body.velox-dashboard #menu-inicio button:focus-visible{outline:2px solid #8C392A;outline-offset:-3px}
 @media(max-width:350px){
-  #menu-inicio .velox-carta-acciones{padding-inline:9px}
+  body.velox-dashboard #menu-inicio .velox-carta-accion{padding-inline:8px!important}
   body.velox-dashboard #menu-inicio .velox-carta-accion strong{gap:9px}
   body.velox-dashboard #menu-inicio #compartir-carta:not([hidden]){gap:5px}
 }
@@ -1115,7 +1115,7 @@ body.velox-dashboard #editar-menu #buscar-producto{
     <section id="sec-menu-ia" class="hidden order-1 space-y-4">
       <div class="rounded-xl border border-slate-700 bg-slate-800 p-3 sm:p-4 shadow-lg">
         <div id="menu-inicio">
-          <h2 id="menu-inicio-titulo" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="13" height="18" rx="2"/><path d="M12 8h5m-5 4h5M3 3v6m2-6v6M3 9h2m-1 0v12"/></svg>Mi carta</h2>
+          <h2 id="menu-inicio-titulo" tabindex="-1">Mi carta</h2>
           <div class="velox-carta-acciones">
             <button id="menu-acceso-importar" type="button" onclick="mostrarPantallaMenu('importar-menu-fotos')" aria-controls="importar-menu-fotos" class="velox-carta-accion">
               <span class="min-w-0 flex-1">
