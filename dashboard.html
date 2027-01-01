@@ -1127,19 +1127,14 @@ body.velox-dashboard #editor-producto #producto-personalizar-panel{
   border-bottom:1px solid #E5CFAC!important;border-radius:0!important;box-shadow:none!important;
   padding:0!important;margin:2px 0!important;min-width:0;
 }
-body.velox-dashboard #editor-producto #producto-personalizar-panel>summary{
+body.velox-dashboard #editor-producto #producto-personalizar-panel>button{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:12px 0!important;min-height:54px;color:#3C2519!important;
-  font:600 16px/1.3 var(--velox-font);cursor:pointer;list-style:none;
+  width:100%;padding:12px 0!important;min-height:54px;color:#3C2519!important;
+  font:600 16px/1.3 var(--velox-font);cursor:pointer;text-align:left;
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;
 }
-#editor-producto #producto-personalizar-panel>summary::-webkit-details-marker{display:none}
-#editor-producto #producto-personalizar-panel>summary svg{flex:none;transition:transform .16s ease}
-#editor-producto #producto-personalizar-panel[open]>summary svg{transform:rotate(90deg)}
-#editor-producto #producto-personalizar-panel>div.velox-producto-personalizacion{padding:0 0 12px;min-width:0}
-#editor-producto #producto-personalizar-panel:not([open])>.velox-producto-personalizacion{display:none!important}
-body.velox-dashboard #editor-producto #producto-personalizar-panel .velox-producto-personalizacion>p{
-  color:#675044!important;font:500 14px/1.4 var(--velox-font);margin:0 0 8px;
-}
+#editor-producto #producto-personalizar-panel>button svg{flex:none}
+#editor-producto #producto-elecciones-previa[hidden]{display:none!important}
 body.velox-dashboard #editor-producto #btn-guardar-producto{
   width:100%!important;min-height:48px;box-sizing:border-box;padding:12px 16px!important;
   background:#8C392A!important;color:#FFF8EA!important;border:0!important;
@@ -1168,7 +1163,7 @@ body.velox-dashboard #editor-producto #btn-guardar-producto:hover:not(:disabled)
   #editor-producto .velox-foto-acciones>button::before{flex-basis:16px;width:16px;height:16px}
 }
 @media(prefers-reduced-motion:reduce){
-  #editor-producto #prod-disponible-punto::after,#editor-producto #producto-personalizar-panel>summary svg{transition:none}
+  #editor-producto #prod-disponible-punto::after{transition:none}
 }
 </style>
 
@@ -1644,13 +1639,10 @@ body.velox-dashboard dialog[data-editor-opciones-producto]>.velox-ejemplo-carta-
 
       </div>
       </div>
-      <details id="producto-personalizar-panel" class="sm:col-span-2" aria-labelledby="producto-personalizar-titulo">
-        <summary id="producto-personalizar-titulo">Opciones del producto <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></summary>
-        <div class="velox-producto-personalizacion">
-          <p class="text-sm text-slate-300">Puedes crear variantes para tu producto, como sabores o tamaños.</p>
-          <div id="producto-elecciones-previa" class="min-w-0"></div>
-        </div>
-      </details>
+      <div id="producto-personalizar-panel" class="sm:col-span-2">
+        <button type="button" id="producto-personalizar-titulo" aria-haspopup="dialog" onclick="abrirOpcionesProductoEditor()">Opciones del producto <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div id="producto-elecciones-previa" hidden aria-hidden="true"></div>
+      </div>
       <div id="producto-opciones-editor-interno" hidden aria-hidden="true">
         <div id="prod-grupos" class="space-y-3"></div>
         <datalist id="prod-grupos-sugeridos"><option value="Proteína"><option value="Sabores"><option value="Gaseosas"><option value="Salsas"><option value="Acompañamiento"><option value="Tamaño"></datalist>
@@ -1723,7 +1715,7 @@ body.velox-dashboard dialog[data-editor-opciones-producto]>.velox-ejemplo-carta-
     </footer>
   </dialog>
 
-  <script src="/app.menu-categorias.js?v=opciones-producto-unificado-20270101"></script>
+  <script src="/app.menu-categorias.js?v=opciones-producto-directo-20270101"></script>
   <script>
     const ICONOS_VELOX = {
       carta: 'M5 3h11l3 3v15H5z M8 9h8m-8 4h8m-8 4h5',
@@ -3124,16 +3116,22 @@ function formatoVisualEditorMenu(valor) {
     function quitarOpcionProducto(i,j){gruposProducto[i].opciones.splice(j,1);renderizarGruposProducto();actualizarVistaEleccionesProducto();}
     function quitarGrupoProducto(i){if(gruposProducto[i].opciones.some(o=>o.nombre) && !confirm('¿Eliminar este grupo y sus opciones del producto?'))return;gruposProducto.splice(i,1);renderizarGruposProducto();actualizarVistaEleccionesProducto();}
 
+    function abrirOpcionesProductoEditor() {
+      if (guardandoProducto || generandoImagenIA) return;
+      actualizarVistaEleccionesProducto();
+      abrirDialogoEjemploOpciones(document.getElementById('producto-elecciones-previa'),document.getElementById('producto-personalizar-titulo'));
+    }
+
     function actualizarVistaEleccionesProducto() {
       const opciones = opcionesGruposProducto();
-      actualizarEjemploProductoCliente(document.getElementById('producto-elecciones-previa'), {
+      actualizarOrigenOpcionesProducto(document.getElementById('producto-elecciones-previa'), {
         nombre: document.getElementById('prod-nombre').value,
         descripcion: document.getElementById('prod-descripcion').value,
         precio: Number(document.getElementById('prod-precio').value.replace(/\D/g,'')),
         imagen_url: urlMiniaturaProducto || (quitarImagenGuardadaProducto ? '' : imagenGuardadaProducto),
         disponible: productosEditor.find(p=>String(p.id)===document.getElementById('prod-id').value)?.disponible,
         opciones
-      }, 'producto');
+      });
     }
 
     function leerOpcionesEditadasProducto() {
@@ -3403,7 +3401,6 @@ function formatoVisualEditorMenu(valor) {
 
     function limpiarFormProducto() {
       document.getElementById('form-producto').reset();
-      document.getElementById('producto-personalizar-panel').open = false;
       opcionesGuardadasProducto = [];
       cargarGruposProducto([]);
       actualizarVistaEleccionesProducto();
