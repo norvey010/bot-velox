@@ -1040,8 +1040,8 @@ body.velox-dashboard #editor-producto #form-producto :is(#prod-nombre,#prod-prec
 }
 body.velox-dashboard #editor-producto #form-producto ::placeholder{color:#806A58!important;font-weight:500;opacity:1}
 body.velox-dashboard #editor-producto #producto-editor-formulario-principal>.velox-producto-disponibilidad{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  min-height:54px;padding:8px 0!important;margin:0!important;
+  display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;
+  min-height:58px;padding:8px clamp(8px,2.5vw,12px)!important;margin:0!important;
   background:transparent!important;border:0!important;border-top:1px solid #E5CFAC!important;
   border-bottom:1px solid #E5CFAC!important;border-radius:0!important;
 }
@@ -1090,7 +1090,38 @@ body.velox-dashboard #editor-producto #form-producto .velox-foto-acciones>button
 #editor-producto #btn-foto-ia-editor{
   --velox-producto-icono:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='m13 3 2.7 6.3L22 12l-6.3 2.7L13 21l-2.7-6.3L4 12l6.3-2.7L13 3zM4 3v4M2 5h4'/%3E%3C/svg%3E");
 }
-body.velox-dashboard #editor-producto #producto-imagen-preview:not([hidden]){order:0;margin:0!important}
+/* Miniatura del archivo original, sin alterar su imagen, sus acciones ni sus datos. */
+body.velox-dashboard #editor-producto #producto-imagen-preview:not([hidden]){
+  order:0;margin:0!important;display:grid;grid-template-columns:clamp(106px,34vw,140px) minmax(0,1fr);
+  gap:14px;align-items:center;min-width:0;
+}
+body.velox-dashboard #editor-producto #producto-imagen-preview>div{
+  position:relative;display:block;min-width:0;aspect-ratio:1;
+  background:transparent!important;
+}
+body.velox-dashboard #editor-producto #producto-imagen-preview>div>button:first-child{
+  display:block;width:100%;height:100%;box-sizing:border-box;padding:0!important;
+  border:0!important;border-radius:12px!important;overflow:hidden;box-shadow:none!important;
+  background:#F4E3C9!important;transform:none!important;
+}
+body.velox-dashboard #editor-producto #producto-imagen-preview>div>button:first-child:has(img[hidden]){display:none!important}
+body.velox-dashboard #editor-producto #producto-imagen-miniatura{
+  display:block;width:100%!important;height:100%!important;aspect-ratio:1;object-fit:contain!important;
+  object-position:center;border-radius:12px!important;background:#F4E3C9!important;
+}
+body.velox-dashboard #editor-producto #producto-imagen-quitar{
+  position:absolute;top:0;right:0;width:44px;height:44px;min-width:44px;min-height:44px;
+  display:grid;place-items:center;padding:0!important;border:0!important;border-radius:50%!important;
+  background:radial-gradient(circle,#39251B 0 14px,transparent 15px)!important;color:#FFF8EA!important;
+  box-shadow:none!important;font:600 20px/1 var(--velox-font);transform:none!important;
+}
+body.velox-dashboard #editor-producto #producto-imagen-estado{
+  min-width:0;overflow-wrap:anywhere;margin:0!important;
+  font:500 15px/1.4 var(--velox-font);color:#3C2519!important;
+}
+@media(max-width:350px){
+  body.velox-dashboard #editor-producto #producto-imagen-preview:not([hidden]){gap:10px}
+}
 body.velox-dashboard #editor-producto #producto-personalizar-panel{
   background:transparent!important;border:0!important;border-top:1px solid #E5CFAC!important;
   border-bottom:1px solid #E5CFAC!important;border-radius:0!important;box-shadow:none!important;
@@ -1566,7 +1597,7 @@ body.velox-dashboard #editor-producto #btn-guardar-producto:hover:not(:disabled)
           <input id="prod-categoria-nueva" maxlength="120" placeholder="Ej: Postres" oninput="asignarCategoriaProducto(this.value)" class="w-full rounded-lg border border-slate-700 bg-slate-900 p-2 text-sm text-white">
         </div>
       </div>
-      <div class="velox-producto-disponibilidad sm:col-span-2 flex items-center justify-between gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3">
+      <div class="velox-producto-disponibilidad sm:col-span-2">
         <span><strong class="block text-sm text-white">Disponibilidad</strong></span>
         <button type="button" id="prod-disponible-boton" onclick="alternarDisponibilidadEditor()" aria-pressed="true" class="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold">
           <span id="prod-disponible-punto" aria-hidden="true" class="h-2 w-2 rounded-full bg-emerald-700"></span>
@@ -1594,7 +1625,7 @@ body.velox-dashboard #editor-producto #btn-guardar-producto:hover:not(:disabled)
       </div>
       </div>
       <details id="producto-personalizar-panel" class="sm:col-span-2" aria-labelledby="producto-personalizar-titulo">
-        <summary id="producto-personalizar-titulo">Personalizar este producto <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></summary>
+        <summary id="producto-personalizar-titulo">Opciones del producto <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></summary>
         <div class="velox-producto-personalizacion">
           <p class="text-sm text-slate-300">Puedes crear variantes para tu producto, como sabores o tamaños.</p>
           <div id="producto-elecciones-previa" class="min-w-0"></div>
