@@ -1171,6 +1171,26 @@ body.velox-dashboard #editor-producto #btn-guardar-producto:hover:not(:disabled)
   #editor-producto #prod-disponible-punto::after,#editor-producto #producto-personalizar-panel>summary svg{transition:none}
 }
 </style>
+
+<style id="velox-opciones-producto-capa">
+body.velox-dashboard dialog[data-editor-opciones-producto]:not(#velox-menu-lateral):not(#carta-ampliada):not(#revision-carta-ampliada){
+  box-sizing:border-box;margin:auto;padding:0!important;width:min(39rem,calc(100% - 2rem))!important;
+  max-width:39rem!important;height:calc(100dvh - 2rem);max-height:calc(100dvh - 2rem)!important;
+  border:1px solid #E5CFAC!important;border-radius:16px!important;
+  background:#FFF3DD!important;overflow:hidden;box-shadow:none!important;
+}
+body.velox-dashboard dialog[data-editor-opciones-producto]>.velox-ejemplo-carta-real{
+  display:block;width:100%;height:100%;border:0;background:#FFF3DD;
+}
+@media(max-width:639px){
+  body.velox-dashboard dialog[data-editor-opciones-producto]:not(#velox-menu-lateral):not(#carta-ampliada):not(#revision-carta-ampliada){
+    position:fixed;inset:var(--velox-opciones-header-height,68px) 0 0;
+    margin:0!important;width:100%!important;max-width:none!important;height:auto;max-height:none!important;
+    border:0!important;border-radius:0!important;
+  }
+  body.velox-dashboard dialog[data-editor-opciones-producto]::backdrop{background:transparent!important}
+}
+</style>
 </head>
 <body class="velox-dashboard text-slate-100 min-h-screen font-sans">
 
@@ -1703,7 +1723,7 @@ body.velox-dashboard #editor-producto #btn-guardar-producto:hover:not(:disabled)
     </footer>
   </dialog>
 
-  <script src="/app.menu-categorias.js?v=borrador-personalizacion-20261122"></script>
+  <script src="/app.menu-categorias.js?v=opciones-producto-unificado-20270101"></script>
   <script>
     const ICONOS_VELOX = {
       carta: 'M5 3h11l3 3v15H5z M8 9h8m-8 4h8m-8 4h5',
