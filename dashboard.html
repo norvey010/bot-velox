@@ -1715,7 +1715,7 @@ body.velox-dashboard dialog[data-editor-opciones-producto]>.velox-ejemplo-carta-
     </footer>
   </dialog>
 
-  <script src="/app.menu-categorias.js?v=opciones-producto-directo-20270101"></script>
+  <script src="/app.menu-categorias.js?v=opciones-producto-boceto-20270101"></script>
   <script>
     const ICONOS_VELOX = {
       carta: 'M5 3h11l3 3v15H5z M8 9h8m-8 4h8m-8 4h5',
@@ -3138,7 +3138,7 @@ function formatoVisualEditorMenu(valor) {
       if(JSON.stringify(gruposProducto)===gruposProductoOriginal) return null;
       if(gruposProducto.some(g=>!g.nombre.trim() || g.nombre.trim().startsWith('__') || g.nombre.length>120 || !g.opciones.length || g.opciones.some(o=>!String(o.nombre||'').trim() || o.nombre.length>200))) throw new Error('Completa el nombre del grupo y sus opciones, o elimina el grupo vacío.');
       const opciones=opcionesGruposProducto().map(o=>({...o,nombre:o.nombre.trim()}));
-      const internas = opcionesGuardadasProducto.filter(opcion => opcion?.grupo === '__velox_combo_family__');
+      const internas = opcionesGuardadasProducto.filter(opcion => String(opcion?.grupo || '').startsWith('__velox_'));
       if (opciones.length + internas.length > 200) throw new Error('Usa máximo 200 opciones por producto.');
       return [...opciones, ...internas];
     }
