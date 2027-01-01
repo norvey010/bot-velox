@@ -466,9 +466,9 @@ html[data-editor-opciones-producto] #modal-personalizar:not(.hidden){
   padding:0!important;background:#FFF3DD!important;backdrop-filter:none!important;overflow:hidden;
 }
 html[data-editor-opciones-producto] #form-personalizar{
-  display:flex;flex-direction:column;gap:14px;box-sizing:border-box;margin:0!important;
+  display:flex;flex-direction:column;gap:12px;box-sizing:border-box;margin:0!important;
   width:100%!important;max-width:none!important;height:100%;max-height:none!important;
-  padding:12px 18px max(22px,env(safe-area-inset-bottom,0px))!important;overflow-y:auto;overscroll-behavior:contain;
+  padding:8px 18px max(18px,env(safe-area-inset-bottom,0px))!important;overflow-y:auto;overscroll-behavior:contain;
   background:#FFF3DD!important;border:0!important;border-radius:0!important;color:#3C2519!important;box-shadow:none!important;
   font-family:var(--velox-font);
 }
@@ -481,7 +481,7 @@ html[data-editor-opciones-producto] #form-personalizar>div:nth-child(2)>div{min-
 html[data-editor-opciones-producto] #etiqueta-personalizar{display:none!important}
 html[data-editor-opciones-producto] #cerrar-modal-personalizar{
   order:-1;align-self:flex-start;display:inline-flex;align-items:center;justify-content:flex-start;
-  min-height:44px;height:auto;width:auto;gap:6px;padding:0!important;margin:0!important;
+  min-height:40px;height:auto;width:auto;gap:6px;padding:0!important;margin:0!important;
   background:transparent!important;border:0!important;border-radius:0!important;color:#8C392A!important;
   font:600 15px/1.3 var(--velox-font);box-shadow:none!important;
 }
@@ -499,15 +499,15 @@ html[data-editor-opciones-producto] #campos-personalizar{
 }
 html[data-editor-opciones-producto] #campos-personalizar>*{margin:0!important}
 html[data-editor-opciones-producto] #campos-personalizar .velox-editor-grupo{
-  display:flex;flex-direction:column;gap:10px;padding:15px 0;
+  display:flex;flex-direction:column;gap:10px;padding:12px 0 0;
   border:0!important;border-top:1px solid #E5CFAC!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
 }
 html[data-editor-opciones-producto] #campos-personalizar .velox-editor-grupo>*{margin:0!important}
 html[data-editor-opciones-producto] .velox-opciones-cabecera-grupo{
-  display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;min-width:0;
+  display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:8px;align-items:center;min-width:0;
 }
 html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-campo,
-html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-maximo select{
+html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-maximo input{
   display:block;box-sizing:border-box;min-width:0;min-height:44px;width:100%;
   background:#F9EBD2!important;border:1px solid #E5CFAC!important;border-radius:10px!important;
   color:#3C2519!important;padding:9px 12px!important;text-align:left;font:500 16px/1.3 var(--velox-font);
@@ -526,23 +526,23 @@ html[data-editor-opciones-producto] .velox-opciones-maximo{
   display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,112px);gap:8px;align-items:center;
   font:600 14px/1.35 var(--velox-font);color:#3C2519!important;
 }
-html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-maximo select{
-  appearance:auto;font-size:16px;
+html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-maximo input{
+  appearance:textfield;font-size:16px;background:transparent!important;
 }
 html[data-editor-opciones-producto] .velox-opciones-lista{
-  display:flex;flex-direction:column;gap:6px;min-width:0;
+  display:flex;flex-direction:column;gap:0;min-width:0;
 }
 html[data-editor-opciones-producto] .velox-opciones-lista-cabecera{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  font:600 14px/1.3 var(--velox-font);color:#3C2519!important;
+  font:700 18px/1.3 var(--velox-font);color:#3C2519!important;
 }
 html[data-editor-opciones-producto] .velox-opciones-fila{
-  display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;min-width:0;
+  display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:8px;align-items:start;min-width:0;padding:10px 0;border-bottom:1px solid #E5CFAC;
 }
 html[data-editor-opciones-producto] .velox-opciones-fila>div{min-width:0}
 html[data-editor-opciones-producto] .velox-opciones-fila .velox-opciones-nota{display:block;margin:4px 0 3px;overflow-wrap:anywhere}
 html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-icono{
-  display:grid;place-items:center;box-sizing:border-box;width:44px;min-width:44px;height:44px;min-height:44px;
+  display:grid;place-items:center;box-sizing:border-box;width:36px;min-width:36px;height:44px;min-height:44px;
   padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:9px!important;
   color:#8C392A!important;box-shadow:none!important;transform:none!important;
 }
@@ -551,12 +551,12 @@ html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-icono:d
 html[data-editor-opciones-producto] .velox-opciones-icono svg{width:20px;height:20px}
 html[data-editor-opciones-producto] #ejemplo-agregar-grupo{
   display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;width:100%;
-  margin:10px 0 0!important;padding:8px 12px!important;background:transparent!important;border:1px solid #8C392A!important;
-  border-radius:999px!important;color:#8C392A!important;box-shadow:none!important;font:600 15px/1.3 var(--velox-font);
+  margin:14px 0 0!important;padding:8px 12px!important;background:transparent!important;border:1px solid #8C392A!important;
+  border-radius:12px!important;color:#8C392A!important;box-shadow:none!important;font:600 15px/1.3 var(--velox-font);
 }
 html[data-editor-opciones-producto] #ejemplo-agregar-grupo:hover:not(:disabled){background:#F3DFD1!important}
 html[data-editor-opciones-producto] #personalizar-acciones{
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:10px;min-width:0;margin:8px 0 0!important;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr);gap:10px;min-width:0;margin:8px 0 0!important;
 }
 html[data-editor-opciones-producto] #personalizar-acciones>button{
   width:100%!important;min-height:48px;padding:10px 8px!important;border-radius:12px!important;
@@ -575,6 +575,44 @@ html[data-editor-opciones-producto] #aplicar-personalizacion:hover{background:#7
 }
 @media(min-width:640px){
   html[data-editor-opciones-producto] #form-personalizar{padding:18px 24px 24px!important}
+}
+
+html[data-editor-opciones-producto] .velox-opciones-texto-label{
+  display:block;color:#675044;font:500 13px/1.35 var(--velox-font);
+}
+html[data-editor-opciones-producto] .velox-opciones-maximo input::-webkit-inner-spin-button,
+html[data-editor-opciones-producto] .velox-opciones-maximo input::-webkit-outer-spin-button{appearance:none;margin:0}
+html[data-editor-opciones-producto] .velox-opciones-lista-cabecera{
+  border-top:1px solid #E5CFAC;padding-top:10px;margin-top:4px;
+}
+html[data-editor-opciones-producto] .velox-opciones-lista-cabecera span{min-width:0;overflow-wrap:anywhere}
+html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-anadir{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;flex-shrink:0;
+  min-height:36px;padding:6px 9px!important;border:1px solid #8C392A!important;border-radius:9px!important;
+  background:transparent!important;color:#8C392A!important;font:600 13px/1.25 var(--velox-font);
+  box-shadow:none!important;white-space:nowrap;
+}
+html[data-editor-opciones-producto] .velox-opciones-anadir svg{width:16px;height:16px}
+html[data-editor-opciones-producto] .velox-opciones-anadir:disabled{opacity:.42;cursor:not-allowed}
+html[data-editor-opciones-producto] .velox-opciones-fila .velox-opciones-campo{
+  font-weight:600!important;
+}
+html[data-editor-opciones-producto] .velox-opciones-descripcion{
+  position:relative;display:block;min-width:0;margin-top:10px;
+}
+html[data-editor-opciones-producto] .velox-opciones-descripcion>span{
+  position:absolute;top:-8px;left:9px;padding:0 3px;background:#FFF3DD;color:#675044;
+  font:500 12px/1.25 var(--velox-font);pointer-events:none;
+}
+html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-descripcion textarea{
+  min-height:48px;max-height:180px;resize:vertical;field-sizing:content;
+  background:transparent!important;font:400 14px/1.4 var(--velox-font)!important;
+  padding:10px 11px 7px!important;
+}
+html[data-editor-opciones-producto] .velox-opciones-error{color:#8C392A;font:500 13px/1.4 var(--velox-font)}
+html[data-editor-opciones-producto] #titulo-personalizar:focus{outline:none}
+@media(max-width:350px){
+  html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-anadir{font-size:12px;padding-inline:7px!important}
 }
 </style>
 </head>
@@ -1061,7 +1099,7 @@ function obtenerOpcionesProducto(producto) {
             return {
                 grupo: String(opcion.grupo || opcion.tipo || opcion.categoria || 'Variante').trim(),
                 nombre: String(opcion.nombre || opcion.nombre_opcion || opcion.valor || opcion.label || '').trim(),
-                descripcion: String(opcion.descripcion || opcion.detalle || '').trim(), max_selecciones: Math.max(1, Math.min(20, Number(opcion.max_selecciones)||1))
+                descripcion: String(opcion.descripcion ?? opcion.detalle ?? '').trim(), etiqueta: String(opcion.etiqueta || '').trim(), max_selecciones: Math.max(1, Math.min(20, Number(opcion.max_selecciones)||1))
             };
         }
         return null;
@@ -1155,7 +1193,7 @@ function obtenerPersonalizacionProducto(producto) {
         grupos.get(grupo).push(opcion);
     });
     const selectores = [...grupos.entries()].map(([grupo, opciones]) => ({
-        etiqueta: opciones.find(opcion=>String(opcion.etiqueta||'').trim())?.etiqueta || etiquetaPorDefectoGrupo(grupo),
+        etiqueta: opciones.find(opcion=>String(opcion.etiqueta||'').trim())?.etiqueta || ((opciones[0]?.max_selecciones||1)>1 ? `Elige hasta ${Math.min(opciones.length,opciones[0].max_selecciones)} opciones de ${grupo}` : etiquetaPorDefectoGrupo(grupo)),
         grupo,
         max_selecciones: Math.min(opciones.length, opciones[0]?.max_selecciones || 1),
         opciones
@@ -1206,7 +1244,7 @@ function agruparOpcionesParaEditar(producto) {
         const nombreGrupo=String(opcion.grupo||'');
         let grupo=grupos.find(item=>item.nombre===nombreGrupo);
         if(!grupo) grupos.push(grupo={nombre:nombreGrupo,etiqueta:String(opcion.etiqueta||(Number(opcion.max_selecciones)>1?'Elige hasta '+opcion.max_selecciones+' opciones de '+nombreGrupo:etiquetaPorDefectoGrupo(nombreGrupo))),max_selecciones:Math.max(1,Math.min(20,Number(opcion.max_selecciones)||1)),opciones:[]});
-        grupo.opciones.push({...opcion,nombre:String(opcion.nombre||''),descripcion:String(opcion.descripcion||'')});
+        grupo.opciones.push({...opcion,nombre:String(opcion.nombre||''),descripcion:String(opcion.descripcion ?? opcion.detalle ?? '')});
     }
     return grupos;
 }
@@ -1219,8 +1257,12 @@ function opcionesEditadasEjemplo() {
     );
 }
 
-function sincronizarOpcionesEditadasEjemplo() {
-    if(!productoPersonalizacionActual) return;
+function esEditorManualOpcionesProducto() {
+    return document.documentElement.hasAttribute('data-editor-opciones-producto');
+}
+
+function sincronizarOpcionesEditadasEjemplo(aplicar = false) {
+    if(!productoPersonalizacionActual || (esEditorManualOpcionesProducto() && !aplicar)) return;
     const metadatos=(productoPersonalizacionActual.producto.opciones||[]).filter(o=>o && typeof o==='object' && String(o.grupo||'').startsWith('__velox_'));
     const opciones=[...opcionesEditadasEjemplo(),...metadatos];
     productoPersonalizacionActual.producto.opciones=opciones;
@@ -1248,21 +1290,22 @@ function renderizarCamposOpcionesProducto(grupos) {
       return 'Ej. '+(lista[j%lista.length]);
     };
     return grupos.map((grupo,i)=>`<section class="velox-editor-grupo">
+      <label class="velox-opciones-texto-label" for="opciones-etiqueta-${i}">Texto visible al cliente</label>
       <div class="velox-opciones-cabecera-grupo">
-        <textarea rows="1" maxlength="120" placeholder="Ej. Elige un sabor" aria-label="Texto que verá el cliente para la elección ${i+1}" oninput="editarEtiquetaGrupoEjemplo(${i},this.value)" class="velox-opciones-campo">${e(grupo.etiqueta)}</textarea>
+        <textarea id="opciones-etiqueta-${i}" rows="1" maxlength="120" placeholder="Ej. Elige un sabor" oninput="editarEtiquetaGrupoEjemplo(${i},this.value)" class="velox-opciones-campo">${e(grupo.etiqueta)}</textarea>
         <button type="button" aria-label="Eliminar grupo ${e(grupo.nombre||i+1)}" title="Eliminar grupo" onclick="quitarGrupoEjemplo(${i})" class="velox-opciones-icono">${icono('M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7')}</button>
       </div>
-      <p class="velox-opciones-nota">Texto visible al cliente</p>
-      <label class="velox-opciones-maximo">Máximo de opciones<select aria-label="Máximo de opciones" onchange="editarMaximoGrupoEjemplo(${i},this.value)">${Array.from({length:Math.max(1,Math.min(20,grupo.opciones.length))},(_,k)=>`<option value="${k+1}" ${k+1===(grupo.max_selecciones||1)?'selected':''}>${k+1}</option>`).join('')}</select></label>
+      <label class="velox-opciones-maximo">Máximo de opciones<input type="number" inputmode="numeric" min="1" max="20" step="1" required aria-label="Máximo de opciones" data-maximo-grupo="${i}" value="${e(grupo.max_selecciones)}" oninput="editarMaximoGrupoEjemplo(${i},this.value)" aria-describedby="opciones-maximo-ayuda-${i}"></label>
+      <p class="velox-opciones-nota" id="opciones-maximo-ayuda-${i}">Cantidad máxima que puede elegir el cliente.</p>
       <div class="velox-opciones-lista">
-        <div class="velox-opciones-lista-cabecera"><span>Opciones</span><button type="button" data-ejemplo-agregar-opcion="${i}" onclick="agregarOpcionEjemplo(${i})" class="velox-opciones-icono" aria-label="Añadir opción al grupo ${e(grupo.nombre||i+1)}" title="Añadir opción">${icono('M12 5v14M5 12h14')}</button></div>
+        <div class="velox-opciones-lista-cabecera"><span data-nombre-grupo="${i}">${e(formatoVisualMenu(grupo.nombre)||'Opciones')}</span><button type="button" data-ejemplo-agregar-opcion="${i}" onclick="agregarOpcionEjemplo(${i})" class="velox-opciones-anadir" aria-label="Añadir opción al grupo ${e(grupo.nombre||i+1)}">${icono('M12 5v14M5 12h14')} Añadir opción</button></div>
         ${grupo.opciones.map((opcion,j)=>`<div class="velox-opciones-fila">
-          <div><input type="text" maxlength="200" value="${e(opcion.nombre)}" placeholder="${e(ejemplos(grupo,j))}" aria-label="Opción ${j+1} del grupo ${e(grupo.nombre||'nuevo')}" oninput="editarOpcionEjemplo(${i},${j},this.value)" class="velox-opciones-campo">
-            ${opcion.descripcion?`<span class="velox-opciones-nota">${e(opcion.descripcion)}</span>`:''}</div>
+          <div><input type="text" maxlength="200" value="${e(opcion.nombre)}" placeholder="${e(ejemplos(grupo,j))}" aria-label="Opción ${j+1} del grupo ${e(grupo.nombre||'nuevo')}" data-opcion-nombre oninput="editarOpcionEjemplo(${i},${j},this.value)" class="velox-opciones-campo">
+            <label class="velox-opciones-descripcion"><span>Descripción</span><textarea rows="2" aria-label="Descripción de la opción ${j+1}" placeholder="Ej. Ingredientes o detalles" oninput="editarDescripcionOpcionEjemplo(${i},${j},this.value)" class="velox-opciones-campo">${e(opcion.descripcion)}</textarea></label></div>
           <button type="button" aria-label="Quitar opción ${e(opcion.nombre||j+1)}" title="Quitar opción" onclick="quitarOpcionEjemplo(${i},${j})" class="velox-opciones-icono">${icono('M6 6l12 12M18 6 6 18')}</button>
         </div>`).join('')}
       </div>
-    </section>`).join('')+`<button type="button" id="ejemplo-agregar-grupo" onclick="agregarGrupoEjemplo()">+ Añadir grupo</button>`;
+    </section>`).join('')+`<p id="opciones-editor-error" class="velox-opciones-error" role="alert" hidden></p><button type="button" id="ejemplo-agregar-grupo" onclick="agregarGrupoEjemplo()">+ Añadir grupo</button>`;
 }
 
 function renderizarEditorOpcionesEjemplo() {
@@ -1303,6 +1346,10 @@ function renderizarEditorOpcionesEjemplo() {
 
 function editarMaximoGrupoEjemplo(i,valor) {
     const g=gruposEditablesEjemplo[i];if(!g)return;
+    if(esEditorManualOpcionesProducto()) {
+        g.max_selecciones=valor===''?'':Number(valor);
+        return;
+    }
     g.max_selecciones=Math.max(1,Math.min(20,g.opciones.length,Number(valor)||1));
     g.etiqueta=g.max_selecciones>1?'Elige hasta '+g.max_selecciones+' opciones de '+g.nombre:etiquetaPorDefectoGrupo(g.nombre);
     renderizarEditorOpcionesEjemplo();sincronizarOpcionesEditadasEjemplo();
@@ -1310,7 +1357,11 @@ function editarMaximoGrupoEjemplo(i,valor) {
 function editarEtiquetaGrupoEjemplo(i,valor) {
     if(!gruposEditablesEjemplo[i]) return;
     gruposEditablesEjemplo[i].etiqueta=valor;
-    if(!String(gruposEditablesEjemplo[i].nombre||'').trim()) {
+    if(esEditorManualOpcionesProducto() && gruposEditablesEjemplo[i].nuevo) {
+        gruposEditablesEjemplo[i].nombre=valor.trim().replace(/^(?:elige|selecciona|escoge)\s+/i,'').replace(/^hasta\s+\d+\s+(?:opciones\s+de\s+)?/i,'').replace(/^(?:un|una|tu|tus)\s+/i,'').trim();
+        const titulo=document.querySelector(`[data-nombre-grupo="${i}"]`);
+        if(titulo) titulo.textContent=formatoVisualMenu(gruposEditablesEjemplo[i].nombre)||'Opciones';
+    } else if(!String(gruposEditablesEjemplo[i].nombre||'').trim()) {
         gruposEditablesEjemplo[i].nombre=valor.trim().replace(/^elige\\s+/i,'').replace(/^(un|una)\\s+/i,'');
     }
     sincronizarOpcionesEditadasEjemplo();
@@ -1327,10 +1378,15 @@ function editarOpcionEjemplo(i,j,valor) {
     if(boton) boton.disabled=!ultimaOpcionEditadaCompleta(gruposEditablesEjemplo[i]);
 }
 
+function editarDescripcionOpcionEjemplo(i,j,valor) {
+    if(!esEditorManualOpcionesProducto() || !gruposEditablesEjemplo[i]?.opciones[j]) return;
+    gruposEditablesEjemplo[i].opciones[j].descripcion=valor;
+}
+
 function agregarGrupoEjemplo() {
     const anterior=gruposEditablesEjemplo[gruposEditablesEjemplo.length-1];
     if(anterior&&!nombreGrupoEditadoCompleto(anterior)) return;
-    gruposEditablesEjemplo.push({nombre:'',etiqueta:'',max_selecciones:1,opciones:[{nombre:'',descripcion:''}]});
+    gruposEditablesEjemplo.push({nombre:'',etiqueta:'',max_selecciones:1,opciones:[{nombre:'',descripcion:''}],...(esEditorManualOpcionesProducto()?{nuevo:true}:{})});
     renderizarEditorOpcionesEjemplo();
     sincronizarOpcionesEditadasEjemplo();
     document.querySelector('#campos-personalizar .velox-editor-grupo:last-of-type > div > textarea')?.focus();
@@ -1342,13 +1398,13 @@ function agregarOpcionEjemplo(i) {
     grupo.opciones.push({nombre:'',descripcion:''});
     renderizarEditorOpcionesEjemplo();
     sincronizarOpcionesEditadasEjemplo();
-    document.querySelectorAll('#campos-personalizar .velox-editor-grupo')[i]?.querySelectorAll('input')[grupo.opciones.length-1]?.focus();
+    document.querySelectorAll('#campos-personalizar .velox-editor-grupo')[i]?.querySelectorAll(esEditorManualOpcionesProducto()?'[data-opcion-nombre]':'input')[grupo.opciones.length-1]?.focus();
 }
 
 function quitarOpcionEjemplo(i,j) {
     if(!gruposEditablesEjemplo[i]) return;
     gruposEditablesEjemplo[i].opciones.splice(j,1);
-    gruposEditablesEjemplo[i].max_selecciones=Math.max(1,Math.min(gruposEditablesEjemplo[i].opciones.length,gruposEditablesEjemplo[i].max_selecciones||1));
+    if(!esEditorManualOpcionesProducto()) gruposEditablesEjemplo[i].max_selecciones=Math.max(1,Math.min(gruposEditablesEjemplo[i].opciones.length,gruposEditablesEjemplo[i].max_selecciones||1));
     renderizarEditorOpcionesEjemplo();
     sincronizarOpcionesEditadasEjemplo();
 }
@@ -1371,7 +1427,7 @@ function abrirEditorPersonalizacionEjemplo(producto) {
         volver.textContent='← Editar producto';
         volver.setAttribute('aria-label','Volver a editar producto');
     }
-    document.getElementById('nombre-personalizar').textContent=producto.nombre||'Producto';
+    document.getElementById('nombre-personalizar').textContent=editorProducto?formatoVisualMenu(producto.nombre||'Producto'):producto.nombre||'Producto';
     document.getElementById('personalizar-acciones').hidden=false;
     document.getElementById('cancelar-personalizacion').textContent='Cancelar';
     document.getElementById('cancelar-personalizacion').setAttribute('onclick','cancelarEdicionPersonalizacionEjemplo()');
@@ -1381,16 +1437,32 @@ function abrirEditorPersonalizacionEjemplo(producto) {
     const modal=document.getElementById('modal-personalizar');
     modal.classList.remove('hidden');
     modal.classList.add('flex');
-    if(editorProducto) document.getElementById('cerrar-modal-personalizar').focus({preventScroll:true});
+    if(editorProducto) {
+        const titulo=document.getElementById('titulo-personalizar');
+        titulo.setAttribute('tabindex','-1');
+        titulo.focus({preventScroll:true});
+    }
     else document.querySelector('#campos-personalizar input')?.focus();
 }
 
 function cancelarEdicionPersonalizacionEjemplo() {
-    if(productoPersonalizacionActual) {
+    if(productoPersonalizacionActual && !esEditorManualOpcionesProducto()) {
         gruposEditablesEjemplo=JSON.parse(JSON.stringify(gruposOriginalesEdicionEjemplo));
         sincronizarOpcionesEditadasEjemplo();
     }
     cerrarModalPersonalizar();
+}
+
+function aplicarOpcionesProductoManual() {
+    const error=document.getElementById('opciones-editor-error');
+    const avisar=mensaje=>{error.textContent=mensaje;error.hidden=false;error.scrollIntoView({block:'nearest'});return false;};
+    const grupos=gruposEditablesEjemplo;
+    if(grupos.some(g=>!nombreGrupoEditadoCompleto(g) || g.nombre.length>120 || !String(g.etiqueta||'').trim() || !g.opciones.length || g.opciones.some(o=>!String(o.nombre||'').trim()))) return avisar('Completa el texto del grupo y los nombres de sus opciones, o elimina el grupo vacío.');
+    if(new Set(grupos.map(g=>g.nombre.trim().toLocaleLowerCase('es'))).size!==grupos.length) return avisar('Cada grupo debe tener un nombre distinto.');
+    if(grupos.some(g=>!Number.isInteger(g.max_selecciones) || g.max_selecciones<1 || g.max_selecciones>20 || g.max_selecciones>g.opciones.length)) return avisar('El máximo debe estar entre 1 y 20, sin superar las opciones disponibles de cada grupo.');
+    if(grupos.reduce((n,g)=>n+g.opciones.length,0)>200) return avisar('Usa máximo 200 opciones por producto.');
+    if(JSON.stringify(grupos)!==JSON.stringify(gruposOriginalesEdicionEjemplo)) sincronizarOpcionesEditadasEjemplo(true);
+    return true;
 }
 
 function iniciarPersonalizacion(id) {
@@ -1429,7 +1501,7 @@ function iniciarPersonalizacion(id) {
                 </span>
             </label>
         `).join('');
-        return `<section aria-labelledby="${idCampo}-label"><h4 id="${idCampo}-label" class="mb-2.5 flex items-center gap-2 text-sm font-bold text-slate-200"><span class="h-5 w-1 rounded-full bg-red-400"></span>${escaparHtml(selector.max_selecciones > 1 ? `Elige hasta ${selector.max_selecciones} opciones de ${selector.grupo}` : selector.etiqueta)}</h4><div class="velox-option-list max-h-[42vh] space-y-2 overflow-y-auto rounded-2xl border border-white/5 bg-black/15 p-2">${opcionesHtml}</div></section>`;
+        return `<section aria-labelledby="${idCampo}-label"><h4 id="${idCampo}-label" class="mb-2.5 flex items-center gap-2 text-sm font-bold text-slate-200"><span class="h-5 w-1 rounded-full bg-red-400"></span>${escaparHtml(selector.etiqueta)}</h4><div class="velox-option-list max-h-[42vh] space-y-2 overflow-y-auto rounded-2xl border border-white/5 bg-black/15 p-2">${opcionesHtml}</div></section>`;
     }).join('');
     campos.innerHTML = `<p class="mb-4 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs leading-relaxed text-slate-300">Elige las opciones de cada grupo y luego agrega el producto al pedido.</p>${html}${personalizacion.preferencias.map(({nombre,detalle},i)=>`<section class="mt-4 rounded-xl border border-[#d8c9b9] bg-[#FFF8EF] p-3"><p class="mb-2 text-sm font-bold text-[#2B211B]">Incluye ${escaparHtml(detalle)}</p><label for="preferencia-${i}" class="block text-sm font-bold text-[#2B211B]">Preferencia de ${escaparHtml(nombre)} (opcional)</label><input id="preferencia-${i}" data-preferencia-index="${i}" maxlength="100" class="mt-2 w-full rounded-xl border border-[#d8c9b9] bg-white px-3 py-2.5 text-sm text-[#2B211B]" placeholder="Escribe tu preferencia"><p class="mt-2 text-xs text-[#765746]">Sujeta a disponibilidad del restaurante.</p></section>`).join("")}`;
 
@@ -1451,6 +1523,7 @@ function confirmarPersonalizacion(event) {
     event.preventDefault();
     if (!productoPersonalizacionActual) return;
     if(modoEjemploProducto==='opciones' && window.VELOX_EDITAR_PERSONALIZACION) {
+        if(esEditorManualOpcionesProducto() && !aplicarOpcionesProductoManual()) return;
         cerrarModalPersonalizar();
         return;
     }
