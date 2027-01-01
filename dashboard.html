@@ -680,8 +680,8 @@ body.velox-dashboard #menu-inicio-titulo{
 }
 #menu-inicio-titulo>svg{display:block;width:27px;height:27px;flex:none;color:var(--velox-text)}
 #menu-inicio .velox-carta-acciones{
-  position:relative;min-width:0;border:1px solid var(--velox-edge);border-radius:14px;
-  background:transparent;padding:0 12px;
+  position:relative;min-width:0;border:0!important;border-radius:0!important;
+  background:transparent;padding:0 12px;box-shadow:none!important;
 }
 body.velox-dashboard #menu-inicio .velox-carta-accion{
   display:flex;align-items:center;gap:10px;min-height:58px;width:100%;padding:12px 3px!important;margin:0!important;
@@ -698,7 +698,6 @@ body.velox-dashboard #menu-inicio .velox-carta-accion strong svg{
   display:block;width:24px;height:24px;flex:none;margin:0!important;color:var(--velox-primary)!important;
   stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
 }
-#menu-inicio .velox-carta-accion>span:last-child{font-size:25px;line-height:1;color:var(--velox-text);flex:none}
 #menu-inicio #cargar-carta-ayuda:empty{display:none}
 #menu-inicio #cargar-carta-ayuda:not(:empty){display:block;margin:4px 0 0 36px;color:var(--velox-muted);font-size:12px}
 #menu-inicio .velox-carta-publicada{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -1123,11 +1122,9 @@ body.velox-dashboard #editar-menu #buscar-producto{
                 <strong id="cargar-carta-titulo" class="block text-sm text-white"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M3 12h18m-12-3 3-3 3 3m-6 6 3 3 3-3"/></svg> Crear carta con IA</strong>
                 <small id="cargar-carta-ayuda" class="block text-xs text-slate-400" aria-live="polite"></small>
               </span>
-              <span class="text-lg text-slate-400" aria-hidden="true">›</span>
             </button>
             <button id="menu-acceso-editar" type="button" onclick="mostrarPantallaMenu('editar-menu')" aria-controls="editar-menu" class="velox-carta-accion">
               <span class="min-w-0 flex-1"><strong id="editar-menu-acceso-titulo" class="text-sm text-white"><svg class="velox-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true" focusable="false"><path d="M4 16 16 4l4 4L8 20H4z m10-10 4 4M12 20h8"/></svg> Editar menú</strong></span>
-              <span class="text-lg text-slate-400" aria-hidden="true">›</span>
             </button>
           </div>
           <div class="velox-carta-publicada">
