@@ -224,6 +224,58 @@ function actualizarEjemploProductoCliente(contenedor, producto, prefijo) {
     enviarEjemploCartaReal(marco);
 }
 
+// El formulario manual usa un origen de datos sin renderizar una tarjeta duplicada.
+function actualizarOrigenOpcionesProducto(origen,producto) {
+    if(!origen) return;
+    const datos=datosEjemploProductoCliente(producto,'producto');
+    origen.dataset.ejemploProducto=JSON.stringify(datos.producto);
+    origen.dataset.editorPersonalizacion='true';
+    origen.dataset.editorContext='producto';
+}
+
+function abrirDialogoEjemploOpciones(marco,regreso=null) {
+    if(!marco || !marco.dataset.ejemploProducto) return;
+    const dialogo=document.createElement('dialog');dialogo.dataset.ejemploDialogo='';
+    dialogo.className='velox-ejemplo-dialogo';
+    if(!marco.id) marco.id='velox-ejemplo-producto-'+(++secuenciaEjemplosProductoCliente);
+    const editor=marco.dataset.editorPersonalizacion==='true';
+    const editorProducto=editor && marco.dataset.editorContext==='producto';
+    if(editorProducto && document.querySelector('dialog[data-editor-opciones-producto][open]')) return;
+    const src='/menu.html?vista=borrador&ejemplo=opciones'+(editor?'&editor=1':'')+(editorProducto?'&panel=producto&v=opciones-producto-unificado-20270101':'&v=personalizar-expandido');
+    if(editorProducto) {
+      dialogo.dataset.editorOpcionesProducto='';
+      dialogo.setAttribute('aria-label','Opciones del producto');
+    }
+    dialogo.innerHTML='<iframe class="velox-ejemplo-carta-real" title="Editar grupos y opciones del producto" src="'+src+'"></iframe>';
+    const panel=dialogo.querySelector('iframe');
+    panel.dataset.ejemploProducto=marco.dataset.ejemploProducto;
+    panel.dataset.editorPersonalizacion=editor?'true':'false';
+    panel.dataset.editorContext=marco.dataset.editorContext || 'producto';
+    panel.dataset.ejemploOrigen=marco.id;
+    panel.onload=()=>enviarEjemploCartaReal(panel,true);
+    const cabecera=editorProducto ? document.querySelector('body.velox-dashboard > header') : null;
+    const ajustarCabecera=()=>{
+      if(cabecera) dialogo.style.setProperty('--velox-opciones-header-height',Math.max(0,Math.round(cabecera.getBoundingClientRect().bottom))+'px');
+    };
+    let observadorCabecera=null;
+    if(cabecera) {
+      ajustarCabecera();
+      window.addEventListener('resize',ajustarCabecera);
+      if(typeof ResizeObserver==='function') {
+        observadorCabecera=new ResizeObserver(ajustarCabecera);
+        observadorCabecera.observe(cabecera);
+      }
+    }
+    dialogo.addEventListener('close',()=>{
+      if(cabecera) window.removeEventListener('resize',ajustarCabecera);
+      observadorCabecera?.disconnect();
+      dialogo.remove();
+      if(regreso) regreso.focus({preventScroll:true});
+      else marco.focus();
+    });
+    document.body.appendChild(dialogo);dialogo.showModal();
+}
+
 if(typeof window!=='undefined' && window.addEventListener) window.addEventListener('message',event=>{
     if(event.origin!==window.location.origin) return;
     const marco=[...document.querySelectorAll('.velox-ejemplo-carta-real')].find(f=>f.contentWindow===event.source);
@@ -231,44 +283,7 @@ if(typeof window!=='undefined' && window.addEventListener) window.addEventListen
     if(event.data?.tipo==='velox-ejemplo-altura' && !marco.closest('dialog[data-ejemplo-dialogo]')) {
       marco.style.height=Math.max(160,Math.min(900,Number(event.data.altura)||250))+'px';
     }
-    if(event.data?.tipo==='velox-ejemplo-abrir') {
-      const dialogo=document.createElement('dialog');dialogo.dataset.ejemploDialogo='';
-      dialogo.className='velox-ejemplo-dialogo';
-      if(!marco.id) marco.id='velox-ejemplo-producto-'+(++secuenciaEjemplosProductoCliente);
-      const editor=marco.dataset.editorPersonalizacion==='true';
-      const editorProducto=editor && marco.dataset.editorContext==='producto';
-      const src='/menu.html?vista=borrador&ejemplo=opciones'+(editor?'&editor=1':'')+(editorProducto?'&panel=producto&v=opciones-producto-unificado-20270101':'&v=personalizar-expandido');
-      if(editorProducto) {
-        dialogo.dataset.editorOpcionesProducto='';
-        dialogo.setAttribute('aria-label','Opciones del producto');
-      }
-      dialogo.innerHTML='<iframe class="velox-ejemplo-carta-real" title="Editar grupos y opciones del producto" src="'+src+'"></iframe>';
-      const panel=dialogo.querySelector('iframe');
-      panel.dataset.ejemploProducto=marco.dataset.ejemploProducto;
-      panel.dataset.editorPersonalizacion=editor?'true':'false';
-      panel.dataset.editorContext=marco.dataset.editorContext || 'producto';
-      panel.dataset.ejemploOrigen=marco.id;
-      panel.onload=()=>enviarEjemploCartaReal(panel,true);
-      const cabecera=editorProducto ? document.querySelector('body.velox-dashboard > header') : null;
-      const ajustarCabecera=()=>{
-        if(cabecera) dialogo.style.setProperty('--velox-opciones-header-height',Math.max(0,Math.round(cabecera.getBoundingClientRect().bottom))+'px');
-      };
-      let observadorCabecera=null;
-      if(cabecera) {
-        ajustarCabecera();
-        window.addEventListener('resize',ajustarCabecera);
-        if(typeof ResizeObserver==='function') {
-          observadorCabecera=new ResizeObserver(ajustarCabecera);
-          observadorCabecera.observe(cabecera);
-        }
-      }
-      dialogo.addEventListener('close',()=>{
-        if(cabecera) window.removeEventListener('resize',ajustarCabecera);
-        observadorCabecera?.disconnect();
-        dialogo.remove();marco.focus();
-      });
-      document.body.appendChild(dialogo);dialogo.showModal();
-    }
+    if(event.data?.tipo==='velox-ejemplo-abrir') abrirDialogoEjemploOpciones(marco);
     if(event.data?.tipo==='velox-editar-opciones-producto' && marco.closest('dialog[data-ejemplo-dialogo]')) {
       const origen=document.getElementById(marco.dataset.ejemploOrigen);
       if(origen) {
