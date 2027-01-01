@@ -466,40 +466,40 @@ html[data-editor-opciones-producto] #modal-personalizar:not(.hidden){
   padding:0!important;background:#FFF3DD!important;backdrop-filter:none!important;overflow:hidden;
 }
 html[data-editor-opciones-producto] #form-personalizar{
-  display:flex;flex-direction:column;gap:12px;box-sizing:border-box;margin:0!important;
+  display:flex;flex-direction:column;gap:9px;box-sizing:border-box;margin:0!important;
   width:100%!important;max-width:none!important;height:100%;max-height:none!important;
-  padding:8px 18px max(18px,env(safe-area-inset-bottom,0px))!important;overflow-y:auto;overscroll-behavior:contain;
+  padding:5px 18px max(16px,env(safe-area-inset-bottom,0px))!important;overflow-y:auto;overscroll-behavior:contain;
   background:#FFF3DD!important;border:0!important;border-radius:0!important;color:#3C2519!important;box-shadow:none!important;
   font-family:var(--velox-font);
 }
 html[data-editor-opciones-producto] #form-personalizar>div:first-child{display:none!important}
 html[data-editor-opciones-producto] #form-personalizar>div:nth-child(2){
-  display:flex;flex-direction:column;gap:8px;align-items:stretch;
+  display:flex;flex-direction:column;gap:5px;align-items:stretch;flex:none;
   margin:0!important;padding:0!important;border:0!important;
 }
-html[data-editor-opciones-producto] #form-personalizar>div:nth-child(2)>div{min-width:0;display:flex;flex-direction:column;gap:12px}
+html[data-editor-opciones-producto] #form-personalizar>div:nth-child(2)>div{min-width:0;display:flex;flex-direction:column;gap:9px}
 html[data-editor-opciones-producto] #etiqueta-personalizar{display:none!important}
 html[data-editor-opciones-producto] #cerrar-modal-personalizar{
   order:-1;align-self:flex-start;display:inline-flex;align-items:center;justify-content:flex-start;
-  min-height:40px;height:auto;width:auto;gap:6px;padding:0!important;margin:0!important;
+  min-height:36px;height:auto;width:auto;gap:6px;padding:0!important;margin:0!important;
   background:transparent!important;border:0!important;border-radius:0!important;color:#8C392A!important;
   font:600 15px/1.3 var(--velox-font);box-shadow:none!important;
 }
 html[data-editor-opciones-producto] #titulo-personalizar{
-  font:700 clamp(23px,5.8vw,30px)/1.22 var(--velox-font)!important;
+  font:700 clamp(22px,5.6vw,29px)/1.2 var(--velox-font)!important;
   letter-spacing:-.02em;margin:0!important;color:#3C2519!important;
 }
 html[data-editor-opciones-producto] #nombre-personalizar{
   color:#675044!important;background:#F9EBD2!important;border:1px solid #E5CFAC!important;
-  border-radius:12px!important;padding:10px 14px!important;margin:0!important;
+  border-radius:11px!important;padding:8px 12px!important;margin:0!important;
   font:500 16px/1.35 var(--velox-font);overflow-wrap:anywhere;
 }
 html[data-editor-opciones-producto] #campos-personalizar{
-  display:flex;flex-direction:column;gap:0;min-width:0;
+  display:flex;flex-direction:column;gap:0;min-width:0;flex:none;
 }
 html[data-editor-opciones-producto] #campos-personalizar>*{margin:0!important}
 html[data-editor-opciones-producto] #campos-personalizar .velox-editor-grupo{
-  display:flex;flex-direction:column;gap:10px;padding:12px 0 0;
+  display:flex;flex-direction:column;gap:7px;padding:9px 0 0;
   border:0!important;border-top:1px solid #E5CFAC!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
 }
 html[data-editor-opciones-producto] #campos-personalizar .velox-editor-grupo>*{margin:0!important}
@@ -508,13 +508,13 @@ html[data-editor-opciones-producto] .velox-opciones-cabecera-grupo{
 }
 html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-campo,
 html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-maximo input{
-  display:block;box-sizing:border-box;min-width:0;min-height:44px;width:100%;
+  display:block;box-sizing:border-box;min-width:0;min-height:38px;width:100%;
   background:#F9EBD2!important;border:1px solid #E5CFAC!important;border-radius:10px!important;
-  color:#3C2519!important;padding:9px 12px!important;text-align:left;font:500 16px/1.3 var(--velox-font);
+  color:#3C2519!important;padding:7px 11px!important;text-align:left;font:500 15px/1.25 var(--velox-font);
   box-shadow:none!important;
 }
 html[data-editor-opciones-producto] #campos-personalizar textarea.velox-opciones-campo{
-  min-height:46px;max-height:120px;field-sizing:content;resize:vertical;
+  min-height:40px;max-height:120px;field-sizing:content;resize:vertical;
 }
 html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-campo::placeholder{
   color:#796C60!important;opacity:1;font-weight:400;
@@ -523,26 +523,26 @@ html[data-editor-opciones-producto] .velox-opciones-nota{
   font:500 12px/1.35 var(--velox-font);color:#675044!important;
 }
 html[data-editor-opciones-producto] .velox-opciones-maximo{
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,112px);gap:8px;align-items:center;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(62px,102px);gap:8px;align-items:center;
   font:600 14px/1.35 var(--velox-font);color:#3C2519!important;
 }
 html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-maximo input{
-  appearance:textfield;font-size:16px;background:transparent!important;
+  appearance:textfield;font-size:15px;background:transparent!important;
 }
 html[data-editor-opciones-producto] .velox-opciones-lista{
   display:flex;flex-direction:column;gap:0;min-width:0;
 }
 html[data-editor-opciones-producto] .velox-opciones-lista-cabecera{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  font:700 18px/1.3 var(--velox-font);color:#3C2519!important;
+  font:650 17px/1.3 var(--velox-font);color:#3C2519!important;
 }
 html[data-editor-opciones-producto] .velox-opciones-fila{
-  display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:8px;align-items:start;min-width:0;padding:10px 0;border-bottom:1px solid #E5CFAC;
+  display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:8px;align-items:start;min-width:0;padding:8px 0;border-bottom:1px solid #E5CFAC;
 }
 html[data-editor-opciones-producto] .velox-opciones-fila>div{min-width:0}
 html[data-editor-opciones-producto] .velox-opciones-fila .velox-opciones-nota{display:block;margin:4px 0 3px;overflow-wrap:anywhere}
 html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-icono{
-  display:grid;place-items:center;box-sizing:border-box;width:36px;min-width:36px;height:44px;min-height:44px;
+  display:grid;place-items:center;box-sizing:border-box;width:36px;min-width:36px;height:40px;min-height:40px;
   padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:9px!important;
   color:#8C392A!important;box-shadow:none!important;transform:none!important;
 }
@@ -550,8 +550,8 @@ html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-icono:h
 html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-icono:disabled{opacity:.35;cursor:not-allowed}
 html[data-editor-opciones-producto] .velox-opciones-icono svg{width:20px;height:20px}
 html[data-editor-opciones-producto] #ejemplo-agregar-grupo{
-  display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;width:100%;
-  margin:14px 0 0!important;padding:8px 12px!important;background:transparent!important;border:1px solid #8C392A!important;
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;width:100%;
+  margin:11px 0 0!important;padding:7px 12px!important;background:transparent!important;border:1px solid #8C392A!important;
   border-radius:12px!important;color:#8C392A!important;box-shadow:none!important;font:600 15px/1.3 var(--velox-font);
 }
 html[data-editor-opciones-producto] #ejemplo-agregar-grupo:hover:not(:disabled){background:#F3DFD1!important}
@@ -559,7 +559,7 @@ html[data-editor-opciones-producto] #personalizar-acciones{
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr);gap:10px;min-width:0;margin:8px 0 0!important;
 }
 html[data-editor-opciones-producto] #personalizar-acciones>button{
-  width:100%!important;min-height:48px;padding:10px 8px!important;border-radius:12px!important;
+  width:100%!important;min-height:44px;padding:8px 8px!important;border-radius:12px!important;
   font:600 15px/1.3 var(--velox-font);box-shadow:none!important;
 }
 html[data-editor-opciones-producto] #cancelar-personalizacion{
@@ -583,7 +583,7 @@ html[data-editor-opciones-producto] .velox-opciones-texto-label{
 html[data-editor-opciones-producto] .velox-opciones-maximo input::-webkit-inner-spin-button,
 html[data-editor-opciones-producto] .velox-opciones-maximo input::-webkit-outer-spin-button{appearance:none;margin:0}
 html[data-editor-opciones-producto] .velox-opciones-lista-cabecera{
-  border-top:1px solid #E5CFAC;padding-top:10px;margin-top:4px;
+  border-top:1px solid #E5CFAC;padding-top:8px;margin-top:3px;
 }
 html[data-editor-opciones-producto] .velox-opciones-lista-cabecera span{min-width:0;overflow-wrap:anywhere}
 html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-anadir{
@@ -598,16 +598,16 @@ html[data-editor-opciones-producto] .velox-opciones-fila .velox-opciones-campo{
   font-weight:600!important;
 }
 html[data-editor-opciones-producto] .velox-opciones-descripcion{
-  position:relative;display:block;min-width:0;margin-top:10px;
+  position:relative;display:block;min-width:0;margin-top:8px;
 }
 html[data-editor-opciones-producto] .velox-opciones-descripcion>span{
   position:absolute;top:-8px;left:9px;padding:0 3px;background:#FFF3DD;color:#675044;
-  font:500 12px/1.25 var(--velox-font);pointer-events:none;
+  font:400 11px/1.25 var(--velox-font);pointer-events:none;
 }
 html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-descripcion textarea{
-  min-height:48px;max-height:180px;resize:vertical;field-sizing:content;
-  background:transparent!important;font:400 14px/1.4 var(--velox-font)!important;
-  padding:10px 11px 7px!important;
+  min-height:38px;max-height:180px;resize:vertical;field-sizing:content;
+  background:transparent!important;color:#675044!important;font:400 13px/1.35 var(--velox-font)!important;
+  padding:9px 10px 6px!important;
 }
 html[data-editor-opciones-producto] .velox-opciones-error{color:#8C392A;font:500 13px/1.4 var(--velox-font)}
 html[data-editor-opciones-producto] #titulo-personalizar:focus{outline:none}
@@ -1295,13 +1295,12 @@ function renderizarCamposOpcionesProducto(grupos) {
         <textarea id="opciones-etiqueta-${i}" rows="1" maxlength="120" placeholder="Ej. Elige un sabor" oninput="editarEtiquetaGrupoEjemplo(${i},this.value)" class="velox-opciones-campo">${e(grupo.etiqueta)}</textarea>
         <button type="button" aria-label="Eliminar grupo ${e(grupo.nombre||i+1)}" title="Eliminar grupo" onclick="quitarGrupoEjemplo(${i})" class="velox-opciones-icono">${icono('M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7')}</button>
       </div>
-      <label class="velox-opciones-maximo">Máximo de opciones<input type="number" inputmode="numeric" min="1" max="20" step="1" required aria-label="Máximo de opciones" data-maximo-grupo="${i}" value="${e(grupo.max_selecciones)}" oninput="editarMaximoGrupoEjemplo(${i},this.value)" aria-describedby="opciones-maximo-ayuda-${i}"></label>
-      <p class="velox-opciones-nota" id="opciones-maximo-ayuda-${i}">Cantidad máxima que puede elegir el cliente.</p>
+      <label class="velox-opciones-maximo">Máximo de opciones<input type="number" inputmode="numeric" min="1" max="20" step="1" required aria-label="Máximo de opciones" data-maximo-grupo="${i}" value="${e(grupo.max_selecciones)}" oninput="editarMaximoGrupoEjemplo(${i},this.value)"></label>
       <div class="velox-opciones-lista">
         <div class="velox-opciones-lista-cabecera"><span data-nombre-grupo="${i}">${e(formatoVisualMenu(grupo.nombre)||'Opciones')}</span><button type="button" data-ejemplo-agregar-opcion="${i}" onclick="agregarOpcionEjemplo(${i})" class="velox-opciones-anadir" aria-label="Añadir opción al grupo ${e(grupo.nombre||i+1)}">${icono('M12 5v14M5 12h14')} Añadir opción</button></div>
         ${grupo.opciones.map((opcion,j)=>`<div class="velox-opciones-fila">
-          <div><input type="text" maxlength="200" value="${e(opcion.nombre)}" placeholder="${e(ejemplos(grupo,j))}" aria-label="Opción ${j+1} del grupo ${e(grupo.nombre||'nuevo')}" data-opcion-nombre oninput="editarOpcionEjemplo(${i},${j},this.value)" class="velox-opciones-campo">
-            <label class="velox-opciones-descripcion"><span>Descripción</span><textarea rows="2" aria-label="Descripción de la opción ${j+1}" placeholder="Ej. Ingredientes o detalles" oninput="editarDescripcionOpcionEjemplo(${i},${j},this.value)" class="velox-opciones-campo">${e(opcion.descripcion)}</textarea></label></div>
+          <div><input type="text" maxlength="200" value="${e(formatoVisualMenu(opcion.nombre))}" placeholder="${e(ejemplos(grupo,j))}" aria-label="Opción ${j+1} del grupo ${e(grupo.nombre||'nuevo')}" data-opcion-nombre oninput="editarOpcionEjemplo(${i},${j},this.value)" class="velox-opciones-campo">
+            <label class="velox-opciones-descripcion"><span>Descripción</span><textarea rows="1" aria-label="Descripción de la opción ${j+1}" placeholder="Ej. Ingredientes o detalles" oninput="editarDescripcionOpcionEjemplo(${i},${j},this.value)" class="velox-opciones-campo">${e(formatoVisualMenu(opcion.descripcion))}</textarea></label></div>
           <button type="button" aria-label="Quitar opción ${e(opcion.nombre||j+1)}" title="Quitar opción" onclick="quitarOpcionEjemplo(${i},${j})" class="velox-opciones-icono">${icono('M6 6l12 12M18 6 6 18')}</button>
         </div>`).join('')}
       </div>
