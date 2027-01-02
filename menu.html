@@ -490,10 +490,15 @@ html[data-editor-opciones-producto] #titulo-personalizar{
   letter-spacing:-.02em;margin:0!important;color:#3C2519!important;
 }
 html[data-editor-opciones-producto] #nombre-personalizar{
-  color:#675044!important;background:#F9EBD2!important;border:1px solid #E5CFAC!important;
-  border-radius:11px!important;padding:8px 12px!important;margin:0!important;
-  font:500 16px/1.35 var(--velox-font);overflow-wrap:anywhere;
+  display:flex;align-items:center;gap:9px;min-width:0;
+  color:#3C2519!important;background:transparent!important;border:0!important;
+  border-radius:0!important;padding:4px 0 6px!important;margin:0!important;
+  font:700 19px/1.3 var(--velox-font);overflow-wrap:anywhere;
 }
+html[data-editor-opciones-producto] #nombre-personalizar svg{
+  flex:none;width:24px;height:24px;color:#8C392A;
+}
+html[data-editor-opciones-producto] #nombre-personalizar span{min-width:0}
 html[data-editor-opciones-producto] #campos-personalizar{
   display:flex;flex-direction:column;gap:0;min-width:0;flex:none;
 }
@@ -592,7 +597,27 @@ html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-anadir{
   background:transparent!important;color:#8C392A!important;font:600 13px/1.25 var(--velox-font);
   box-shadow:none!important;white-space:nowrap;
 }
-html[data-editor-opciones-producto] .velox-opciones-anadir svg{width:16px;height:16px}
+html[data-editor-opciones-producto] .velox-opciones-anadir svg,
+html[data-editor-opciones-producto] #ejemplo-agregar-grupo svg{flex:none;width:19px;height:19px}
+html[data-editor-opciones-producto] .velox-opciones-nombre-grupo{min-width:0;flex:1}
+html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-editar-nombre{
+  display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;
+  max-width:100%;min-width:0;min-height:36px;padding:3px 0!important;margin:0!important;
+  color:#3C2519!important;background:transparent!important;border:0!important;
+  box-shadow:none!important;border-radius:6px!important;text-align:left;
+  font:650 17px/1.25 var(--velox-font);
+}
+html[data-editor-opciones-producto] .velox-opciones-editar-nombre svg{
+  flex:none;width:17px;height:17px;color:#8C392A;
+}
+html[data-editor-opciones-producto] .velox-opciones-editar-nombre span{
+  min-width:0;overflow-wrap:anywhere
+}
+html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-nombre-grupo input{
+  font-size:15px;font-weight:600;padding-inline:8px!important;max-width:100%;
+}
+html[data-editor-opciones-producto] #campos-personalizar .velox-opciones-nombre-grupo [hidden]{display:none!important}
+
 html[data-editor-opciones-producto] .velox-opciones-anadir:disabled{opacity:.42;cursor:not-allowed}
 html[data-editor-opciones-producto] .velox-opciones-fila .velox-opciones-campo{
   font-weight:600!important;
@@ -1281,6 +1306,16 @@ function nombreGrupoEditadoCompleto(grupo) {
 }
 
 
+function iconoOpcionesProducto(nombre) {
+    const caminos={
+      producto:'M12 22 3 17V7l9-5 9 5v10l-9 5Z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5v4',
+      opcion:'M19 10V5a2 2 0 0 0-2-2h-5L3 12a2 2 0 0 0 0 3l5 5a2 2 0 0 0 3 0l3-3 M15 7h.01 M19 14v8 M15 18h8',
+      grupo:'M12 2 2 7l10 5 10-5-10-5Z M2 12l10 5 3-1.5 M2 17l10 5 3-1.5 M20 13v8 M16 17h8',
+      editar:'M16 3a2.1 2.1 0 0 1 3 3L8 17l-4 1 1-4L16 3Z M14 5l3 3'
+    };
+    return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${caminos[nombre]}"/></svg>`;
+}
+
 function renderizarCamposOpcionesProducto(grupos) {
     const e=escaparHtml;
     const icono=(d)=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
@@ -1290,21 +1325,27 @@ function renderizarCamposOpcionesProducto(grupos) {
       return 'Ej. '+(lista[j%lista.length]);
     };
     return grupos.map((grupo,i)=>`<section class="velox-editor-grupo">
-      <label class="velox-opciones-texto-label" for="opciones-etiqueta-${i}">Texto visible al cliente</label>
+      <label class="velox-opciones-texto-label" for="opciones-etiqueta-${i}">¿Qué debe elegir el cliente?</label>
       <div class="velox-opciones-cabecera-grupo">
         <textarea id="opciones-etiqueta-${i}" rows="1" maxlength="120" placeholder="Ej. Elige un sabor" oninput="editarEtiquetaGrupoEjemplo(${i},this.value)" class="velox-opciones-campo">${e(grupo.etiqueta)}</textarea>
         <button type="button" aria-label="Eliminar grupo ${e(grupo.nombre||i+1)}" title="Eliminar grupo" onclick="quitarGrupoEjemplo(${i})" class="velox-opciones-icono">${icono('M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7')}</button>
       </div>
-      <label class="velox-opciones-maximo">Máximo de opciones<input type="number" inputmode="numeric" min="1" max="20" step="1" required aria-label="Máximo de opciones" data-maximo-grupo="${i}" value="${e(grupo.max_selecciones)}" oninput="editarMaximoGrupoEjemplo(${i},this.value)"></label>
+      <label class="velox-opciones-maximo">¿Cuántas opciones puede elegir?<input type="number" inputmode="numeric" min="1" max="20" step="1" required aria-label="¿Cuántas opciones puede elegir?" data-maximo-grupo="${i}" value="${e(grupo.max_selecciones)}" oninput="editarMaximoGrupoEjemplo(${i},this.value)"></label>
       <div class="velox-opciones-lista">
-        <div class="velox-opciones-lista-cabecera"><span data-nombre-grupo="${i}">${e(formatoVisualMenu(grupo.nombre)||'Opciones')}</span><button type="button" data-ejemplo-agregar-opcion="${i}" onclick="agregarOpcionEjemplo(${i})" class="velox-opciones-anadir" aria-label="Añadir opción al grupo ${e(grupo.nombre||i+1)}">${icono('M12 5v14M5 12h14')} Añadir opción</button></div>
+        <div class="velox-opciones-lista-cabecera">
+          <div class="velox-opciones-nombre-grupo">
+            <button type="button" id="opciones-editar-nombre-${i}" class="velox-opciones-editar-nombre" onclick="abrirNombreGrupoEjemplo(${i})" aria-label="Editar nombre del grupo ${e(grupo.nombre||i+1)}"><span data-nombre-grupo="${i}">${e(formatoVisualMenu(grupo.nombre)||'Opciones')}</span>${iconoOpcionesProducto('editar')}</button>
+            <input type="text" id="opciones-nombre-grupo-${i}" class="velox-opciones-campo" maxlength="120" placeholder="Ej. Sabores" aria-label="Nombre del grupo" hidden oninput="editarNombreGrupoEjemplo(${i},this.value)" onblur="cerrarNombreGrupoEjemplo(${i})" onkeydown="teclaNombreGrupoEjemplo(event,${i})">
+          </div>
+          <button type="button" data-ejemplo-agregar-opcion="${i}" onclick="agregarOpcionEjemplo(${i})" class="velox-opciones-anadir" aria-label="Añadir opción al grupo ${e(grupo.nombre||i+1)}">${iconoOpcionesProducto('opcion')} Añadir opción</button>
+        </div>
         ${grupo.opciones.map((opcion,j)=>`<div class="velox-opciones-fila">
           <div><input type="text" maxlength="200" value="${e(formatoVisualMenu(opcion.nombre))}" placeholder="${e(ejemplos(grupo,j))}" aria-label="Opción ${j+1} del grupo ${e(grupo.nombre||'nuevo')}" data-opcion-nombre oninput="editarOpcionEjemplo(${i},${j},this.value)" class="velox-opciones-campo">
             <label class="velox-opciones-descripcion"><span>Descripción</span><textarea rows="1" aria-label="Descripción de la opción ${j+1}" placeholder="Ej. Ingredientes o detalles" oninput="editarDescripcionOpcionEjemplo(${i},${j},this.value)" class="velox-opciones-campo">${e(formatoVisualMenu(opcion.descripcion))}</textarea></label></div>
           <button type="button" aria-label="Quitar opción ${e(opcion.nombre||j+1)}" title="Quitar opción" onclick="quitarOpcionEjemplo(${i},${j})" class="velox-opciones-icono">${icono('M6 6l12 12M18 6 6 18')}</button>
         </div>`).join('')}
       </div>
-    </section>`).join('')+`<p id="opciones-editor-error" class="velox-opciones-error" role="alert" hidden></p><button type="button" id="ejemplo-agregar-grupo" onclick="agregarGrupoEjemplo()">+ Añadir grupo</button>`;
+    </section>`).join('')+`<p id="opciones-editor-error" class="velox-opciones-error" role="alert" hidden></p><button type="button" id="ejemplo-agregar-grupo" onclick="agregarGrupoEjemplo()">${iconoOpcionesProducto('grupo')} Añadir grupo de opciones</button>`;
 }
 
 function renderizarEditorOpcionesEjemplo() {
@@ -1358,15 +1399,75 @@ function editarEtiquetaGrupoEjemplo(i,valor) {
     gruposEditablesEjemplo[i].etiqueta=valor;
     if(esEditorManualOpcionesProducto() && gruposEditablesEjemplo[i].nuevo) {
         gruposEditablesEjemplo[i].nombre=valor.trim().replace(/^(?:elige|selecciona|escoge)\s+/i,'').replace(/^hasta\s+\d+\s+(?:opciones\s+de\s+)?/i,'').replace(/^(?:un|una|tu|tus)\s+/i,'').trim();
-        const titulo=document.querySelector(`[data-nombre-grupo="${i}"]`);
-        if(titulo) titulo.textContent=formatoVisualMenu(gruposEditablesEjemplo[i].nombre)||'Opciones';
-    } else if(!String(gruposEditablesEjemplo[i].nombre||'').trim()) {
+        actualizarNombreGrupoEjemplo(i);
+    } else if(!esEditorManualOpcionesProducto() && !String(gruposEditablesEjemplo[i].nombre||'').trim()) {
         gruposEditablesEjemplo[i].nombre=valor.trim().replace(/^elige\\s+/i,'').replace(/^(un|una)\\s+/i,'');
     }
     sincronizarOpcionesEditadasEjemplo();
     const boton=document.getElementById('ejemplo-agregar-grupo');
     const ultimo=gruposEditablesEjemplo[gruposEditablesEjemplo.length-1];
     if(boton) boton.disabled=Boolean(ultimo && !nombreGrupoEditadoCompleto(ultimo));
+}
+
+function abrirNombreGrupoEjemplo(i) {
+    const grupo=gruposEditablesEjemplo[i];
+    if(!esEditorManualOpcionesProducto() || !grupo) return;
+    const campo=document.getElementById('opciones-nombre-grupo-'+i);
+    const boton=document.getElementById('opciones-editar-nombre-'+i);
+    if(!campo || !boton) return;
+    campo.dataset.nombreAnterior=grupo.nombre;
+    campo.dataset.nuevoAnterior=grupo.nuevo?'1':'0';
+    campo.value=grupo.nombre;
+    boton.hidden=true;
+    campo.hidden=false;
+    campo.focus();
+    campo.select();
+}
+
+function actualizarNombreGrupoEjemplo(i) {
+    const grupo=gruposEditablesEjemplo[i];
+    if(!grupo) return;
+    const titulo=document.querySelector(`[data-nombre-grupo="${i}"]`);
+    if(titulo) titulo.textContent=formatoVisualMenu(grupo.nombre)||'Opciones';
+    const editar=document.getElementById('opciones-editar-nombre-'+i);
+    if(editar) editar.setAttribute('aria-label','Editar nombre del grupo '+(grupo.nombre||i+1));
+    const anadir=document.querySelector(`[data-ejemplo-agregar-opcion="${i}"]`);
+    if(anadir) anadir.setAttribute('aria-label','Añadir opción al grupo '+(grupo.nombre||i+1));
+    const boton=document.getElementById('ejemplo-agregar-grupo');
+    const ultimo=gruposEditablesEjemplo[gruposEditablesEjemplo.length-1];
+    if(boton) boton.disabled=Boolean(ultimo && !nombreGrupoEditadoCompleto(ultimo));
+}
+
+function editarNombreGrupoEjemplo(i,valor) {
+    const grupo=gruposEditablesEjemplo[i];
+    if(!esEditorManualOpcionesProducto() || !grupo) return;
+    grupo.nombre=String(valor).trim();
+    delete grupo.nuevo; // Once explicitly named, editing the customer question must not rename it.
+    actualizarNombreGrupoEjemplo(i);
+}
+
+function cerrarNombreGrupoEjemplo(i) {
+    const campo=document.getElementById('opciones-nombre-grupo-'+i);
+    const boton=document.getElementById('opciones-editar-nombre-'+i);
+    if(!esEditorManualOpcionesProducto() || !campo || !boton || campo.hidden) return;
+    campo.hidden=true;
+    boton.hidden=false;
+    actualizarNombreGrupoEjemplo(i);
+}
+
+function teclaNombreGrupoEjemplo(event,i) {
+    if(event.key!=='Enter' && event.key!=='Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    const campo=document.getElementById('opciones-nombre-grupo-'+i);
+    const grupo=gruposEditablesEjemplo[i];
+    if(event.key==='Escape' && campo && grupo) {
+        grupo.nombre=campo.dataset.nombreAnterior;
+        if(campo.dataset.nuevoAnterior==='1') grupo.nuevo=true;
+        else delete grupo.nuevo;
+    }
+    cerrarNombreGrupoEjemplo(i);
+    document.getElementById('opciones-editar-nombre-'+i)?.focus();
 }
 
 function editarOpcionEjemplo(i,j,valor) {
@@ -1426,7 +1527,9 @@ function abrirEditorPersonalizacionEjemplo(producto) {
         volver.textContent='← Editar producto';
         volver.setAttribute('aria-label','Volver a editar producto');
     }
-    document.getElementById('nombre-personalizar').textContent=editorProducto?formatoVisualMenu(producto.nombre||'Producto'):producto.nombre||'Producto';
+    const nombre=document.getElementById('nombre-personalizar');
+    if(editorProducto) nombre.innerHTML=iconoOpcionesProducto('producto')+`<span>${escaparHtml(formatoVisualMenu(producto.nombre||'Producto'))}</span>`;
+    else nombre.textContent=producto.nombre||'Producto';
     document.getElementById('personalizar-acciones').hidden=false;
     document.getElementById('cancelar-personalizacion').textContent='Cancelar';
     document.getElementById('cancelar-personalizacion').setAttribute('onclick','cancelarEdicionPersonalizacionEjemplo()');
@@ -1456,8 +1559,8 @@ function aplicarOpcionesProductoManual() {
     const error=document.getElementById('opciones-editor-error');
     const avisar=mensaje=>{error.textContent=mensaje;error.hidden=false;error.scrollIntoView({block:'nearest'});return false;};
     const grupos=gruposEditablesEjemplo;
-    if(grupos.some(g=>!nombreGrupoEditadoCompleto(g) || g.nombre.length>120 || !String(g.etiqueta||'').trim() || !g.opciones.length || g.opciones.some(o=>!String(o.nombre||'').trim()))) return avisar('Completa el texto del grupo y los nombres de sus opciones, o elimina el grupo vacío.');
-    if(new Set(grupos.map(g=>g.nombre.trim().toLocaleLowerCase('es'))).size!==grupos.length) return avisar('Cada grupo debe tener un nombre distinto.');
+    if(grupos.some(g=>!nombreGrupoEditadoCompleto(g) || g.nombre.length>120 || !String(g.etiqueta||'').trim() || !g.opciones.length || g.opciones.some(o=>!String(o.nombre||'').trim()))) return avisar('Completa el nombre del grupo, la pregunta y sus opciones, o elimina el grupo vacío.');
+    if(new Set(grupos.map(g=>normalizarTexto(g.nombre.trim()))).size!==grupos.length) return avisar('Cada grupo debe tener un nombre distinto.');
     if(grupos.some(g=>!Number.isInteger(g.max_selecciones) || g.max_selecciones<1 || g.max_selecciones>20 || g.max_selecciones>g.opciones.length)) return avisar('El máximo debe estar entre 1 y 20, sin superar las opciones disponibles de cada grupo.');
     if(grupos.reduce((n,g)=>n+g.opciones.length,0)>200) return avisar('Usa máximo 200 opciones por producto.');
     if(JSON.stringify(grupos)!==JSON.stringify(gruposOriginalesEdicionEjemplo)) sincronizarOpcionesEditadasEjemplo(true);
