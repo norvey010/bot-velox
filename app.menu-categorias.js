@@ -241,7 +241,7 @@ function abrirDialogoEjemploOpciones(marco,regreso=null) {
     const editor=marco.dataset.editorPersonalizacion==='true';
     const editorProducto=editor && marco.dataset.editorContext==='producto';
     if(editorProducto && document.querySelector('dialog[data-editor-opciones-producto][open]')) return;
-    const src='/menu.html?vista=borrador&ejemplo=opciones'+(editor?'&editor=1':'')+(editorProducto?'&panel=producto&v=opciones-producto-ligero-20270101':'&v=personalizar-expandido');
+    const src='/menu.html?vista=borrador&ejemplo=opciones'+(editor?'&editor=1':'')+(editorProducto?'&panel=producto&v=opciones-producto-intuitivo-20270101':'&v=personalizar-expandido');
     if(editorProducto) {
       dialogo.dataset.editorOpcionesProducto='';
       dialogo.setAttribute('aria-label','Opciones del producto');
