@@ -190,7 +190,7 @@ function datosEjemploProductoCliente(producto, prefijo) {
     const muestra = !String(producto.nombre||'').trim() || !(Number(producto.precio)>0) || (!edicion && !validas.length);
     let foto=''; try {const url=new URL(producto.imagen_url);if(['https:','http:','blob:'].includes(url.protocol))foto=url.href;} catch {}
     return {muestra, producto:{...producto,
-      nombre:String(producto.nombre||'').trim() || 'Pizza personal',
+      nombre:String(producto.nombre||'').trim() || (prefijo==='producto'?'Producto sin nombre':'Pizza personal'),
       precio:Number(producto.precio)>0 ? Number(producto.precio) : 19000,
       categoria:producto.categoria || 'Pizzas', disponible:true, imagen_url:foto,
       descripcion:edicion ? (producto.descripcion || '') : (producto.descripcion || (muestra ? 'Producto preparado al momento, con la opción que elijas.' : '')),
@@ -241,7 +241,7 @@ function abrirDialogoEjemploOpciones(marco,regreso=null) {
     const editor=marco.dataset.editorPersonalizacion==='true';
     const editorProducto=editor && marco.dataset.editorContext==='producto';
     if(editorProducto && document.querySelector('dialog[data-editor-opciones-producto][open]')) return;
-    const src='/menu.html?vista=borrador&ejemplo=opciones'+(editor?'&editor=1':'')+(editorProducto?'&panel=producto&v=opciones-producto-intuitivo-20270101':'&v=personalizar-expandido');
+    const src='/menu.html?vista=borrador&ejemplo=opciones'+(editor?'&editor=1':'')+(editorProducto?'&panel=producto&v=opciones-producto-pestanas-20270101':'&v=personalizar-expandido');
     if(editorProducto) {
       dialogo.dataset.editorOpcionesProducto='';
       dialogo.setAttribute('aria-label','Opciones del producto');
